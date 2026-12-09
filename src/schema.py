@@ -672,6 +672,9 @@ class ScoredItem(BaseModel):
     score: Optional[float] = None
     basis: str                      # "18.3% is at least 15 -> 10", or why dropped
     sub_items: list["ScoredItem"] = []
+    # The working behind a computed value, for the facts file (e.g. g_implied
+    # and the P/E, r and ROE it came from).
+    extra: dict[str, Any] = {}
 
     @property
     def dropped(self):
@@ -699,6 +702,9 @@ class Scorecard(BaseModel):
     current_price: Optional[float] = None
     upside: Optional[float] = None
     upside_source: str = ""
+    # The growth today's P/E implies, from the value driver formula, as a
+    # fraction. Printed in the memo beside what the company has achieved.
+    implied_growth: Optional[float] = None
     flags: list[RedFlag] = []
     pillars: list[Pillar] = []
     # Weights after any empty pillar is taken out and the rest rescaled.

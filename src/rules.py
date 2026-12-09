@@ -55,37 +55,46 @@ def answer(rule, name, triggered, severity, reason, numbers):
 # ---------------------------------------------------------------------------
 
 
-# Profit without cash: triggered when
-#     Operating Cash Flow / Net Profit < max_cash_conversion
-# in EVERY one of the last `years` years. A single weak year is usually
-# working-capital timing; a run of them means reported profit is not turning
-# into cash.
+# Profit without cash, pooled over the last `years` years:
+#     sum(Operating Cash Flow) / sum(Net Profit) < max_cash_conversion
+# Pooling lets a single timing blip average out, but stops one good year from
+# hiding two very weak ones. The per-year ratios are kept in the numbers.
 def profit_without_cash(metric_set, settings):
     rule, name = "profit_without_cash", "Profit without cash"
     limit, years, severity = (settings["max_cash_conversion"], settings["years"],
                               settings["severity"])
-    pairs = series(metric_set, "cash_conversion")[-years:]
-    numbers = {period: None if v is None else round(v, 2) for period, v in pairs}
-    if len(pairs) < years:
+    found = metric_set.series("cash_conversion")[-years:]
+    numbers = {m.period: None if m.value is None else round(m.value, 2)
+               for m in found}
+    if len(found) < years:
         return not_evaluated(rule, name, severity,
-                             f"only {len(pairs)} years of cash conversion, "
+                             f"only {len(found)} years of cash conversion, "
                              f"{years} needed", numbers)
-    missing = [period for period, v in pairs if v is None]
-    if missing:
+    cash = [m.inputs.get("operating_cash_flow") for m in found]
+    profit = [m.inputs.get("net_profit") for m in found]
+    if any(v is None for v in cash + profit):
         return not_evaluated(rule, name, severity,
-                             f"cash conversion is n/m in {', '.join(missing)} "
-                             "(a loss year)", numbers)
+                             "operating cash flow or net profit is missing in "
+                             "one of the years", numbers)
+    total_cash, total_profit = sum(cash), sum(profit)
+    numbers.update(ocf_sum=round(total_cash, 2),
+                   net_profit_sum=round(total_profit, 2))
+    span = f"{found[0].period}-{found[-1].period}"
+    if total_profit <= 0:
+        return not_evaluated(rule, name, severity,
+                             f"net profit summed over {span} is not positive, "
+                             "so the ratio says nothing", numbers)
 
-    weak = [period for period, v in pairs if v < limit]
-    triggered = len(weak) == years
-    shown = ", ".join(f"{v:.2f}x ({p})" for p, v in pairs)
-    if triggered:
-        reason = (f"Operating cash flow was below {limit:.0%} of net profit in "
-                  f"each of the last {years} years: {shown}.")
-    else:
-        reason = (f"Cash conversion was not below {limit:.2f}x in all of the "
-                  f"last {years} years: {shown}.")
-    return answer(rule, name, triggered, severity, reason, numbers)
+    pooled = total_cash / total_profit
+    numbers["pooled_conversion"] = round(pooled, 3)
+    shown = ", ".join(f"{'n/m' if m.value is None else f'{m.value:.2f}x'} "
+                      f"({m.period})" for m in found)
+    reason = (f"Operating cash flow of Rs {total_cash:,.0f} cr against net "
+              f"profit of Rs {total_profit:,.0f} cr over {span}, "
+              f"{pooled:.2f}x (by year: {shown}); the limit is "
+              f"{limit:.2f}x.")
+    return answer(rule, name, round(pooled, 9) < limit, severity, reason,
+                  numbers)
 
 
 # Rising debt: two triggers.

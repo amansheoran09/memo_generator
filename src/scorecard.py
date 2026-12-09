@@ -77,13 +77,18 @@ PCT = "{:.1f}%"
 
 
 # Growth: revenue and net profit CAGR over the window (percent).
-# When the window starts in an abnormal year the 3-year CAGRs are used, because
-# a 5-year CAGR from a COVID trough flatters every company that had one.
+# When the window starts in an abnormal year the full-file CAGRs are used,
+# because a 5-year CAGR from a COVID trough flatters every company that had one
+# and the full file is the longest record that does not start there.
 def growth_pillar(metric_set, settings, weight, window=5, abnormal_base=False):
-    years = 3 if abnormal_base else window
+    if abnormal_base:
+        keys = (("revenue_cagr_full", "Revenue CAGR, full file"),
+                ("profit_cagr_full", "Net profit CAGR, full file"))
+    else:
+        keys = ((f"revenue_cagr_{window}y", f"Revenue CAGR {window}y"),
+                (f"profit_cagr_{window}y", f"Net profit CAGR {window}y"))
     items = []
-    for key, name in ((f"revenue_cagr_{years}y", f"Revenue CAGR {years}y"),
-                      (f"profit_cagr_{years}y", f"Net profit CAGR {years}y")):
+    for key, name in keys:
         found = metric_set.get(key)
         value = found.value if found else None
         item = scored(key, name, value, settings["cagr"], PCT,
@@ -94,8 +99,8 @@ def growth_pillar(metric_set, settings, weight, window=5, abnormal_base=False):
         items.append(item)
     notes = []
     if abnormal_base:
-        notes.append(f"3-year CAGRs used: the {window}-year window starts in an "
-                     "abnormal year (growth_base_year_is_normal warned)")
+        notes.append(f"full-file CAGRs used: the {window}-year window starts "
+                     "in an abnormal year (growth_base_year_is_normal warned)")
     return Pillar(key="growth", name="Growth", weight=weight,
                   score=mean_score(items), items=items, notes=notes)
 
@@ -174,90 +179,81 @@ def balance_sheet_pillar(metric_set, settings, weight):
                   score=mean_score(items), items=items)
 
 
-# Reverse-DCF realism: the price held against what the company has actually
-# done, over the long run (the full-file revenue CAGR). The average of:
-#   * growth: implied 10-year average growth - long-run CAGR, in points;
-#     a price no growth in range reaches scores `unreachable_above`, one the
-#     bottom of the range already exceeds scores `unreachable_below`;
-#   * runway: years needed at the long-run pace / years the company has
-#     actually sustained it (the file's span); no runway scores `no_runway`.
-def reverse_dcf_realism(metric_set, valuation, settings):
-    subs = []
+# The growth rate today's P/E implies, from the value driver formula
+#     P/E = (1 - g / ROE) / (r - g)
+# solved for g:
+#     g = (P/E x r - 1) / (P/E - 1 / ROE)
+# All three inputs as fractions or multiples. It needs no cash-flow margin, so
+# it does not inherit the DCF's assumptions. None when P/E is not above 1/ROE:
+# at or below that multiple no growth rate explains the price (the company
+# would have to retain more than all of its profit).
+def value_driver_growth(pe, r, roe):
+    if pe is None or r is None or not roe or roe <= 0:
+        return None
+    denominator = pe - 1.0 / roe
+    if denominator <= 0:
+        return None
+    return (pe * r - 1.0) / denominator
+
+
+# Implied growth signal: g_implied from value_driver_growth, using trailing
+# P/E, the base-case cost of equity and the window-average ROE capped at
+# `roe_cap` (the same cap as RONIC). Scored on
+#     g_implied - full-file revenue CAGR   (percentage points)
+# well below what the company has achieved is cheap, well above is dear.
+def implied_growth_signal(metric_set, valuation, settings, roe_cap):
+    key, name = "implied_growth", "Implied growth (value driver) vs achieved"
+    pe = metric_set.get("pe")
+    base = valuation.base() if valuation else None
+    roes = window_values(metric_set, "roe")
     record = metric_set.get("revenue_cagr_full")
-    if record is None or record.value is None:
-        return ScoredItem(key="reverse_dcf", name="Reverse-DCF realism",
-                          basis="dropped: no long-run revenue CAGR to compare "
-                                "the price with")
-    pace = record.value
-    span = record.inputs.get("years_elapsed") or 0.0
+    missing = None
+    if pe is None or pe.value is None:
+        missing = "no trailing P/E"
+    elif base is None:
+        missing = "no cost of equity"
+    elif not roes:
+        missing = "no ROE"
+    elif record is None or record.value is None:
+        missing = "no full-file revenue CAGR to compare with"
+    if missing:
+        return ScoredItem(key=key, name=name, basis=f"dropped: {missing}")
 
-    # Growth sub-score
-    if valuation.implied_average_growth is not None:
-        implied = valuation.implied_average_growth * 100.0
-        gap = implied - pace
-        sub = scored("implied_growth_gap", "Implied growth vs achieved", gap,
-                     settings["implied_growth_gap"], "{:+.1f} pts", "{:+.1f}")
-        sub.basis = (f"the price needs {implied:.1f}% a year for 10 years; the "
-                     f"company managed {pace:.1f}% over {record.period}: "
-                     + sub.basis)
-        subs.append(sub)
-    elif valuation.implied_growth_outside in ("above", "below"):
-        side = valuation.implied_growth_outside
-        score = settings["unreachable_above" if side == "above"
-                         else "unreachable_below"]
-        subs.append(ScoredItem(
-            key="implied_growth_gap", name="Implied growth vs achieved",
-            display=f"out of range ({side})", score=float(score),
-            basis=(f"no growth rate in range explains the price ({side} the "
-                   f"range): {valuation.implied_growth_note} -> {score}")))
-    else:
-        subs.append(ScoredItem(key="implied_growth_gap",
-                               name="Implied growth vs achieved",
-                               basis=f"dropped: {valuation.implied_growth_note}"))
-
-    # Runway sub-score
-    runway = next((r for r in valuation.runways
-                   if r.label.startswith("long-run")), None)
-    if runway is None:
-        subs.append(ScoredItem(key="runway_ratio", name="Runway needed vs achieved",
-                               basis="dropped: no long-run runway computed"))
-    elif runway.years is None:
-        score = settings["no_runway"]
-        subs.append(ScoredItem(
-            key="runway_ratio", name="Runway needed vs achieved",
-            display="no runway reaches the price", score=float(score),
-            basis=(f"no number of years at {runway.growth:.1%} reaches the "
-                   f"price (value tops out near {runway.ceiling:,.0f} a share)"
-                   f" -> {score}")))
-    elif span <= 0:
-        subs.append(ScoredItem(key="runway_ratio", name="Runway needed vs achieved",
-                               basis="dropped: the file's span is unknown"))
-    else:
-        ratio = runway.years / span
-        sub = scored("runway_ratio", "Runway needed vs achieved", ratio,
-                     settings["runway_ratio"], "{:.2f}x", "{:.1f}")
-        sub.basis = (f"the price needs {runway.years:.1f} years at "
-                     f"{runway.growth:.1%}; the company sustained it for "
-                     f"{span:.1f} ({record.period}): ratio " + sub.basis)
-        subs.append(sub)
-
-    score = mean_score(subs)
-    return ScoredItem(
-        key="reverse_dcf", name="Reverse-DCF realism",
-        score=score, display="-" if score is None else f"{score:.1f}",
-        basis=("average of the sub-scores present" if score is not None
-               else "dropped: neither sub-score could be computed"),
-        sub_items=subs)
+    average_roe = statistics.fmean(roes) / 100.0
+    roe = min(average_roe, roe_cap)
+    r = base.discount_rate
+    g = value_driver_growth(pe.value, r, roe)
+    capped = (f", capped at {roe_cap:.0%} from {average_roe:.1%}"
+              if average_roe > roe_cap else "")
+    inputs = (f"P/E {pe.value:.1f}x, r {r:.1%}, ROE {roe:.1%} "
+              f"({len(roes)}-year average{capped})")
+    if g is None:
+        return ScoredItem(key=key, name=name,
+                          basis=(f"dropped: P/E is not above 1/ROE "
+                                 f"({1 / roe:.1f}x), so no growth rate "
+                                 f"explains it ({inputs})"))
+    gap = g * 100.0 - record.value
+    item = scored(key, name, gap, settings["implied_growth_gap"],
+                  "{:+.1f} pts", "{:+.1f}")
+    item.display = f"g {g:.1%} ({gap:+.1f} pts)"
+    item.extra = {"g_implied": g, "pe": pe.value, "cost_of_equity": r,
+                  "roe_used": roe, "roe_window_average": average_roe,
+                  "achieved_growth": record.value / 100.0,
+                  "achieved_period": record.period}
+    item.basis = (f"g_implied = (P/E x r - 1) / (P/E - 1/ROE) = {g:.1%} from "
+                  f"{inputs}; achieved {record.value:.1f}% over "
+                  f"{record.period}: gap " + item.basis)
+    return item
 
 
 # Valuation: the four signals agreed in NOTES.md, each scored and shown with
 # its share of the pillar. A missing signal drops out of the average.
 #   1. DCF gap = fair value / price - 1 (for L&T, the sum of the parts)
-#   2. reverse-DCF realism (above)
+#   2. implied growth from the value driver formula vs achieved (above)
 #   3. P/E / own window-average P/E - 1
 #   4. P/E / peer median P/E - 1
 def valuation_pillar(metric_set, valuation, settings, weight, upside=None,
-                     upside_source=""):
+                     upside_source="", roe_cap=0.25):
     items = []
     item = scored("dcf_gap", "DCF gap (upside to base fair value)", upside,
                   settings["dcf_gap"], "{:+.0%}",
@@ -266,7 +262,8 @@ def valuation_pillar(metric_set, valuation, settings, weight, upside=None,
         item.basis += f" ({upside_source})"
     items.append(item)
 
-    items.append(reverse_dcf_realism(metric_set, valuation, settings))
+    items.append(implied_growth_signal(metric_set, valuation, settings,
+                                       roe_cap))
 
     own_pe = metric_set.get("pe")
     history = window_values(metric_set, "historical_pe")
@@ -346,41 +343,65 @@ def overall_score(pillars):
     return sum(weights[p.key] * p.score for p in present), weights
 
 
-# The verdict, PLAN 5.3, checked in this order:
-#   any high-severity flag, or overall < avoid_below      -> Avoid / Sell
-#   overall >= buy_at_least and upside >= min_upside      -> Buy
-#   anything else                                        -> Hold
-# Returns (verdict, rule that fired, reason).
-def decide_verdict(overall, upside, flags, settings):
-    high = [f for f in flags if f.triggered and f.severity == "high"]
-    if high:
-        return ("Avoid / Sell", "high-severity red flag",
-                "High-severity red flag: " + "; ".join(
-                    f"{f.name} - {f.reason}" for f in high))
+# The verdict. Replaces PLAN 5.3 (revised 9 Dec after the first run; see
+# NOTES.md). Checked in this order, first match wins:
+#   Avoid / Sell  overall < avoid_below
+#                 or any high-severity flag
+#                 or (valuation <= avoid_valuation_at_most
+#                     and quality <= avoid_quality_at_most)
+#   Buy           overall >= buy_overall_at_least
+#                 and valuation >= buy_valuation_at_least
+#   Hold          everything else
+# `valuation` and `quality` are the two pillar scores (None if unscored, which
+# can satisfy neither the Buy test nor the combined Avoid test). There is no
+# DCF-upside gate: the DCF gap reaches the verdict only through the valuation
+# pillar. Returns (verdict, rule that fired, reason).
+def decide_verdict(overall, valuation, quality, flags, settings):
     if overall is None:
         return ("Hold", "no score",
                 "No pillar could be scored, so no score-based verdict; Hold by "
                 "default until the data is fixed")
+    reasons = []
     if overall < settings["avoid_below"]:
-        return ("Avoid / Sell", f"overall < {settings['avoid_below']:g}",
-                f"Overall score {overall:.2f} is below "
-                f"{settings['avoid_below']:g}")
-    upside_text = "unknown" if upside is None else f"{upside:+.0%}"
-    if overall >= settings["buy_at_least"]:
-        if upside is not None and upside >= settings["min_upside"]:
-            return ("Buy", f"overall >= {settings['buy_at_least']:g} and "
-                           f"upside >= {settings['min_upside']:.0%}",
-                    f"Overall score {overall:.2f} with {upside_text} upside to "
-                    "base fair value")
-        return ("Hold", f"overall >= {settings['buy_at_least']:g} but upside < "
-                        f"{settings['min_upside']:.0%}",
-                f"Overall score {overall:.2f} is Buy territory, but upside to "
-                f"base fair value is {upside_text}, short of the "
-                f"{settings['min_upside']:.0%} a Buy needs")
-    return ("Hold", f"{settings['avoid_below']:g} <= overall < "
-                    f"{settings['buy_at_least']:g}",
-            f"Overall score {overall:.2f}, between {settings['avoid_below']:g} "
-            f"and {settings['buy_at_least']:g}, with no high-severity flag")
+        reasons.append((f"overall < {settings['avoid_below']:g}",
+                        f"overall score {overall:.2f} is below "
+                        f"{settings['avoid_below']:g}"))
+    high = [f for f in flags if f.triggered and f.severity == "high"]
+    if high:
+        reasons.append(("high-severity red flag",
+                        "high-severity red flag: " + "; ".join(
+                            f"{f.name} - {f.reason}" for f in high)))
+    if (valuation is not None and quality is not None
+            and valuation <= settings["avoid_valuation_at_most"]
+            and quality <= settings["avoid_quality_at_most"]):
+        reasons.append((f"valuation <= {settings['avoid_valuation_at_most']:g} "
+                        f"and quality <= {settings['avoid_quality_at_most']:g}",
+                        f"valuation pillar {valuation:.1f} and quality pillar "
+                        f"{quality:.1f}: expensive without the quality to "
+                        "justify it"))
+    if reasons:
+        return ("Avoid / Sell", "; ".join(r for r, _ in reasons),
+                "; ".join(text for _, text in reasons).capitalize())
+
+    buy_overall = settings["buy_overall_at_least"]
+    buy_value = settings["buy_valuation_at_least"]
+    if overall >= buy_overall and valuation is not None and valuation >= buy_value:
+        return ("Buy", f"overall >= {buy_overall:g} and valuation >= "
+                       f"{buy_value:g}",
+                f"Overall score {overall:.2f} with a valuation pillar of "
+                f"{valuation:.1f}")
+
+    # Hold: say which Buy test was missed, so the reader sees how close it was.
+    missed = []
+    if overall < buy_overall:
+        missed.append(f"overall {overall:.2f} is below {buy_overall:g}")
+    if valuation is None:
+        missed.append("the valuation pillar could not be scored")
+    elif valuation < buy_value:
+        missed.append(f"valuation pillar {valuation:.1f} is below {buy_value:g}")
+    return ("Hold", "neither Buy nor Avoid",
+            f"Overall score {overall:.2f}, no Avoid test met; not a Buy "
+            f"because {' and '.join(missed)}")
 
 
 # Builds the whole scorecard for one company.
@@ -389,31 +410,48 @@ def decide_verdict(overall, upside, flags, settings):
 # headline fair value is the sum of the parts - and `upside_source` says where
 # it came from. `abnormal_base` is True when the growth_base_year_is_normal
 # check warned.
+#
+# `fundamentals` is the metric set the quality, balance sheet and red-flag
+# pillars read, when it is not the consolidated one: for L&T, the core
+# (standalone, ex-investments) figures, because the consolidated debt and ROCE
+# carry L&T Finance's lending book, which the sum of the parts already values
+# at market. Growth and valuation always read the consolidated `metric_set`,
+# since the share price is a price for the whole group.
 def build_scorecard(metric_set, valuation, assumptions, abnormal_base=False,
-                    upside=None, upside_source=None, computed_on=None):
+                    upside=None, upside_source=None, computed_on=None,
+                    fundamentals=None, fundamentals_label=None):
     card = assumptions["scorecard"]
     weights = card["weights"]
     window = assumptions["data"]["window_years"]
+    base_set = fundamentals or metric_set
 
     if upside is None:
         upside = valuation.upside_to_base()
         upside_source = "consolidated DCF, base case"
 
-    flags = rules.evaluate_all(metric_set, valuation, assumptions, abnormal_base)
+    flags = rules.evaluate_all(base_set, valuation, assumptions, abnormal_base)
     pillars = [
         growth_pillar(metric_set, card["growth"], weights["growth"], window,
                       abnormal_base),
-        quality_pillar(metric_set, card["quality"], weights["quality"]),
-        balance_sheet_pillar(metric_set, card["balance_sheet"],
+        quality_pillar(base_set, card["quality"], weights["quality"]),
+        balance_sheet_pillar(base_set, card["balance_sheet"],
                              weights["balance_sheet"]),
         valuation_pillar(metric_set, valuation, card["valuation"],
-                         weights["valuation"], upside, upside_source),
+                         weights["valuation"], upside, upside_source,
+                         assumptions["valuation"]["ronic_cap"]),
         red_flag_pillar(flags, card["red_flags"], weights["red_flags"]),
     ]
+    if fundamentals is not None:
+        label = fundamentals_label or "separate fundamentals"
+        for pillar in pillars:
+            if pillar.key in ("quality", "balance_sheet", "red_flags"):
+                pillar.notes.insert(0, f"scored on {label}")
     overall, weights_used = overall_score(pillars)
-    verdict, rule, reason = decide_verdict(overall, upside, flags,
-                                           card["verdict"])
+    scores = {p.key: p.score for p in pillars}
+    verdict, rule, reason = decide_verdict(
+        overall, scores["valuation"], scores["quality"], flags, card["verdict"])
 
+    implied = next(i for i in pillars[3].items if i.key == "implied_growth")
     notes = []
     dropped = [p.name for p in pillars if p.score is None]
     if dropped:
@@ -427,6 +465,7 @@ def build_scorecard(metric_set, valuation, assumptions, abnormal_base=False,
         current_price=valuation.current_price,
         upside=upside,
         upside_source=upside_source or "",
+        implied_growth=implied_growth_value(implied),
         flags=flags,
         pillars=pillars,
         weights_used=weights_used,
@@ -436,3 +475,8 @@ def build_scorecard(metric_set, valuation, assumptions, abnormal_base=False,
         verdict_reason=reason,
         notes=notes,
     )
+
+
+# g_implied as a fraction, read back from the scored item's working, or None.
+def implied_growth_value(item):
+    return item.extra.get("g_implied") if item.extra else None

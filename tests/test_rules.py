@@ -2,7 +2,7 @@
 with its inputs missing."""
 
 from src import rules
-from tests.scoring_helpers import (a_metric, a_peer_comparison, a_valuation,
+from tests.scoring_helpers import (a_metric, a_peer_comparison, a_valuation, conversion,
                                    healthy_metrics, per_year, some_peers)
 
 
@@ -12,31 +12,44 @@ def flags_config(assumptions, rule):
 
 # --- profit without cash ---------------------------------------------------
 
-def test_profit_without_cash_triggers_when_every_year_is_weak(assumptions):
-    ms = healthy_metrics(cash_conversion=per_year(
-        "cash_conversion", [1.0, 1.0, 0.6, 0.5, 0.65], "x"))
+def test_profit_without_cash_is_pooled_and_medium(assumptions):
+    # BEL's pattern: 1.17 + 0.11 + 0.25 over equal profits = 0.51x pooled.
+    # One good year no longer hides two very weak ones.
+    ms = healthy_metrics(cash_conversion=conversion(
+        [1.0, 1.0, 1.17, 0.11, 0.25]))
     flag = rules.profit_without_cash(ms, flags_config(assumptions,
                                                       "profit_without_cash"))
-    assert flag.triggered and flag.severity == "high"
-    assert "0.60x (FY24)" in flag.reason
+    assert flag.triggered and flag.severity == "medium"
+    assert flag.numbers["pooled_conversion"] == 0.51
+    # the per-year figures stay in the output
+    assert flag.numbers["FY25"] == 0.11 and "0.11x (FY25)" in flag.reason
 
 
-def test_profit_without_cash_needs_all_three_years(assumptions):
-    # BEL's pattern: one good year among the last three keeps it clear.
-    ms = healthy_metrics(cash_conversion=per_year(
-        "cash_conversion", [1.0, 1.0, 1.17, 0.11, 0.25], "x"))
+def test_profit_without_cash_weighs_years_by_profit(assumptions):
+    # Two small weak years and one big strong one: 30+30+290 / 50+50+300
+    # = 350 / 400 = 0.875x, clear - although two of three years are below 0.7.
+    ms = healthy_metrics(cash_conversion=conversion(
+        [1.0, 1.0, (30.0, 50.0), (30.0, 50.0), (290.0, 300.0)]))
+    flag = rules.profit_without_cash(ms, flags_config(assumptions,
+                                                      "profit_without_cash"))
+    assert flag.status == "clear"
+    assert flag.numbers["pooled_conversion"] == 0.875
+
+
+def test_profit_without_cash_exactly_at_the_limit_is_clear(assumptions):
+    ms = healthy_metrics(cash_conversion=conversion([1.0, 1.0, 0.7, 0.7, 0.7]))
     flag = rules.profit_without_cash(ms, flags_config(assumptions,
                                                       "profit_without_cash"))
     assert flag.status == "clear"
 
 
-def test_profit_without_cash_not_evaluated_on_a_loss_year(assumptions):
-    ms = healthy_metrics(cash_conversion=per_year(
-        "cash_conversion", [1.0, 1.0, None, 0.5, 0.5], "x"))
+def test_profit_without_cash_not_evaluated_on_a_pooled_loss(assumptions):
+    ms = healthy_metrics(cash_conversion=conversion(
+        [1.0, 1.0, (50.0, -300.0), (50.0, 100.0), (50.0, 100.0)]))
     flag = rules.profit_without_cash(ms, flags_config(assumptions,
                                                       "profit_without_cash"))
     assert flag.status == "not_evaluated"
-    assert "FY24" in flag.reason
+    assert "not positive" in flag.reason
 
 
 # --- rising debt -------------------------------------------------------------

@@ -479,16 +479,20 @@ def do_sotp(ticker, data_dir=None, offline=True, include_unreconciled=False):
     return result.per_share is not None and result.per_share_withheld_reason is None
 
 
-# The headline fair value for a company valued as a sum of the parts (L&T):
-# the SOTP base case at the headline holding discount, as upside to the price.
-# Returns (upside, source) or (None, reason) when there is no usable SOTP.
+# For a company valued as a sum of the parts (L&T): the headline fair value -
+# the SOTP base case at the headline holding discount, as upside to the price -
+# and the core (standalone, ex-investments) metric set the quality, balance
+# sheet and red-flag pillars are scored on.
+# Returns (upside, source, core metric set); upside is None with the reason in
+# `source` when there is no usable SOTP, and all three are None for a company
+# with no sum of the parts.
 def sotp_upside(ticker, data, metric_set, assumptions, data_dir=None,
                 offline=True):
     from src import sotp
 
     manual = config.manual_figures_for(ticker) or {}
     if "sum_of_the_parts" not in manual:
-        return None, None
+        return None, None, None
     try:
         standalone = fetch.load_financials(ticker, data_dir,
                                            subfolder="standalone")
@@ -500,15 +504,16 @@ def sotp_upside(ticker, data, metric_set, assumptions, data_dir=None,
                          if beta and beta.value is not None else None),
             data_dir=data_dir, offline=offline)
     except DataFileError as error:
-        return None, f"sum of the parts unavailable: {error}"
+        return None, f"sum of the parts unavailable: {error}", None
+    core = sotp.core_metric_set(standalone, result, assumptions)
     if result.per_share is None or not data.price:
         return None, (f"sum of the parts withheld: "
-                      f"{result.per_share_withheld_reason}")
+                      f"{result.per_share_withheld_reason}"), core
     key = f"{result.holding_company_discount:.0%}"
     value = result.per_share["base"][key]
     return (value / data.price.close - 1.0,
             f"sum of the parts, base case at the {key} holding discount "
-            f"(ASSUMPTION): {value:,.0f} a share")
+            f"(ASSUMPTION): {value:,.0f} a share", core)
 
 
 # Prints one scorecard: flags, then each pillar with every item's band, then
@@ -545,6 +550,9 @@ def print_scorecard(card):
     print(f"\noverall {overall} / 10   upside {card.upside:+.0%} "
           f"({card.upside_source})" if card.upside is not None
           else f"\noverall {overall} / 10")
+    if card.implied_growth is not None:
+        print(f"growth implied by the P/E (value driver): "
+              f"{card.implied_growth:.1%} a year")
     print(f"VERDICT: {card.verdict}   [{card.verdict_rule}]")
     print(f"  {card.verdict_reason}")
     for note in card.notes:
@@ -577,13 +585,15 @@ def do_score(ticker, data_dir=None, offline=True, quiet=False):
 
     abnormal = any(c.name == "growth_base_year_is_normal" and not c.passed
                    for c in data.validation.checks)
-    upside, source = sotp_upside(ticker, data, metric_set, assumptions,
-                                 data_dir, offline)
+    upside, source, core = sotp_upside(ticker, data, metric_set, assumptions,
+                                       data_dir, offline)
     if upside is None and source:
         print(f"note: {source}; the consolidated DCF is used instead")
-    card = scorecard.build_scorecard(metric_set, valued, assumptions,
-                                     abnormal_base=abnormal, upside=upside,
-                                     upside_source=source)
+    card = scorecard.build_scorecard(
+        metric_set, valued, assumptions, abnormal_base=abnormal, upside=upside,
+        upside_source=source, fundamentals=core,
+        fundamentals_label=("the core (standalone, ex-investments) figures, not "
+                            "consolidated" if core is not None else None))
     if not quiet:
         print_scorecard(card)
     fetch.save_scorecard(ticker, card, data_dir)
@@ -596,7 +606,7 @@ def print_score_summary(cards):
     heads = ["Growth", "Quality", "BalSh", "Value", "Flags"]
     print("\n=== verdicts ===")
     print(f"{'':<12}" + "".join(f"{h:>8}" for h in heads)
-          + f"{'Overall':>9}{'Upside':>8}  Verdict")
+          + f"{'Overall':>9}{'Upside':>8}{'g impl':>8}  Verdict")
     for ticker, card in cards.items():
         if card is None:
             print(f"{ticker:<12}could not be scored")
@@ -605,7 +615,9 @@ def print_score_summary(cards):
             f"{'-' if card.pillar(k).score is None else f'{card.pillar(k).score:.1f}':>8}"
             for k in keys)
         upside = "-" if card.upside is None else f"{card.upside:+.0%}"
-        print(f"{ticker:<12}{cells}{card.overall:>9.2f}{upside:>8}  "
+        implied = ("-" if card.implied_growth is None
+                   else f"{card.implied_growth:.1%}")
+        print(f"{ticker:<12}{cells}{card.overall:>9.2f}{upside:>8}{implied:>8}  "
               f"{card.verdict}")
     print()
     for ticker, card in cards.items():

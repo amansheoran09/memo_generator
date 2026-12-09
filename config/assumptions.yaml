@@ -301,12 +301,16 @@ valuation:
 # could not be), its severity, the numbers it looked at and one plain sentence.
 # A rule with missing inputs is NOT EVALUATED, never quietly "passed".
 red_flags:
-  # Operating cash flow / net profit below this in EVERY one of the last
-  # `years` years. One weak year is timing; three is a pattern.
+  # Pooled over the last `years` years:
+  #     sum of operating cash flow / sum of net profit < max_cash_conversion
+  # Pooling (revised 9 Dec, review of the first run) instead of "every year
+  # below": one good year no longer hides two very weak ones - BEL's 1.17x,
+  # 0.11x, 0.25x - while a single timing blip still averages out. The per-year
+  # figures stay in the output.
   profit_without_cash:
     max_cash_conversion: 0.70
     years: 3
-    severity: high
+    severity: medium
   # Two triggers, with different weights:
   #   * the level: D/E above max_debt_to_equity is HIGH;
   #   * the trend: D/E up by more than max_rise over rise_years is MEDIUM, but
@@ -379,8 +383,9 @@ scorecard:
 
   growth:
     # Revenue and net profit CAGR over the window, in percent. When the window
-    # starts in an abnormal year the 3-year CAGRs are used instead, for the
-    # same reason as in growth_slowing.
+    # starts in an abnormal year (growth_base_year_is_normal warned: Maruti,
+    # Eicher) the full-file CAGRs are scored instead - the longest record, and
+    # one that does not start from the COVID trough.
     cagr: {higher_is_better: true, bands: [[15, 10], [10, 7], [5, 4]], otherwise: 1}
 
   quality:
@@ -403,19 +408,18 @@ scorecard:
     # Upside to the base-case fair value (for L&T, the sum of the parts at the
     # headline holding discount), as a fraction of price.
     dcf_gap: {higher_is_better: true, bands: [[0.15, 10], [0.0, 7], [-0.15, 4]], otherwise: 1}
-    # Reverse-DCF realism, the average of two sub-scores, both against the
-    # company's long-run (full-file) revenue CAGR:
-    #   * growth: implied 10-year average growth minus that CAGR, in points;
-    #     a price no growth rate in range reaches scores `unreachable_above`,
-    #     one even the bottom of the range exceeds scores `unreachable_below`;
-    #   * runway: years of growth at that pace the price needs, divided by the
-    #     years the company has actually sustained it; no runway reaching the
-    #     price scores `no_runway`.
-    implied_growth_gap: {higher_is_better: false, bands: [[0.0, 10], [3.0, 7], [6.0, 4]], otherwise: 1}
-    unreachable_above: 1
-    unreachable_below: 10
-    runway_ratio: {higher_is_better: false, bands: [[1.0, 10], [2.0, 7], [3.0, 4]], otherwise: 1}
-    no_runway: 1
+    # Margin-free implied growth, from the value driver formula
+    #     P/E = (1 - g / ROE) / (r - g)
+    # solved for g:
+    #     g_implied = (P/E x r - 1) / (P/E - 1 / ROE)
+    # with trailing P/E, the CAPM cost of equity and the window-average ROE,
+    # capped at valuation.ronic_cap. It needs no cash-flow margin, so unlike
+    # the DCF gap it does not inherit the model's assumptions. Scored on
+    # g_implied minus the full-file revenue CAGR, in points: well below what
+    # the company has done is cheap, well above is expensive.
+    # (Replaced the DCF-based reverse-DCF signal, 9 Dec: that search used our
+    # FCF margin and so repeated the DCF gap for eight of ten companies.)
+    implied_growth_gap: {higher_is_better: false, bands: [[-3.0, 10], [0.0, 7], [3.0, 4]], otherwise: 1}
     # Premium of today's P/E to its own 5-year average, and to the peer median.
     pe_premium: {higher_is_better: false, bands: [[-0.10, 10], [0.10, 7], [0.30, 4]], otherwise: 1}
 
@@ -426,15 +430,23 @@ scorecard:
     per_low: 0
     floor: 0
 
-  # PLAN 5.3. Checked in this order, first match wins:
-  #   any high-severity flag, or overall below avoid_below  -> Avoid / Sell
-  #   overall at least buy_at_least AND upside at least min_upside -> Buy
-  #   anything else                                         -> Hold
-  # A score of 7+ with too little upside is a Hold, and says why.
+  # Replaces PLAN 5.3 (revised 9 Dec after the first run gave ten Holds; see
+  # NOTES.md). Checked in this order, first match wins:
+  #   Avoid / Sell: overall < avoid_below
+  #                 OR any high-severity flag
+  #                 OR (valuation pillar <= avoid_valuation_at_most
+  #                     AND quality pillar <= avoid_quality_at_most)
+  #   Buy:          overall >= buy_overall_at_least
+  #                 AND valuation pillar >= buy_valuation_at_least
+  #   Hold:         everything else
+  # There is no separate DCF-upside gate: the DCF gap is one of the four
+  # valuation signals and reaches the verdict only through that pillar.
   verdict:
-    avoid_below: 5.0
-    buy_at_least: 7.0
-    min_upside: 0.15
+    avoid_below: 5.5
+    avoid_valuation_at_most: 2.0
+    avoid_quality_at_most: 6.0
+    buy_overall_at_least: 7.5
+    buy_valuation_at_least: 6.0
 
 price:
   # Years of daily closing prices to download from yfinance.

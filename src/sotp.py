@@ -33,7 +33,7 @@ Why each piece is built the way it is (the details are in NOTES.md):
 
 import datetime as dt
 
-from src import config, fetch, valuation
+from src import config, fetch, metrics, valuation
 from src.clean import manual_figure
 from src.metrics import growth_metric
 from src.schema import (
@@ -78,6 +78,113 @@ def core_roce(row):
     if capital <= 0:
         return None
     return row.ebit / capital * 100.0
+
+
+# Equity in the parent's own business, ex-investments:
+#     core equity = Equity - Investments
+# The same deduction as core capital employed, for the same reason.
+def core_equity(row):
+    return row.total_equity - (row.investments or 0.0)
+
+
+# Core ROE, in percent:
+#     core ROE = (EBIT - Interest) x (1 - tax rate) / average core equity x 100
+# EBIT leaves out Other Income (dividends and treasury income), so the
+# investments are out of the numerator as well as the denominator. Taxed at
+# the statutory core rate. Averaged over opening and closing core equity when
+# the earlier year is there, as the group ROE is. None when core equity is
+# zero or negative.
+def core_roe(row, previous, tax_rate):
+    equity = core_equity(row)
+    if previous is not None:
+        equity = (core_equity(previous) + equity) / 2.0
+    if equity <= 0:
+        return None, equity
+    return (row.ebit - row.interest) * (1 - tax_rate) / equity * 100.0, equity
+
+
+# Core debt / equity, a multiple, on NET debt:
+#     core D/E = (Debt - Cash - cash-like) / core equity
+# Net rather than gross because core equity has had the treasury investments
+# taken out with the rest of the Investments row; leaving the debt gross would
+# count them against the company twice. Cash-like (treasury plus assets held
+# for sale) is known only for the year the investments split was read from the
+# annual report; earlier years net off cash alone, which is conservative.
+# Negative means net cash.
+def core_debt_to_equity(row, cash_like=0.0):
+    equity = core_equity(row)
+    net = row.total_debt - row.cash - cash_like
+    if equity <= 0:
+        return None, net, equity
+    return net / equity, net, equity
+
+
+# The metric set that L&T's quality, balance sheet and red-flag pillars read:
+# every Step 3 ratio computed on the standalone export, with ROE, ROCE and
+# debt / equity replaced by their core (ex-investments) versions above. The
+# consolidated figures carry L&T Finance's lending book - its borrowings and
+# its low return on a large balance sheet - which the sum of the parts already
+# values at market, so scoring them would count it twice.
+#
+# `result` is the SumOfTheParts, for the cash-like items of the latest year.
+def core_metric_set(standalone, result, assumptions):
+    window = assumptions["data"]["window_years"]
+    tax = assumptions["valuation"]["sum_of_the_parts"]["core_tax_rate"]
+    base = metrics.compute_all(
+        standalone, price=None, window=window,
+        minority_threshold_share=assumptions["validation"]
+        ["minority_interest_check"]["min_share_of_net_profit"])
+
+    latest_label = standalone.latest().label
+    cash_like = ((result.investments.treasury_cr or 0.0)
+                 + (result.held_for_sale_cr or 0.0))
+    source = f"{standalone.source_file} (standalone)"
+    replaced = []
+    for row in standalone.last_n(window):
+        index = standalone.years.index(row)
+        previous = standalone.years[index - 1] if index > 0 else None
+
+        value, capital = core_roce(row), core_capital_employed(row)
+        replaced.append(metrics.metric(
+            "roce", "Core ROCE", value, "%", row.label,
+            "EBIT / (Equity + Debt - Investments) x 100, standalone",
+            {"ebit": round(row.ebit, 2), "total_equity": row.total_equity,
+             "total_debt": row.total_debt, "investments": row.investments,
+             "core_capital_employed": round(capital, 2)}, source))
+
+        value, equity = core_roe(row, previous, tax)
+        replaced.append(metrics.metric(
+            "roe", "Core ROE", value, "%", row.label,
+            "(EBIT - Interest) x (1 - statutory tax) / average (Equity - "
+            "Investments) x 100, standalone",
+            {"ebit": round(row.ebit, 2), "interest": row.interest,
+             "tax_rate": tax, "average_core_equity": round(equity, 2)},
+            source,
+            note=None if value is not None else "n/m: core equity is not positive"))
+
+        here = cash_like if row.label == latest_label else 0.0
+        value, net, equity = core_debt_to_equity(row, here)
+        replaced.append(metrics.metric(
+            "debt_to_equity", "Core net debt / equity", value, "x", row.label,
+            "(Debt - Cash - treasury and held for sale) / (Equity - "
+            "Investments), standalone",
+            {"total_debt": row.total_debt, "cash": row.cash,
+             "cash_like": here, "core_net_debt": round(net, 2),
+             "core_equity": round(equity, 2)},
+            source,
+            note=("treasury and held for sale netted off" if here else
+                  "cash only: the investments split is known for "
+                  f"{latest_label} only")))
+
+    keep = [m for m in base.metrics
+            if m.key not in ("roce", "roe", "debt_to_equity")]
+    return base.model_copy(update={
+        "metrics": keep + replaced,
+        "notes": base.notes + [
+            "Core (standalone, ex-investments) figures: ROE, ROCE and debt / "
+            "equity exclude the Investments row; the subsidiaries are valued "
+            "in the sum of the parts"],
+    })
 
 
 # ---------------------------------------------------------------------------

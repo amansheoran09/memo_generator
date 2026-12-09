@@ -37,9 +37,11 @@ the group, as expected). Details in "L&T core DCF" below.
 
 **Step 5, red flags and scorecard**: eight rules, five pillars, a verdict for
 all ten. Run with `python -m src.cli score-all` (add `--details` for every
-band). See "Step 5" at the end of this file. All ten currently come out Hold.
+band). See "Step 5" at the end of this file. The verdict rule was **revised
+after the first run** (ten Holds), and five changes were decided before the
+single re-run: INFY and TCS Buy, the other eight Hold.
 
-331 tests pass (9 Dec 2026).
+350 tests pass (9 Dec 2026).
 
 ### Where the ten companies stand (9 Dec 2026, cached prices)
 
@@ -130,8 +132,7 @@ Damodaran's July country-risk spreadsheet".
 
 ### The exact next step
 
-**Step 5 is built and waiting for review.** The three questions in "Step 5:
-open questions for the analyst" below need an answer before Step 6.
+**Step 5 is revised and re-run, waiting for review** before Step 6.
 
 ---
 
@@ -1454,3 +1455,98 @@ No high-severity flag fired anywhere.
 3. **BEL's cash conversion**: 0.11x and 0.25x in FY25–FY26, but 1.17x in
    FY24, so "below 0.70x for 3 years" stays clear. A "2 of the last 3 years"
    rule would catch it.
+
+## Step 5 revised after the first run (9 Dec 2026)
+
+**The verdict rule was revised AFTER the first run, and this is recorded so
+it is not mistaken for a rule set in advance.** The first run gave all ten
+companies Hold. The reviewer checked the arithmetic and found it correct, but
+the result failed the PLAN's sense check. A rule that cannot tell INFY from
+BEL is not doing its job.
+
+Two problems drove the result:
+* PLAN 5.3's 15% DCF-upside gate made the DCF gap, the most
+  assumption-heavy signal, decisive on its own.
+* L&T was scored on consolidated figures that include L&T Finance's lending
+  book.
+
+Five changes were decided before the re-run. The thresholds were fixed
+first, and there was exactly one re-run, with nothing adjusted after its
+results.
+
+1. **L&T's quality, balance sheet and red flags are scored on the CORE
+   figures** (standalone, ex-investments). Consolidated debt and ROCE include
+   L&T Finance's lending book, which the sum of the parts already values at
+   market. `sotp.core_metric_set` computes every Step 3 ratio on the
+   standalone export and replaces three of them:
+   * core ROCE = EBIT / (Equity + Debt − Investments): 34.9% in FY26;
+   * core ROE = (EBIT − Interest) × (1 − 25.17%) / average (Equity −
+     Investments). This one is my definition, chosen so the investments are
+     out of both the numerator (EBIT excludes Other Income) and the
+     denominator;
+   * core D/E on **net** debt = (Debt − Cash − treasury − held for sale) /
+     (Equity − Investments). FY26: −₹25,455 cr / ₹17,926 cr = −1.42x (net
+     cash). It is net because the treasury investments leave core equity
+     along with the rest of the Investments row, and keeping debt gross would
+     count them against L&T twice. Earlier years net off cash only, because
+     the split is known for FY26 alone.
+
+   Growth and valuation stay consolidated, because the share price is a price
+   for the whole group.
+2. **Growth pillar after an abnormal base year** (Maruti, Eicher): scored on
+   the full-file CAGRs instead of the 3-year ones. The growth-slowing rule
+   keeps its 3-year yardstick; that change was not asked for.
+3. **The reverse-DCF signal is replaced by a margin-free implied growth**,
+   from the value driver formula P/E = (1 − g/ROE)/(r − g), solved for g:
+   g_implied = (P/E × r − 1)/(P/E − 1/ROE).
+   * Inputs: trailing P/E, the CAPM cost of equity and the window-average
+     ROE, capped at `ronic_cap` (25%). The signal is dropped if P/E ≤ 1/ROE.
+   * It is scored on g_implied minus the full-file revenue CAGR, in points:
+     ≤ −3 → 10, ≤ 0 → 7, ≤ +3 → 4, else 1. These bands were set before the
+     run.
+   * g_implied is printed and stored as `Scorecard.implied_growth`.
+   * The old signal reused our FCF margin and so repeated the DCF gap for
+     eight of ten companies (first-run open question 1).
+4. **The verdict rule replaces PLAN 5.3.** First match wins:
+   * Avoid / Sell: overall < 5.5, OR any high-severity flag, OR (valuation
+     pillar ≤ 2 AND quality pillar ≤ 6).
+   * Buy: overall ≥ 7.5 AND valuation pillar ≥ 6.
+   * Hold: everything else.
+
+   There is no separate DCF-upside gate. The DCF gap is one of the four
+   valuation signals and reaches the verdict only through that pillar. A Hold
+   names the Buy test it missed.
+5. **Profit without cash is pooled**: the 3-year sum of OCF / the 3-year sum
+   of net profit < 0.70 triggers, at medium severity. Previously the rule was
+   "every year below 0.70", at high severity. The per-year ratios stay in the
+   output. This resolves first-run open question 3 (BEL).
+
+### Re-run of 9 Dec 2026 (cached prices); the only run after the revision
+
+| | Growth | Quality | Bal. sheet | Valuation | Flags | Overall | g_implied | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| INFY | 5.5 | 10.0 | 10.0 | 9.2 | 10.0 | 8.91 | 6.8% | **Buy** |
+| TCS | 5.5 | 10.0 | 10.0 | 7.8 | 8.0 | 8.34 | 8.0% | **Buy** |
+| HUL | 5.5 | 10.0 | 10.0 | 5.0 | 10.0 | 7.85 | 9.2% | Hold |
+| Nestlé | 7.0 | 10.0 | 10.0 | 4.0 | 10.0 | 7.90 | 10.9% | Hold |
+| Maruti | 5.5 | 5.0 | 10.0 | 5.0 | 10.0 | 6.60 | 13.0% | Hold |
+| Eicher | 7.0 | 8.0 | 9.0 | 4.0 | 10.0 | 7.20 | 12.0% | Hold |
+| Sun Pharma | 8.5 | 7.0 | 10.0 | 4.0 | 10.0 | 7.45 | 9.6% | Hold |
+| Cipla | 5.5 | 6.0 | 10.0 | 3.0 | 8.0 | 6.15 | 9.6% | Hold |
+| L&T | 7.0 | 10.0 (core) | 9.0 (core) | 3.0 | 10.0 (core) | 7.45 | 13.0% | Hold |
+| BEL | 8.5 | 9.0 | 8.0 | 3.0 | 6.0 | 6.90 | 12.6% | Hold |
+
+Two Buys, eight Holds, no Avoid. Observations, with no change made:
+* **No Avoid / Sell.** The combined test needs quality ≤ 6. Only Maruti (5.0)
+  and Cipla (6.0) are that low, and their valuation pillars are 5.0 and 3.0,
+  above 2. Every company is profitable and lowly geared, and no
+  high-severity flag fired.
+* **Sun Pharma and L&T miss Buy on the overall score by 0.05** (7.45 against
+  7.5), and their valuation pillars (4.0, 3.0) would have failed in any case.
+* **L&T's "rising debt" line mixes two bases**: FY26 nets off treasury, FY24
+  only cash. The rule is clear either way.
+* **BEL now has two medium flags**: profit without cash, pooled 0.44x; and
+  receivables piling up.
+
+First-run open questions 1 and 3 are resolved by changes 3 and 5. Question 2
+is superseded by change 4.

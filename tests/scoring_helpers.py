@@ -25,6 +25,21 @@ def per_year(key, values, unit="%", inputs=None):
     return [a_metric(key, p, v, unit, inputs) for p, v in zip(periods, values)]
 
 
+# A cash conversion series whose metrics carry the operating cash flow and
+# net profit the pooled rule sums: net profit 100 each year, OCF = ratio x 100
+# (or the explicit pairs given as (ocf, profit)).
+def conversion(values):
+    out = []
+    for period, value in zip(PERIODS[-len(values):], values):
+        ocf, profit = value if isinstance(value, tuple) else (
+            None if value is None else value * 100.0, 100.0)
+        ratio = value if not isinstance(value, tuple) else (
+            ocf / profit if profit > 0 else None)
+        out.append(a_metric("cash_conversion", period, ratio, "x",
+                            {"operating_cash_flow": ocf, "net_profit": profit}))
+    return out
+
+
 # A healthy company: every rule clear and every band at the top unless a test
 # overrides a key. `overrides` maps a key to a list of metrics (or [] to drop).
 def healthy_metrics(**overrides):
@@ -35,6 +50,8 @@ def healthy_metrics(**overrides):
         "profit_cagr_3y": [a_metric("profit_cagr_3y", "FY23-FY26", 15.0)],
         "revenue_cagr_full": [a_metric("revenue_cagr_full", "FY17-FY26", 12.0,
                                        inputs={"years_elapsed": 9.0})],
+        "profit_cagr_full": [a_metric("profit_cagr_full", "FY17-FY26", 13.0,
+                                      inputs={"years_elapsed": 9.0})],
         "revenue_growth_1y": [a_metric("revenue_growth_1y", "FY25-FY26", 15.0)],
         "ebitda_margin": per_year("ebitda_margin", [25.0, 25.5, 25.0, 25.5, 25.0]),
         "roe": per_year("roe", [25.0] * 5),
@@ -42,7 +59,7 @@ def healthy_metrics(**overrides):
         "debt_to_equity": per_year("debt_to_equity", [0.1] * 5, "x"),
         "interest_coverage": per_year("interest_coverage", [50.0] * 5, "x",
                                       {"interest": 10.0}),
-        "cash_conversion": per_year("cash_conversion", [1.1] * 5, "x"),
+        "cash_conversion": conversion([1.1] * 5),
         "debtor_days": per_year("debtor_days", [60.0] * 5, "days"),
         "historical_pe": per_year("historical_pe", [30.0] * 5, "x"),
         "pe": [a_metric("pe", "FY26 at 2026-12-09", 24.0, "x")],

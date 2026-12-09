@@ -465,3 +465,53 @@ def test_the_combined_value_adds_the_parts(fake_table, assumptions,
     assert any(gap.startswith("ASSUMPTION: the 20% holding company discount")
                for gap in result.known_gaps)
     assert not any("PROVISIONAL" in gap for gap in result.known_gaps)
+
+
+# ------------------------------------------------- core figures for Step 5 (L&T)
+
+# core ROE = (EBIT - Interest) x (1 - t) / average (Equity - Investments)
+def test_core_roe_formula(fake_table):
+    previous = fake_table.years[-2].model_copy(update={
+        "total_equity": 1500.0, "investments": 700.0})          # core 800
+    row = fake_table.latest().model_copy(update={
+        "total_equity": 1700.0, "investments": 500.0,           # core 1,200
+        "interest": 20.0})
+    value, equity = sotp.core_roe(row, previous, 0.25)
+    assert equity == 1000.0
+    assert value == pytest.approx((row.ebit - 20.0) * 0.75 / 1000.0 * 100)
+
+
+def test_core_roe_not_meaningful_without_positive_core_equity(fake_table):
+    row = fake_table.latest().model_copy(update={
+        "total_equity": 500.0, "investments": 600.0})
+    assert sotp.core_roe(row, None, 0.25)[0] is None
+
+
+# core D/E = (Debt - Cash - cash-like) / (Equity - Investments); negative is
+# net cash. L&T FY26: (12,658 - 7,544 - 29,169 - 1,400) / (74,533 - 56,606).
+def test_core_debt_to_equity_nets_the_cash_like_items(fake_table):
+    row = fake_table.latest().model_copy(update={
+        "total_debt": 12657.97, "cash": 7544.32, "total_equity": 74532.90,
+        "investments": 56606.47})
+    value, net, equity = sotp.core_debt_to_equity(row, 29168.93 + 1400.00)
+    assert net == pytest.approx(-25455.28, abs=0.01)
+    assert value == pytest.approx(-25455.28 / 17926.43)
+
+
+# The core metric set swaps ROE, ROCE and D/E for the core versions and keeps
+# every other ratio from the standalone export.
+def test_core_metric_set_replaces_three_ratios(
+        fake_table, assumptions, monkeypatch, tmp_path):
+    result = run_sotp(fake_table, assumptions, monkeypatch, tmp_path, 100.0)
+    standalone = with_latest(fake_table, revenue=600.0, investments=1000.0)
+    core = sotp.core_metric_set(standalone, result, assumptions)
+    latest = standalone.latest()
+    assert core.series("roce")[-1].name == "Core ROCE"
+    assert core.series("roce")[-1].value == pytest.approx(sotp.core_roce(latest))
+    de = core.series("debt_to_equity")[-1]
+    assert de.inputs["cash_like"] == ((result.investments.treasury_cr or 0.0)
+                                      + (result.held_for_sale_cr or 0.0))
+    # earlier years net off cash only
+    assert core.series("debt_to_equity")[0].inputs["cash_like"] == 0.0
+    assert core.series("cash_conversion")          # kept from the standalone
+    assert len(core.series("roe")) == assumptions["data"]["window_years"]

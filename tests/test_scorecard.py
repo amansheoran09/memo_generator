@@ -5,7 +5,7 @@ import pytest
 
 from src import scorecard
 from src.schema import RedFlag
-from tests.scoring_helpers import (a_metric, a_peer_comparison, a_valuation,
+from tests.scoring_helpers import (a_metric, a_peer_comparison, a_valuation, conversion,
                                    healthy_metrics, per_year, some_peers)
 
 HIGHER = {"higher_is_better": True, "bands": [[15, 10], [10, 7], [5, 4]],
@@ -47,14 +47,15 @@ def test_growth_pillar_averages_revenue_and_profit(assumptions):
     assert pillar.score == 7.0
 
 
-def test_growth_pillar_uses_three_year_after_an_abnormal_base(assumptions):
-    ms = healthy_metrics(revenue_cagr_3y=[a_metric("revenue_cagr_3y",
-                                                   "FY23-FY26", 6.0)])
+def test_growth_pillar_uses_full_file_after_an_abnormal_base(assumptions):
+    ms = healthy_metrics(revenue_cagr_full=[a_metric(
+        "revenue_cagr_full", "FY17-FY26", 6.0, inputs={"years_elapsed": 9.0})])
     pillar = scorecard.growth_pillar(ms, card_config(assumptions)["growth"],
                                      0.2, abnormal_base=True)
-    assert pillar.items[0].key == "revenue_cagr_3y"
-    assert pillar.items[0].score == 4.0
-    assert pillar.notes
+    assert [i.key for i in pillar.items] == ["revenue_cagr_full",
+                                             "profit_cagr_full"]
+    assert [i.score for i in pillar.items] == [4.0, 7.0]     # 6% and 13%
+    assert "full-file" in pillar.notes[0]
 
 
 def test_a_missing_metric_drops_out_rather_than_scoring_zero(assumptions):
@@ -106,6 +107,24 @@ def test_balance_sheet_pillar_bands(assumptions):
 
 # --- the valuation pillar ------------------------------------------------------
 
+def test_value_driver_growth_formula():
+    # g = (P/E x r - 1) / (P/E - 1/ROE) = (20 x 0.10 - 1) / (20 - 5) = 1/15
+    assert scorecard.value_driver_growth(20.0, 0.10, 0.20) == pytest.approx(1 / 15)
+
+
+def test_value_driver_growth_round_trips_the_pe_formula():
+    # P/E = (1 - g/ROE) / (r - g) with g 8%, ROE 25%, r 11% gives 22.67x;
+    # solving back from that P/E must return 8%.
+    g, roe, r = 0.08, 0.25, 0.11
+    pe = (1 - g / roe) / (r - g)
+    assert scorecard.value_driver_growth(pe, r, roe) == pytest.approx(g)
+
+
+def test_value_driver_growth_none_when_pe_not_above_one_over_roe():
+    assert scorecard.value_driver_growth(4.0, 0.10, 0.25) is None
+    assert scorecard.value_driver_growth(3.0, 0.10, 0.25) is None
+
+
 def test_valuation_pillar_scores_all_four_signals(assumptions):
     peers = a_peer_comparison(24.0, some_peers([30.0, 30.0]))
     valuation = a_valuation(peers=peers)
@@ -114,50 +133,68 @@ def test_valuation_pillar_scores_all_four_signals(assumptions):
         0.25, upside=0.20)
     scores = {i.key: i.score for i in pillar.items}
     assert scores == {"dcf_gap": 10.0,
-                      # growth: 10% needed vs 12% achieved -> 10;
-                      # runway: 4.5 / 9 years = 0.5x -> 10
-                      "reverse_dcf": 10.0,
+                      # g = (24 x 0.11 - 1) / (24 - 4) = 8.2% vs 12% -> -3.8
+                      "implied_growth": 10.0,
                       "pe_vs_own_history": 10.0,      # 24 vs 30 = -20%
                       "pe_vs_peers": 10.0}            # 24 vs 30 = -20%
     assert "4 of 4 signals" in pillar.notes[0]
 
 
+def test_implied_growth_signal_caps_roe_and_scores_the_gap(assumptions):
+    # ROE averages 40%, capped at 25%: g = (40 x 0.11 - 1) / (40 - 4) = 9.44%
+    # against 12% achieved -> -2.6 pts -> 7
+    ms = healthy_metrics(pe=[a_metric("pe", "FY26", 40.0, "x")],
+                         roe=per_year("roe", [40.0] * 5))
+    item = scorecard.implied_growth_signal(
+        ms, a_valuation(), card_config(assumptions)["valuation"], 0.25)
+    assert item.extra["g_implied"] == pytest.approx(3.4 / 36)
+    assert item.extra["roe_used"] == 0.25
+    assert item.score == 7.0
+    assert "capped at 25%" in item.basis
+
+
+# r 11%, ROE 25%, achieved 8%:
+#   P/E 10: g = (1.1 - 1) / (10 - 4) = 1.7%   gap -6.3 pts -> 10
+#   P/E 16: g = (1.76 - 1) / (16 - 4) = 6.3%  gap -1.7 pts -> 7
+#   P/E 40: g = (4.4 - 1) / (40 - 4) = 9.4%   gap +1.4 pts -> 4
+@pytest.mark.parametrize("pe, expected", [(10.0, 10.0), (16.0, 7.0),
+                                          (40.0, 4.0)])
+def test_implied_growth_bands(assumptions, pe, expected):
+    ms = healthy_metrics(pe=[a_metric("pe", "FY26", pe, "x")],
+                         revenue_cagr_full=[a_metric(
+                             "revenue_cagr_full", "FY17-FY26", 8.0)])
+    item = scorecard.implied_growth_signal(
+        ms, a_valuation(), card_config(assumptions)["valuation"], 0.25)
+    assert item.score == expected
+
+
+def test_implied_growth_well_above_achieved_scores_one(assumptions):
+    # P/E 200: g = (22 - 1) / 196 = 10.7% against 3% achieved -> +7.7 pts -> 1
+    ms = healthy_metrics(pe=[a_metric("pe", "FY26", 200.0, "x")],
+                         revenue_cagr_full=[a_metric(
+                             "revenue_cagr_full", "FY17-FY26", 3.0)])
+    item = scorecard.implied_growth_signal(
+        ms, a_valuation(), card_config(assumptions)["valuation"], 0.25)
+    assert item.score == 1.0
+
+
+def test_implied_growth_drops_out_below_one_over_roe(assumptions):
+    ms = healthy_metrics(pe=[a_metric("pe", "FY26", 3.5, "x")])
+    item = scorecard.implied_growth_signal(
+        ms, a_valuation(), card_config(assumptions)["valuation"], 0.25)
+    assert item.dropped and "1/ROE" in item.basis
+
+
 def test_missing_peer_signal_drops_out_of_the_valuation_average(assumptions):
-    # Three signals left: 10 (gap), 10 (reverse), 1 (P/E 45 vs 30 = +50%).
+    # Three signals left: 10 (gap), implied growth, 1 (P/E 45 vs 30 = +50%).
     ms = healthy_metrics(pe=[a_metric("pe", "FY26", 45.0, "x")])
     pillar = scorecard.valuation_pillar(
         ms, a_valuation(peers=None), card_config(assumptions)["valuation"],
         0.25, upside=0.20)
     assert pillar.items[3].dropped
-    assert pillar.score == pytest.approx((10 + 10 + 1) / 3)
+    implied = pillar.items[1].score
+    assert pillar.score == pytest.approx((10 + implied + 1) / 3)
     assert "3 of 4 signals" in pillar.notes[0]
-
-
-def test_reverse_dcf_unreachable_above_scores_low(assumptions):
-    valuation = a_valuation(implied_average_growth=None,
-                            implied_growth_outside="above",
-                            runway_years=None, runway_ceiling=50.0)
-    item = scorecard.reverse_dcf_realism(healthy_metrics(), valuation,
-                                         card_config(assumptions)["valuation"])
-    assert [s.score for s in item.sub_items] == [1.0, 1.0]
-    assert item.score == 1.0
-
-
-def test_reverse_dcf_unreachable_below_scores_high(assumptions):
-    valuation = a_valuation(implied_average_growth=None,
-                            implied_growth_outside="below", runway_years=0.0)
-    item = scorecard.reverse_dcf_realism(healthy_metrics(), valuation,
-                                         card_config(assumptions)["valuation"])
-    assert [s.score for s in item.sub_items] == [10.0, 10.0]
-
-
-def test_reverse_dcf_growth_gap_and_runway_bands(assumptions):
-    # needs 16% vs 12% achieved = +4 pts -> 4; 20 years vs 9 = 2.2x -> 4
-    valuation = a_valuation(implied_average_growth=0.16, runway_years=20.0)
-    item = scorecard.reverse_dcf_realism(healthy_metrics(), valuation,
-                                         card_config(assumptions)["valuation"])
-    assert [s.score for s in item.sub_items] == [4.0, 4.0]
-    assert "needs 16.0% a year" in item.sub_items[0].basis
 
 
 def test_valuation_pillar_drops_out_entirely_when_nothing_scores(assumptions):
@@ -213,29 +250,40 @@ def test_a_missing_pillar_rescales_the_other_weights(assumptions):
     assert overall == pytest.approx(8 / 3 + 4 / 3)
 
 
-@pytest.mark.parametrize("overall, upside, flags, verdict", [
-    (8.0, 0.20, [], "Buy"),
-    (7.0, 0.15, [], "Buy"),
-    (8.0, 0.14, [], "Hold"),                 # Buy territory, too little upside
-    (6.0, 0.50, [], "Hold"),
-    (5.0, -0.50, [], "Hold"),
-    (4.99, 0.50, [], "Avoid / Sell"),
-    (9.0, 0.50, ["high"], "Avoid / Sell"),   # a high flag overrides the score
-    (9.0, 0.50, ["medium"], "Buy"),
+@pytest.mark.parametrize("overall, valuation, quality, flags, verdict", [
+    (7.5, 6.0, 8.0, [], "Buy"),                  # both Buy tests exactly met
+    (8.9, 9.2, 10.0, [], "Buy"),
+    (7.49, 9.0, 10.0, [], "Hold"),               # overall short
+    (8.5, 5.9, 10.0, [], "Hold"),                # valuation short
+    (6.0, 3.0, 8.0, [], "Hold"),
+    (5.5, 3.0, 8.0, [], "Hold"),                 # 5.5 is not below 5.5
+    (5.49, 9.0, 10.0, [], "Avoid / Sell"),       # overall below 5.5
+    (9.0, 9.0, 10.0, ["high"], "Avoid / Sell"),  # a high flag overrides
+    (9.0, 9.0, 10.0, ["medium"], "Buy"),
+    (7.0, 2.0, 6.0, [], "Avoid / Sell"),         # dear and not good enough
+    (7.0, 2.0, 6.1, [], "Hold"),                 # quality just high enough
+    (7.0, 2.1, 6.0, [], "Hold"),                 # valuation just high enough
+    (7.0, None, 6.0, [], "Hold"),                # unscored valuation
 ])
-def test_verdict_rules(assumptions, overall, upside, flags, verdict):
+def test_verdict_rules(assumptions, overall, valuation, quality, flags, verdict):
     result, rule, reason = scorecard.decide_verdict(
-        overall, upside, [a_flag(s) for s in flags],
+        overall, valuation, quality, [a_flag(s) for s in flags],
         card_config(assumptions)["verdict"])
     assert result == verdict
     assert rule and reason
 
 
-def test_hold_for_low_upside_says_why(assumptions):
+def test_hold_says_which_buy_test_was_missed(assumptions):
+    _, _, reason = scorecard.decide_verdict(
+        8.5, 5.0, 10.0, [], card_config(assumptions)["verdict"])
+    assert "valuation pillar 5.0 is below 6" in reason
+
+
+def test_avoid_names_every_reason_that_applies(assumptions):
     _, rule, reason = scorecard.decide_verdict(
-        8.91, 0.14, [], card_config(assumptions)["verdict"])
-    assert "upside < 15%" in rule
-    assert "+14%" in reason
+        5.0, 1.0, 5.0, [a_flag("high")], card_config(assumptions)["verdict"])
+    assert rule.count(";") == 2
+    assert "below 5.5" in reason and "expensive without the quality" in reason
 
 
 # --- the whole card --------------------------------------------------------------
@@ -251,7 +299,7 @@ def test_build_scorecard_healthy_company_is_a_buy(assumptions):
     assert card.overall == pytest.approx(10.0)
 
 
-def test_build_scorecard_upside_override_is_used_for_verdict(assumptions):
+def test_build_scorecard_upside_override_feeds_the_dcf_signal(assumptions):
     # The SOTP figure for L&T replaces the consolidated DCF's upside.
     card = scorecard.build_scorecard(healthy_metrics(), a_valuation(),
                                      assumptions, upside=-0.49,
@@ -259,3 +307,33 @@ def test_build_scorecard_upside_override_is_used_for_verdict(assumptions):
     assert card.upside == -0.49
     assert card.pillar("valuation").items[0].score == 1.0
     assert "sum of the parts" in card.pillar("valuation").items[0].basis
+
+
+def test_build_scorecard_reports_implied_growth(assumptions):
+    card = scorecard.build_scorecard(healthy_metrics(), a_valuation(),
+                                     assumptions)
+    assert card.implied_growth == pytest.approx((24 * 0.11 - 1) / (24 - 4))
+
+
+def test_fundamentals_drive_quality_balance_sheet_and_flags_only(assumptions):
+    # L&T: weak consolidated ROE/debt, strong core figures.
+    consolidated = healthy_metrics(
+        roe=per_year("roe", [8.0] * 5),
+        roce=per_year("roce", [8.0] * 5),
+        debt_to_equity=per_year("debt_to_equity", [1.2] * 5, "x"))
+    core = healthy_metrics(
+        roe=per_year("roe", [30.0] * 5),
+        revenue_cagr_5y=[a_metric("revenue_cagr_5y", "FY21-FY26", 1.0)],
+        debt_to_equity=per_year("debt_to_equity", [-1.4] * 5, "x"))
+    card = scorecard.build_scorecard(consolidated, a_valuation(), assumptions,
+                                     fundamentals=core,
+                                     fundamentals_label="the core figures")
+    assert card.pillar("quality").items[0].value == 30.0
+    assert card.pillar("balance_sheet").items[0].score == 10.0
+    assert "scored on the core figures" in card.pillar("quality").notes[0]
+    # growth still reads the consolidated 16% CAGR, not the core's 1%
+    assert card.pillar("growth").items[0].value == 16.0
+    # and the valuation's implied growth uses the consolidated ROE of 8%
+    item = next(i for i in card.pillar("valuation").items
+                if i.key == "implied_growth")
+    assert item.extra["roe_used"] == pytest.approx(0.08)
