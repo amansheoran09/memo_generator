@@ -337,3 +337,28 @@ def test_fundamentals_drive_quality_balance_sheet_and_flags_only(assumptions):
     item = next(i for i in card.pillar("valuation").items
                 if i.key == "implied_growth")
     assert item.extra["roe_used"] == pytest.approx(0.08)
+
+
+# --- every P/E signal reads the P/E excluding exceptional items -----------
+
+def test_pe_signals_use_clean_earnings(assumptions):
+    # Reported P/E 24 (flattered by a one-off gain), clean P/E 36; history 30.
+    ms = healthy_metrics(
+        pe=[a_metric("pe", "FY26", 24.0, "x")],
+        pe_clean=[a_metric("pe_clean", "FY26", 36.0, "x")],
+        historical_pe_clean=per_year("historical_pe_clean", [30.0] * 5, "x"))
+    peers = a_peer_comparison(36.0, some_peers([30.0, 30.0]))
+    pillar = scorecard.valuation_pillar(
+        ms, a_valuation(peers=peers), card_config(assumptions)["valuation"],
+        0.25, upside=0.0)
+    items = {i.key: i for i in pillar.items}
+    assert items["implied_growth"].extra["pe"] == 36.0
+    assert items["pe_vs_own_history"].value == pytest.approx(0.20)   # 36 / 30
+    assert "excl. exceptionals (reported 24.0x)" in items["pe_vs_own_history"].basis
+    assert items["pe_vs_peers"].value == pytest.approx(0.20)
+
+
+def test_scorecard_carries_both_pes(assumptions):
+    ms = healthy_metrics(pe_clean=[a_metric("pe_clean", "FY26", 30.0, "x")])
+    card = scorecard.build_scorecard(ms, a_valuation(), assumptions)
+    assert (card.pe_reported, card.pe_clean) == (24.0, 30.0)

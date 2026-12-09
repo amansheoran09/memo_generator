@@ -1550,3 +1550,46 @@ Two Buys, eight Holds, no Avoid. Observations, with no change made:
 
 First-run open questions 1 and 3 are resolved by changes 3 and 5. Question 2
 is superseded by change 4.
+
+## Step 5 correctness fix: P/E on earnings excluding exceptional items (9 Dec)
+
+A correctness fix, not a threshold change. Wherever exceptional items are
+flagged in `manual_figures.yaml`, every P/E-based signal now uses
+**clean earnings = net profit − exceptional items** (signed as they affect
+profit, so a gain comes out and a charge goes back in). That covers:
+* g_implied;
+* P/E vs own history (`historical_pe_clean`, year by year);
+* P/E vs peers (the company's own multiple, and each peer's when the peer
+  has flagged items);
+* the expensive-vs-peers rule;
+* the peer-implied value.
+
+Reported P/E is kept and printed beside the clean one (`pe` / `pe_clean`,
+`Scorecard.pe_reported` / `pe_clean`).
+* HUL FY26: reported 35.2x, **clean 48.1x**. Net profit ₹15,040 cr less the
+  net exceptional +₹4,035 cr, which is the ₹4,611 cr demerger gain less the
+  ₹576 cr Labour Codes loss. g_implied goes from 9.2% to 9.7%. (The
+  reviewer's ~48 and ~9.6% match, on the net ₹4,035 cr figure in the file.)
+* L&T FY26: reported 35.5x, **clean 33.2x** (owners' PAT ₹16,084 cr
+  reported, against ₹17,238 cr excluding exceptional items).
+
+**L&T's rising-debt trend is now measured on one basis.** FY26's core D/E
+nets treasury and held for sale off debt, but FY24's could only net cash.
+When the two years differ like that, both are recomputed net of cash only:
+1.06x → 0.29x. The FY26 figure net of treasury (−1.42x) is quoted beside
+them. If the bases cannot be matched, the trend is not evaluated.
+
+Re-run once after the fix. **Verdicts unchanged**: INFY and TCS Buy, the rest
+Hold.
+* HUL: valuation 5.0 → 4.0, overall 7.85 → 7.60.
+* L&T: valuation 3.0 → 4.0, overall 7.45 → 7.70. Still a Hold, because the
+  valuation pillar is below 6.
+
+## Version 2 list
+
+Things deliberately left for a second version, each with the reason:
+* **ROE is depressed for cash-rich companies (Maruti: ₹59,001 cr treasury);
+  a v2 "ROE excluding surplus cash" would be consistent with the L&T core
+  treatment.** Maruti's ROE stays on the standard method for comparability.
+  The limitation is in `data_caveats.yaml`, so it prints in Maruti's memo.
+* From PLAN: learned scorecard weights, banks and NBFCs, and quarterly PDFs.

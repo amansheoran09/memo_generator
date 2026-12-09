@@ -517,6 +517,48 @@ def price_to_earnings(row, market_cap, period=None, price=None):
     )
 
 
+# The earnings every P/E-based judgement should use:
+#     clean profit = Net Profit - Exceptional Items
+# when exceptional items are flagged in manual_figures.yaml (signed as they
+# affect profit, so a gain is taken out and a charge put back), otherwise
+# reported Net Profit. Returns (profit, note); the note says which it is.
+def clean_profit(row):
+    if row.exceptional_items is None:
+        return row.net_profit, None
+    sign = "gain" if row.exceptional_items > 0 else "charge"
+    return (row.net_profit_excluding_exceptionals,
+            f"earnings exclude the {row.label} exceptional {sign} of "
+            f"Rs {abs(row.exceptional_items):,.0f} cr "
+            f"({row.field_sources.get('exceptional_items', 'manual figure')})")
+
+
+# Clean P/E = Market Cap / (Net Profit - Exceptional Items), as a multiple.
+# The same as reported P/E when no exceptional item is flagged. A one-off gain
+# makes the reported multiple look cheap (HUL FY26: the ice cream demerger) and
+# a one-off charge makes it look dear, so every P/E-based signal in Step 5 reads
+# this one; reported P/E stays beside it for the memo.
+def price_to_earnings_clean(row, market_cap, period=None, price=None):
+    profit, note = clean_profit(row)
+    annual_profit = annualise(profit, row)
+    value = safe_divide(market_cap, annual_profit)
+    return metric(
+        "pe_clean", "P/E excl. exceptionals", value, "x", period or row.label,
+        "Market Cap / (Net Profit - Exceptional Items)",
+        {"market_cap": round(market_cap, 2), "net_profit": row.net_profit,
+         "exceptional_items": row.exceptional_items,
+         "clean_net_profit": round(profit, 2),
+         "annualised_clean_net_profit": None if annual_profit is None
+         else round(annual_profit, 2),
+         "price": price, "period_months": float(row.months)},
+        f"price: market data; earnings: {row_source(row)}",
+        note=join_notes(
+            note or "no exceptional items flagged, so the same as reported P/E",
+            period_note(row),
+            None if value is not None else
+            "n/m: no positive clean earnings to price"),
+    )
+
+
 # EV / EBITDA = (Market Cap + Debt - Cash + Minority Interest) / EBITDA.
 def ev_to_ebitda(row, market_cap, period=None):
     ev = enterprise_value(row, market_cap)
@@ -611,6 +653,40 @@ def historical_pe(row):
     )
 
 
+# Clean historical P/E = Year End Price x Shares / (Net Profit - Exceptional
+# Items), for the own-history comparison. The same as historical_pe in any year
+# with no exceptional item flagged.
+def historical_pe_clean(row):
+    profit, note = clean_profit(row)
+    if row.year_end_price is None:
+        return metric(
+            "historical_pe_clean", "P/E at year end, excl. exceptionals", None,
+            "x", row.label,
+            "Year End Price x Shares / (Net Profit - Exceptional Items)",
+            {"year_end_price": None, "clean_net_profit": profit},
+            row_source(row),
+            note="n/m: the export has no year-end price for this year")
+    market_cap = row.year_end_price * row.shares_outstanding
+    annual_profit = annualise(profit, row)
+    value = safe_divide(market_cap, annual_profit)
+    return metric(
+        "historical_pe_clean", "P/E at year end, excl. exceptionals", value,
+        "x", row.label,
+        "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)",
+        {"year_end_price": row.year_end_price,
+         "shares_outstanding": row.shares_outstanding,
+         "market_cap_at_year_end": round(market_cap, 2),
+         "net_profit": row.net_profit,
+         "exceptional_items": row.exceptional_items,
+         "clean_net_profit": round(profit, 2),
+         "period_months": float(row.months)},
+        row_source(row),
+        note=join_notes(
+            note, period_note(row),
+            None if value is not None else "n/m: no positive clean earnings"),
+    )
+
+
 # Earnings per share, in Rs.
 def earnings_per_share(row):
     return metric(
@@ -642,6 +718,7 @@ PER_YEAR = [
     lambda row, previous, options: debtor_days(row),
     lambda row, previous, options: earnings_per_share(row),
     lambda row, previous, options: historical_pe(row),
+    lambda row, previous, options: historical_pe_clean(row),
 ]
 
 
@@ -741,6 +818,8 @@ def compute_all(table, price=None, window=5, cagr_years=(3, 5),
         market_cap = price.market_cap_cr
         period = f"{latest.label} at {price.as_of}"
         metrics.append(price_to_earnings(latest, market_cap, period, price.close))
+        metrics.append(price_to_earnings_clean(latest, market_cap, period,
+                                               price.close))
         metrics.append(ev_to_ebitda(latest, market_cap, period))
         metrics.append(price_to_book(latest, market_cap, period))
         metrics.append(dividend_yield(latest, market_cap, period))

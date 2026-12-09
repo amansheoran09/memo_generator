@@ -550,6 +550,11 @@ def print_scorecard(card):
     print(f"\noverall {overall} / 10   upside {card.upside:+.0%} "
           f"({card.upside_source})" if card.upside is not None
           else f"\noverall {overall} / 10")
+    if card.pe_clean is not None:
+        reported = ("n/m" if card.pe_reported is None
+                    else f"{card.pe_reported:.1f}x")
+        print(f"P/E excluding exceptional items {card.pe_clean:.1f}x "
+              f"(reported {reported}); every P/E signal uses the first")
     if card.implied_growth is not None:
         print(f"growth implied by the P/E (value driver): "
               f"{card.implied_growth:.1%} a year")

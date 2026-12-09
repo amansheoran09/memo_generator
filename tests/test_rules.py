@@ -1,6 +1,8 @@
 """Step 5.1: each red-flag rule, at and either side of its threshold, and
 with its inputs missing."""
 
+import pytest
+
 from src import rules
 from tests.scoring_helpers import (a_metric, a_peer_comparison, a_valuation, conversion,
                                    healthy_metrics, per_year, some_peers)
@@ -268,3 +270,37 @@ def test_evaluate_all_returns_eight_rules_in_plan_order(assumptions):
     assert not any(f.triggered for f in flags)
     # No peers in the default valuation, so that one rule says so.
     assert flags[5].status == "not_evaluated"
+
+
+# --- rising debt on the same basis in both years ---------------------------
+
+def core_de(period, value, debt, cash, equity, cash_like):
+    return a_metric("debt_to_equity", period, value, "x",
+                    {"total_debt": debt, "cash": cash, "core_equity": equity,
+                     "cash_like": cash_like})
+
+
+def test_rising_debt_trend_recomputed_net_of_cash_when_bases_differ(assumptions):
+    # L&T: FY26 nets treasury (-1.42x), FY24 only cash (1.06x). On cash only
+    # in both: FY24 (22,812 - 4,771) / 17,053 = 1.06; FY26 (12,658 - 7,544) /
+    # 17,926 = 0.285.
+    ms = healthy_metrics(debt_to_equity=[
+        core_de("FY24", 1.058, 22811.61, 4770.97, 17053.50, 0.0),
+        core_de("FY25", 1.2, 22295.25, 4346.61, 14253.67, 0.0),
+        core_de("FY26", -1.42, 12657.97, 7544.32, 17926.43, 30568.93)])
+    flag = rules.rising_debt(ms, flags_config(assumptions, "rising_debt"))
+    assert flag.status == "clear"
+    assert "both years net of cash only" in flag.reason
+    assert flag.numbers["debt_to_equity_FY26_same_basis"] == pytest.approx(
+        0.285, abs=0.001)
+    assert "-1.42x" in flag.reason
+
+
+def test_rising_debt_not_evaluated_when_bases_cannot_be_matched(assumptions):
+    ms = healthy_metrics(debt_to_equity=[
+        a_metric("debt_to_equity", "FY24", 0.5, "x", {"cash_like": 0.0}),
+        a_metric("debt_to_equity", "FY25", 0.5, "x", {"cash_like": 0.0}),
+        a_metric("debt_to_equity", "FY26", 0.3, "x", {"cash_like": 100.0})])
+    flag = rules.rising_debt(ms, flags_config(assumptions, "rising_debt"))
+    assert flag.status == "not_evaluated"
+    assert "different bases" in flag.reason

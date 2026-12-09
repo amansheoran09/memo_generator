@@ -63,6 +63,26 @@ def mean_score(items):
     return statistics.fmean(scores) if scores else None
 
 
+# The trailing P/E every P/E-based signal uses: excluding exceptional items
+# (pe_clean), falling back to reported P/E for a metric set computed before
+# the clean multiple existed. Returns the Metric or None.
+def clean_pe(metric_set):
+    return metric_set.get("pe_clean") or metric_set.get("pe")
+
+
+# "P/E 48.1x excl. exceptionals (reported 35.2x)", or just "P/E 16.8x" when
+# the two are the same.
+def pe_text(metric_set):
+    clean, reported = clean_pe(metric_set), metric_set.get("pe")
+    if clean is None or clean.value is None:
+        return "no P/E"
+    if (reported is None or reported.value is None
+            or abs(reported.value - clean.value) < 0.05):
+        return f"P/E {clean.value:.1f}x"
+    return (f"P/E {clean.value:.1f}x excl. exceptionals (reported "
+            f"{reported.value:.1f}x)")
+
+
 # The non-n/m values of one per-year metric over the window.
 def window_values(metric_set, key):
     return [m.value for m in metric_set.series(key) if m.value is not None]
@@ -203,7 +223,7 @@ def value_driver_growth(pe, r, roe):
 # well below what the company has achieved is cheap, well above is dear.
 def implied_growth_signal(metric_set, valuation, settings, roe_cap):
     key, name = "implied_growth", "Implied growth (value driver) vs achieved"
-    pe = metric_set.get("pe")
+    pe = clean_pe(metric_set)
     base = valuation.base() if valuation else None
     roes = window_values(metric_set, "roe")
     record = metric_set.get("revenue_cagr_full")
@@ -225,7 +245,7 @@ def implied_growth_signal(metric_set, valuation, settings, roe_cap):
     g = value_driver_growth(pe.value, r, roe)
     capped = (f", capped at {roe_cap:.0%} from {average_roe:.1%}"
               if average_roe > roe_cap else "")
-    inputs = (f"P/E {pe.value:.1f}x, r {r:.1%}, ROE {roe:.1%} "
+    inputs = (f"{pe_text(metric_set)}, r {r:.1%}, ROE {roe:.1%} "
               f"({len(roes)}-year average{capped})")
     if g is None:
         return ScoredItem(key=key, name=name,
@@ -265,8 +285,10 @@ def valuation_pillar(metric_set, valuation, settings, weight, upside=None,
     items.append(implied_growth_signal(metric_set, valuation, settings,
                                        roe_cap))
 
-    own_pe = metric_set.get("pe")
-    history = window_values(metric_set, "historical_pe")
+    own_pe = clean_pe(metric_set)
+    history = window_values(metric_set, "historical_pe_clean"
+                            if metric_set.series("historical_pe_clean")
+                            else "historical_pe")
     own_premium = None
     missing = "no current P/E" if not own_pe or own_pe.value is None else \
         "no year-end P/E history"
@@ -277,7 +299,7 @@ def valuation_pillar(metric_set, valuation, settings, weight, upside=None,
                   own_premium, settings["pe_premium"], "{:+.0%}",
                   missing=missing)
     if own_premium is not None:
-        item.basis = (f"P/E {own_pe.value:.1f}x against a {len(history)}-year "
+        item.basis = (f"{pe_text(metric_set)} against a {len(history)}-year "
                       f"average of {average:.1f}x: " + item.basis)
     items.append(item)
 
@@ -289,7 +311,7 @@ def valuation_pillar(metric_set, valuation, settings, weight, upside=None,
                            "of peers with data)"))
     if peer_premium is not None:
         names = ", ".join(p.ticker for p in peers.peers if p.pe is not None)
-        item.basis = (f"P/E {peers.own_pe:.1f}x against a median of "
+        item.basis = (f"{pe_text(metric_set)} against a median of "
                       f"{peers.median_pe:.1f}x ({names}): " + item.basis)
     items.append(item)
 
@@ -466,6 +488,9 @@ def build_scorecard(metric_set, valuation, assumptions, abnormal_base=False,
         upside=upside,
         upside_source=upside_source or "",
         implied_growth=implied_growth_value(implied),
+        pe_reported=(metric_set.get("pe").value if metric_set.get("pe")
+                     else None),
+        pe_clean=clean_pe(metric_set).value if clean_pe(metric_set) else None,
         flags=flags,
         pillars=pillars,
         weights_used=weights_used,

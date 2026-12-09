@@ -25,6 +25,15 @@ caveats:
       and understates the underlying business. FY26 profit also carries a net
       exceptional gain of Rs 4,035 cr, which is in manual_figures.yaml.
 
+  MARUTI:
+    - >-
+      ROE is depressed for cash-rich companies (Maruti: Rs 59,001 cr treasury);
+      a v2 "ROE excluding surplus cash" would be consistent with the L&T core
+      treatment. Maruti's ROE is kept on the standard method - net profit over
+      all of shareholders' equity, cash included - so it is comparable with
+      the other companies, and its quality score is lower than an
+      operating-business measure would give.
+
   NESTLEIND:
     - >-
       Nestle India changed its financial year end from December to March. The

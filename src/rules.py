@@ -105,12 +105,12 @@ def profit_without_cash(metric_set, settings):
 # "doubling its leverage" on a rounding error.
 def rising_debt(metric_set, settings):
     rule, name = "rising_debt", "Rising debt"
-    pairs = series(metric_set, "debt_to_equity")
-    if not pairs or pairs[-1][1] is None:
+    found = metric_set.series("debt_to_equity")
+    if not found or found[-1].value is None:
         return not_evaluated(rule, name, settings["level_severity"],
                              "debt / equity is n/m in the latest year "
                              "(equity is zero or negative)")
-    period, latest = pairs[-1]
+    period, latest = found[-1].period, found[-1].value
     numbers = {f"debt_to_equity_{period}": round(latest, 3)}
 
     if latest > settings["max_debt_to_equity"]:
@@ -118,31 +118,67 @@ def rising_debt(metric_set, settings):
                       f"Debt is {latest:.2f}x equity in {period}, above the "
                       f"{settings['max_debt_to_equity']:.1f}x limit.", numbers)
 
-    ends = latest_and_earlier(pairs, settings["rise_years"])
-    if ends is None or ends[0][1] is None:
+    years = settings["rise_years"]
+    if len(found) < years + 1 or found[-(years + 1)].value is None:
         return not_evaluated(rule, name, settings["rise_severity"],
-                             f"no debt / equity figure {settings['rise_years']} "
-                             f"years before {period} to measure the trend from",
-                             numbers)
-    (start_period, start), _ = ends
+                             f"no debt / equity figure {years} years before "
+                             f"{period} to measure the trend from", numbers)
+    start_metric = found[-(years + 1)]
+    start_period = start_metric.period
+    start, latest, basis_note = same_basis(start_metric, found[-1])
+    if start is None:
+        return not_evaluated(rule, name, settings["rise_severity"],
+                             f"{start_period} and {period} debt / equity are on "
+                             "different bases and cannot be put on the same "
+                             "one, so the trend is not measured", numbers)
     numbers[f"debt_to_equity_{start_period}"] = round(start, 3)
+    if basis_note:
+        numbers[f"debt_to_equity_{period}_same_basis"] = round(latest, 3)
+    basis = f" ({basis_note})" if basis_note else ""
     floor = settings["min_debt_to_equity_for_rise"]
 
     if latest < floor:
         return answer(rule, name, False, settings["rise_severity"],
-                      f"Debt is {latest:.2f}x equity in {period} (from "
-                      f"{start:.2f}x in {start_period}), below the {floor:.2f}x "
-                      "level at which a rise is worth flagging.", numbers)
+                      f"Debt / equity is {latest:.2f}x in {period}, from "
+                      f"{start:.2f}x in {start_period}{basis}; below the "
+                      f"{floor:.2f}x level at which a rise is worth flagging.",
+                      numbers)
 
     rise = None if start == 0 else latest / start - 1.0
     numbers["rise"] = None if rise is None else round(rise, 3)
     triggered = rise is None or rise > settings["max_rise"]
     change = "from nil" if rise is None else f"{rise:+.0%}"
     reason = (f"Debt / equity went from {start:.2f}x in {start_period} to "
-              f"{latest:.2f}x in {period} ({change}); the limit is a "
-              f"{settings['max_rise']:.0%} rise in {settings['rise_years']} years.")
+              f"{latest:.2f}x in {period} ({change}){basis}; the limit is a "
+              f"{settings['max_rise']:.0%} rise in {years} years.")
     return answer(rule, name, triggered, settings["rise_severity"], reason,
                   numbers)
+
+
+# Two debt / equity figures on the same basis, for a trend. L&T's core D/E
+# nets treasury investments and assets held for sale off debt only in the year
+# the investments split is known, so a trend from an earlier year would compare
+# net-of-treasury with net-of-cash. When the two differ in `cash_like`, both are
+# recomputed net of cash only:
+#     (Debt - Cash) / core equity
+# Returns (start, latest, note); note is None when they were already
+# comparable, and start is None when they differ and cannot be recomputed.
+def same_basis(start_metric, latest_metric):
+    a, b = start_metric.inputs, latest_metric.inputs
+    if (a.get("cash_like") or 0.0) == (b.get("cash_like") or 0.0):
+        return start_metric.value, latest_metric.value, None
+    needed = ("total_debt", "cash", "core_equity")
+    if not all(a.get(k) is not None and b.get(k) is not None for k in needed):
+        return None, None, None
+    if a["core_equity"] <= 0 or b["core_equity"] <= 0:
+        return None, None, None
+
+    def cash_only(inputs):
+        return (inputs["total_debt"] - inputs["cash"]) / inputs["core_equity"]
+    return (cash_only(a), cash_only(b),
+            "both years net of cash only, so they compare like for like; "
+            f"{latest_metric.period} net of treasury as well is "
+            f"{latest_metric.value:.2f}x")
 
 
 # Weak interest cover: latest EBIT / Interest < min_coverage.

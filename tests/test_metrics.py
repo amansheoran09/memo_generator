@@ -680,3 +680,43 @@ def test_parser_warnings_are_carried_into_the_metrics():
     table.notes = ["Blank cells read as zero: interest (FY21)"]
     result = metrics.compute_all(table, price=a_price(), window=5)
     assert any("Blank cells" in note for note in result.notes)
+
+
+# ------------------------------------------------ P/E excluding exceptionals
+
+# Clean P/E = Market Cap / (Net Profit - Exceptional Items). HUL FY26 shape:
+# a gain inflates reported profit, so the clean multiple is higher.
+def test_clean_pe_takes_out_an_exceptional_gain():
+    row = a_year(net_profit=90.0, exceptional_items=30.0)
+    clean = metrics.price_to_earnings_clean(row, market_cap=1800.0)
+    assert clean.value == pytest.approx(1800.0 / 60.0)
+    assert metrics.price_to_earnings(row, 1800.0).value == pytest.approx(20.0)
+    assert "exceptional gain of Rs 30 cr" in clean.note
+
+
+# L&T FY26 shape: a charge depresses reported profit, so clean P/E is lower.
+def test_clean_pe_puts_back_an_exceptional_charge():
+    row = a_year(net_profit=90.0, exceptional_items=-10.0)
+    clean = metrics.price_to_earnings_clean(row, market_cap=1800.0)
+    assert clean.value == pytest.approx(1800.0 / 100.0)
+    assert "charge" in clean.note
+
+
+def test_clean_pe_equals_reported_with_no_exceptional_items():
+    row = a_year()
+    assert metrics.price_to_earnings_clean(row, 1800.0).value == \
+        pytest.approx(metrics.price_to_earnings(row, 1800.0).value)
+    assert "same as reported" in metrics.price_to_earnings_clean(row, 1800.0).note
+
+
+def test_clean_historical_pe():
+    row = a_year(net_profit=90.0, exceptional_items=30.0, year_end_price=40.0)
+    # 40 x 50 shares / (90 - 30)
+    assert metrics.historical_pe_clean(row).value == pytest.approx(2000.0 / 60.0)
+    assert metrics.historical_pe(row).value == pytest.approx(2000.0 / 90.0)
+
+
+def test_compute_all_carries_both_pes():
+    result = metrics.compute_all(a_table(), price=a_price(), window=5)
+    assert result.get("pe_clean") is not None
+    assert len(result.series("historical_pe_clean")) == 5

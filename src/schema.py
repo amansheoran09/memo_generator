@@ -464,9 +464,12 @@ class PeerComparison(BaseModel):
     unavailable: dict[str, str] = {}     # ticker -> why it could not be used
     median_pe: Optional[float] = None
     median_ev_ebitda: Optional[float] = None
+    # Own P/E on earnings excluding exceptional items, which every comparison
+    # uses; the reported multiple is kept beside it for the memo.
     own_pe: Optional[float] = None
+    own_pe_reported: Optional[float] = None
     own_ev_ebitda: Optional[float] = None
-    own_average_pe: Optional[float] = None       # its own 5-year average
+    own_average_pe: Optional[float] = None       # own 5-year average, clean
     implied_value_from_pe: Optional[float] = None
     implied_value_from_ev_ebitda: Optional[float] = None
     notes: list[str] = []
@@ -705,6 +708,10 @@ class Scorecard(BaseModel):
     # The growth today's P/E implies, from the value driver formula, as a
     # fraction. Printed in the memo beside what the company has achieved.
     implied_growth: Optional[float] = None
+    # Trailing P/E as reported and excluding exceptional items; the second is
+    # the one every P/E-based signal uses. Both are printed.
+    pe_reported: Optional[float] = None
+    pe_clean: Optional[float] = None
     flags: list[RedFlag] = []
     pillars: list[Pillar] = []
     # Weights after any empty pillar is taken out and the rest rescaled.

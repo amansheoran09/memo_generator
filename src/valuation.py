@@ -769,7 +769,8 @@ def listed_stakes_value(ticker, manual, data_dir=None, offline=False,
 def load_peer(ticker, assumptions, data_dir=None, config_dir=None, offline=True):
     from src import fetch                      # imported here to avoid a cycle
     from src.clean import validate_peer
-    from src.metrics import annualise, enterprise_value, growth_metric, roe
+    from src.metrics import (annualise, clean_profit, enterprise_value,
+                             growth_metric, roe)
 
     try:
         table = fetch.load_financials(ticker, data_dir, config_dir)
@@ -792,16 +793,20 @@ def load_peer(ticker, assumptions, data_dir=None, config_dir=None, offline=True)
 
     latest = table.latest()
     market_cap = snapshot.market_cap_cr
-    annual_profit = annualise(latest.net_profit, latest)
+    # Clean earnings: a peer's one-off gain or charge would distort the median
+    # as much as the company's own would distort its multiple.
+    profit, clean_note = clean_profit(latest)
+    annual_profit = annualise(profit, latest)
     annual_ebitda = annualise(latest.ebitda, latest)
 
     pe = (market_cap / annual_profit) if annual_profit and annual_profit > 0 else None
     ev = enterprise_value(latest, market_cap)
     ev_ebitda = (ev / annual_ebitda) if annual_ebitda and annual_ebitda > 0 else None
 
-    note = None
+    note = clean_note
     if not latest.is_full_year:
-        note = f"{latest.label} covers {latest.months} months; flows annualised"
+        note = "; ".join(filter(None, [
+            note, f"{latest.label} covers {latest.months} months; flows annualised"]))
 
     # The same ROE and CAGR definitions as the company's own (Step 3), so the
     # "expensive vs peers" rule compares like with like.
@@ -835,7 +840,7 @@ def load_peer(ticker, assumptions, data_dir=None, config_dir=None, offline=True)
 # because two numbers do not have a middle worth the name.
 def compare_with_peers(table, metric_set, assumptions, data_dir=None,
                        config_dir=None, offline=True):
-    from src.metrics import annualise
+    from src.metrics import annualise, clean_profit
 
     settings = assumptions["valuation"]
     peers = []
@@ -867,7 +872,8 @@ def compare_with_peers(table, metric_set, assumptions, data_dir=None,
                      f"{minimum} needed for a median")
 
     latest = table.latest()
-    annual_profit = annualise(latest.net_profit, latest)
+    # Clean earnings, so the implied value matches the clean multiples.
+    annual_profit = annualise(clean_profit(latest)[0], latest)
     annual_ebitda = annualise(latest.ebitda, latest)
 
     implied_from_pe = None
@@ -891,9 +897,15 @@ def compare_with_peers(table, metric_set, assumptions, data_dir=None,
                      f"{latest.label} ({latest.period_end}): "
                      + ", ".join(stale))
 
-    own_pe = metric_set.get("pe")
+    # Every P/E comparison is on earnings excluding exceptional items (clean),
+    # with the reported multiple kept for the memo. A metric set from before
+    # the clean multiples existed falls back to the reported ones.
+    own_pe = metric_set.get("pe_clean") or metric_set.get("pe")
+    own_pe_reported = metric_set.get("pe")
     own_ev_ebitda = metric_set.get("ev_ebitda")
-    historical = [m.value for m in metric_set.series("historical_pe")
+    history_key = ("historical_pe_clean" if metric_set.series("historical_pe_clean")
+                   else "historical_pe")
+    historical = [m.value for m in metric_set.series(history_key)
                   if m.value is not None]
 
     # Built last, because pydantic copies the lists it is given - appending to
@@ -904,6 +916,7 @@ def compare_with_peers(table, metric_set, assumptions, data_dir=None,
         median_pe=median_pe,
         median_ev_ebitda=median_ev_ebitda,
         own_pe=own_pe.value if own_pe else None,
+        own_pe_reported=own_pe_reported.value if own_pe_reported else None,
         own_ev_ebitda=own_ev_ebitda.value if own_ev_ebitda else None,
         own_average_pe=statistics.fmean(historical) if historical else None,
         implied_value_from_pe=implied_from_pe,
