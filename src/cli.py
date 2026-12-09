@@ -401,7 +401,8 @@ def print_sotp(result):
         print("  (run with --show-unreconciled to see the figures anyway)")
     else:
         discounts = list(next(iter(result.per_share.values())).keys())
-        print(f"  {'holding discount':<18}" + "".join(f"{d:>10}" for d in discounts))
+        print(f"  {'holding discount':<18}" + "".join(f"{d:>10}" for d in discounts)
+              + "   (ASSUMPTION)")
         for name, row in result.per_share.items():
             print(f"  {name:<18}" + "".join(f"{v:>10,.0f}" for v in row.values()))
         headline = f"{result.holding_company_discount:.0%}"

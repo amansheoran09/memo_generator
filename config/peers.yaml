@@ -11,8 +11,8 @@
 
 peers:
   # IT
-  INFY: ["TCS", "HCLTECH", "WIPRO", "TECHM"]
-  TCS: ["INFY", "HCLTECH", "WIPRO", "TECHM"]
+  INFY: ["TCS", "HCLTECH", "WIPRO", "TECHM", "LTIM"]
+  TCS: ["INFY", "HCLTECH", "WIPRO", "TECHM", "LTIM"]
 
   # FMCG
   HINDUNILVR: ["NESTLEIND", "BRITANNIA", "DABUR", "COLPAL"]
@@ -29,3 +29,10 @@ peers:
   # Capital goods
   LT: ["SIEMENS", "ABB", "BHEL"]
   BEL: ["HAL", "BDL", "DATAPATTNS", "ASTRAMICRO"]
+
+# Yahoo Finance symbols for tickers that are not test companies (so are not in
+# companies.yaml) and whose symbol is not <TICKER>.NS. One place for each, used
+# by peers and by the sum of the parts alike.
+yahoo_symbols:
+  # LTIMindtree's NSE symbol changed to LTM; every LTIM variant fails on Yahoo.
+  LTIM: "LTM.NS"

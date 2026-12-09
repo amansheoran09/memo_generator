@@ -671,17 +671,17 @@ def listed_stakes_value(ticker, manual, data_dir=None, offline=False,
     else:
         notes.append(f"Holdings: {spec.get('source', 'no source')}")
 
-    # A subsidiary may carry its own `yahoo_symbol` (when the default
-    # <TICKER>.NS does not resolve), or a hand-entered `price` (with shares) or
-    # `market_cap_cr` (with stake), each with a source, for one that Yahoo
-    # does not cover at all.
+    # The Yahoo symbol comes from config.yahoo_symbol (so LTIM -> LTM.NS is set
+    # once, in peers.yaml), unless the entry carries its own `yahoo_symbol`.
+    # A hand-entered `price` (with shares) or `market_cap_cr` (with stake),
+    # each with a source, covers a subsidiary Yahoo does not cover at all.
     def entered_by_hand(entry):
         if entry.get("shares") is not None:
             return entry.get("price") is not None
         return entry.get("market_cap_cr") is not None
 
-    symbols = {entry["ticker"]: entry.get("yahoo_symbol",
-                                          f"{entry['ticker']}.NS")
+    symbols = {entry["ticker"]: (entry.get("yahoo_symbol")
+                                 or config.yahoo_symbol(entry["ticker"]))
                for entry in subsidiaries if not entered_by_hand(entry)}
     caps, missing = fetch.load_market_caps(list(symbols.values()), ticker,
                                            data_dir, offline) if symbols else ({}, {})

@@ -131,11 +131,16 @@ def company_info(ticker, config_dir=None):
     return companies.get(ticker.upper(), {}) or {}
 
 
-# Yahoo Finance symbol for a ticker: the config value if given, else
+# Yahoo Finance symbol for a ticker: the test company's own entry in
+# companies.yaml, else an override in peers.yaml's `yahoo_symbols` (for peers
+# and subsidiaries whose symbol differs, like LTIM -> LTM.NS), else
 # <TICKER> + the suffix from assumptions.yaml (".NS" for NSE).
 def yahoo_symbol(ticker, config_dir=None):
     info = company_info(ticker, config_dir)
     if info.get("yahoo_symbol"):
         return info["yahoo_symbol"]
+    overrides = load_yaml("peers.yaml", config_dir).get("yahoo_symbols") or {}
+    if overrides.get(ticker.upper()):
+        return overrides[ticker.upper()]
     suffix = load_assumptions(config_dir)["price"]["yahoo_suffix"]
     return f"{ticker.upper()}{suffix}"

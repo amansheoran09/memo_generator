@@ -456,7 +456,10 @@ def excluded_lines(entries):
         prefix = "PROVISIONAL - " if entry.get("provisional") else ""
         head = f"{prefix}{entry['name']} ({entry.get('reason', 'no reason given')})"
         if entry.get("basis"):
-            lines.append(f"{head}: excluded from core cash flows - {entry['basis']}")
+            line = f"{head}: excluded from core cash flows - {entry['basis']}"
+            if entry.get("source"):
+                line += f" [{entry['source']}]"
+            lines.append(line)
         else:
             lines.append(f"{head}: how it is kept out of the core is not "
                          "recorded, so its exclusion is unconfirmed")
@@ -559,9 +562,14 @@ def value_sum_of_the_parts(standalone, consolidated, assumptions, price=None,
                          + " and ".join(withheld))
     if spec.get("provisional"):
         known_gaps.append("Listed stakes are PROVISIONAL")
-    if spec.get("holding_company_discount_provisional", spec.get("provisional")):
-        known_gaps.append(f"The {headline:.0%} holding company discount is an "
-                          "assumption, not a fact (PROVISIONAL)")
+    # The discount is a judgement no document will confirm, so it is labelled
+    # ASSUMPTION rather than PROVISIONAL: nothing is pending.
+    if spec.get("holding_company_discount_is_assumption", True):
+        shown = ", ".join(f"{d:.0%}" for d in discounts)
+        known_gaps.append(
+            f"ASSUMPTION: the {headline:.0%} holding company discount on the "
+            f"listed stakes is a judgement, not a fact; the value is shown at "
+            f"{shown} so its effect is visible")
 
     sensitivity = {
         "label": "explicit stage on the historical OCF - capex margin instead "

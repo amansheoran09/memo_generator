@@ -24,15 +24,37 @@ multiples, and three reverse-DCF outputs (implied cost of equity, implied
 growth, implied runway at two paces). Beta computed from 3 years of weekly
 returns against the Nifty 50 with the Blume adjustment. INFY's DCF reproduced
 exactly by the user (TV ₹768,489 cr, FV ₹1,146 — note that was before the
-country-risk fix; current FV ₹1,374).
+country-risk fix). All ten re-valued 9 Dec on cached prices; the current
+results are in "Where the ten companies stand" below. (An earlier "current FV
+₹1,374" for INFY written here was stale: re-running the pre-session code on
+the same data gives ₹1,394, the figure the current code gives.)
 
-**L&T sum-of-the-parts** — complete and run on confirmed annual report
-figures. Run with `python -m src.cli sotp LT --live-prices`. Base case, 20%
-holding discount: **₹2,095 a share against ₹4,153 (−49.6%)**, or ₹2,237 on
-the OCF − capex sensitivity. The revenue reconciliation runs, and WARNs: the
-parts fall short by 21.3%, as expected. Details in "L&T core DCF" below.
+**L&T sum-of-the-parts** — complete, on confirmed annual report figures. Run
+with `python -m src.cli sotp LT --live-prices`. Base case, 20% holding
+discount: **₹2,106 a share against ₹4,155 (−49.3%)**, or ₹2,248 on the
+OCF − capex sensitivity. Revenue reconciliation WARNs (parts 21.3% short of
+the group, as expected). Details in "L&T core DCF" below.
 
-260 tests pass (9 Dec 2026).
+262 tests pass (9 Dec 2026).
+
+### Where the ten companies stand (9 Dec 2026, cached prices)
+
+| | price | base FV | gap | our r | implied r | peers loaded |
+| --- | --- | --- | --- | --- | --- | --- |
+| INFY | 1,222 | 1,394 | +14% | 11.1% | 11.9% | TCS, LTIM (median P/E 23.2x) |
+| TCS | 2,667 | 2,440 | −9% | 11.4% | 10.9% | INFY, LTIM (median P/E 21.8x) |
+| HUL | 2,253 | 816 | −64% | 10.9% | none | NESTLEIND only |
+| Nestlé | 1,306 | 322 | −75% | 11.7% | none | HINDUNILVR only |
+| Maruti | 13,625 | 5,809 | −57% | 13.1% | 8.2% | none |
+| Eicher | 8,246 | 2,162 | −74% | 13.1% | 7.5% | none |
+| Sun Pharma | 1,920 | 908 | −53% | 10.4% | 7.7% | CIPLA only |
+| Cipla | 1,499 | 775 | −48% | 10.7% | 8.2% | SUNPHARMA only |
+| L&T (consolidated DCF) | 4,155 | 1,194 | −71% | 13.2% | 8.7% | none |
+| L&T (sum of the parts) | 4,155 | 2,106 | −49% | 13.2% | — | — |
+| BEL | 409 | 96 | −77% | 13.6% | none | none |
+
+All ten pass every fatal Step 2 check. INFY and TCS are the only companies
+with a peer median (two names each, the minimum).
 
 ### Provisional, waiting on confirmation
 
@@ -42,20 +64,22 @@ with PROVISIONAL everywhere it prints:
 | | figure | needs |
 | --- | --- | --- |
 | Maruti treasury investments | ₹59,001 cr of ₹76,838 cr total | FY26 annual report investment note |
-| L&T holding company discount | 20% | it is a judgement, not a fact — kept provisional on purpose |
-| Nabha Power / Hyderabad Metro exclusions | both held for sale | confirmation that both are separate subsidiaries, so out of the standalone P&L |
 
-Confirmed from the L&T FY26 annual report, standalone statements, and no
-longer provisional (each cited to its page in `manual_figures.yaml`):
+**Assumptions, not pending facts** (no document will confirm them, so they are
+labelled ASSUMPTION rather than PROVISIONAL): L&T's 20% holding company
+discount, always shown beside 0% and 30%.
+
+Confirmed from the L&T FY26 annual report, and no longer provisional (each
+cited to its page in `manual_figures.yaml`):
 * exceptional items −₹7,121.73 cr, a separate line below EBITDA (p.498);
 * the investments split (pp.496, 525–527, 530);
 * listed holdings as exact share counts (Note 5, p.525);
 * the 25.17% tax rate (Note 44, p.555);
-* the impairment's nil tax effect (Note 44, p.555).
-
-Still open, and printed as a known gap: whether ₹1,399.99 cr of Hyderabad
-Metro sits in assets held for sale (balance sheet p.496). See "Run of 9 Dec,
-on confirmed figures".
+* the impairment's nil tax effect (Note 44, p.555);
+* Hyderabad Metro's ₹1,400.00 cr in assets held for sale, counted as cash-like
+  (balance sheet p.496, Note 39 p.547);
+* Nabha Power and Hyderabad Metro held for sale (consolidated Note 45,
+  pp.678–679).
 
 Also unverified but not provisional-flagged, because they are rates rather than
 company figures: the ERP's 1 July 2026 Damodaran update, still to be checked
@@ -70,21 +94,23 @@ against the January 2026 figures in use.
    25.17%, confirmed in Note 44 (p.555). Neither the exceptionals nor their
    tax effect enter the core. The impairment's tax effect is in fact nil (no
    DTA recognised, ₹1,513.35 cr).
-3. **Peer Screener exports are not downloaded** (20 files). Without them no peer
-   median exists for any company, so the fourth Step 5 valuation signal cannot
-   score. Infosys currently shows a peer section with TCS only.
+3. **Peer Screener exports are mostly not downloaded.** INFY and TCS now
+   have a median (each other plus LTIM, added 9 Dec). The other eight have
+   none: HUL, Nestlé, Sun Pharma and Cipla see only one loaded peer each,
+   Maruti, Eicher, L&T and BEL none. Their fourth Step 5 valuation signal
+   cannot score until the exports arrive.
 4. **Eight of ten companies remain 48–77% below the market price.** Agreed not
    to tune this further; it is reported, not smoothed.
 
 5. ~~**Labour Codes location**~~: resolved. The standalone P&L (p.498) shows
    both exceptional charges on a separate line below "Profit before
    exceptional items and tax", so FY26 EBITDA is clean.
-6. **Hyderabad Metro remainder.** L&T's equity in it fell from ₹7,412.99 cr
-   (FY25) to nil in Note 5, against an impairment of ₹6,013.00 cr. If the
-   remaining ₹1,399.99 cr is in assets held for sale on the balance sheet
-   (p.496), it goes in `standalone.assets_held_for_sale` and is counted as
-   cash-like, labelled, worth about ₹10 a share. The Screener export cannot
-   show it: held-for-sale assets sit inside its "Other Assets".
+6. ~~**Hyderabad Metro remainder.**~~ Resolved 9 Dec. Note 39 (p.547)
+   confirms ₹1,400.00 cr in assets held for sale. The equity of ₹7,412.99 cr
+   went to the ₹6,013.00 cr impairment plus this ₹1,400.00 cr. It is counted as
+   cash-like under its own label (+₹10 a share). The rest of Note 39's
+   ₹1,599.11 cr, the SuFin carve-out, moved to a wholly owned L&T subsidiary on
+   1 April 2026, so it stays in the group and is not counted.
 7. **InvITs as treasury.** The ₹6,577.43 cr of InvIT units are counted as cash
    on your instruction, but shown as their own line. They are market-priced
    and less liquid than the bonds and bills beside them, and worth ₹48 a share
@@ -92,13 +118,12 @@ against the January 2026 figures in use.
 
 ### The exact next step
 
-**Step 4 is done for L&T.** The one open figure is the Hyderabad Metro
-remainder (open decision 6), a ₹10-a-share question.
+**Step 4 is done for L&T**, with no open figures.
 
 Next: **Step 5**, with the four-signal valuation pillar agreed further down
-this file. LTIM and LTTS are now loaded and pass the peer checks, but they are
-not in any group in `peers.yaml`. Adding them to the IT groups is your call.
-Peer exports for the other companies are still missing (open decision 3).
+this file. LTIM is in the INFY and TCS peer groups (priced as LTM.NS through
+`yahoo_symbols` in `peers.yaml`). LTTS is deliberately not a peer. Peer
+exports for the other companies are still missing (open decision 3).
 
 ---
 
@@ -1087,9 +1112,22 @@ so shown on request):**
 
 Per share, against ₹4,160. Sensitivity on OCF − capex: ₹1,950. Core base
 case: EV ₹115,630 cr (54% terminal), less net debt ₹5,114 cr. The
-consolidated DCF gave ₹915. The SOTP roughly doubles that and is still 57%
+consolidated DCF gave ₹915 (stale: that was before the country-risk fix; it
+is ₹1,194 today). The SOTP roughly doubles that and is still 57%
 below the price, with the whole Investments row at zero. That is a named gap,
 not an error.
+
+**Final run of 9 Dec**, after Hyderabad Metro's ₹1,400.00 cr held for sale
+was added as cash-like (live prices, LT at ₹4,155):
+
+| | core equity (₹cr) | 0% | 20% | 30% |
+| --- | --- | --- | --- | --- |
+| bear | 91,641 | 1,995 | 1,745 | 1,620 |
+| base | 141,290 | 2,356 | **2,106** | 1,981 |
+| bull | 219,887 | 2,927 | 2,677 | 2,552 |
+
+Core net cash ₹25,455 cr = the ₹24,055 cr below plus ₹1,400.00 cr held for
+sale. Sensitivity on OCF − capex: ₹2,248. The earlier run follows.
 
 **Run of 9 Dec, on confirmed figures** (live prices, LT at ₹4,153; all
 three subsidiary exports loaded):

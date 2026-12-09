@@ -38,6 +38,18 @@ def test_yahoo_symbols_default_to_the_nse_suffix():
     assert config.yahoo_symbol("HCLTECH") == "HCLTECH.NS"
 
 
+def test_a_peer_with_an_unusual_symbol_uses_the_override():
+    # LTIMindtree trades as LTM on the NSE; LTIM.NS returns nothing on Yahoo.
+    assert config.yahoo_symbol("LTIM") == "LTM.NS"
+    assert config.yahoo_symbol("ltim") == "LTM.NS"
+
+
+def test_ltim_is_an_it_peer_and_ltts_is_not():
+    for ticker in ("INFY", "TCS"):
+        assert "LTIM" in config.peers_for(ticker)
+        assert "LTTS" not in config.peers_for(ticker)
+
+
 def test_every_company_has_a_peer_group():
     peers = config.load_peers()
     for ticker in EXPECTED_COMPANIES:

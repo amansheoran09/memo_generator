@@ -461,3 +461,7 @@ def test_the_combined_value_adds_the_parts(fake_table, assumptions,
     # Only the treasury line was missing from the split, and the memo says so.
     assert any(gap.startswith("Treasury investments valued at zero")
                for gap in result.known_gaps)
+    # The holding discount is labelled a judgement, not a pending fact.
+    assert any(gap.startswith("ASSUMPTION: the 20% holding company discount")
+               for gap in result.known_gaps)
+    assert not any("PROVISIONAL" in gap for gap in result.known_gaps)

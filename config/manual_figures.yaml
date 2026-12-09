@@ -77,25 +77,25 @@ manual:
         - name: "Nabha Power"
           reason: "held for sale"
           basis: "separate subsidiary (Nabha Power Ltd), so its results are not in the standalone P&L the core is built from; L&T's investment in it appears only in the standalone investment notes, valued through the investments split and never as core cash flow"
-          provisional: true
+          source: "L&T Annual Report FY26, consolidated Note 45 (pp.678-679): classified as held for sale"
         - name: "Hyderabad Metro"
           reason: "held for sale; its investment was written down in FY26"
-          basis: "separate subsidiary (L&T Metro Rail (Hyderabad) Ltd), so its results are not in the standalone P&L the core is built from. L&T's equity in it is nil in Note 5 after the impairment; its NCDs (Rs 443.63 cr) are valued at book in the unlisted line of the investments split"
-          provisional: true
+          basis: "separate subsidiary (L&T Metro Rail (Hyderabad) Ltd), so its results are not in the standalone P&L the core is built from. L&T's remaining Rs 1,400.00 cr investment is in assets held for sale, counted as cash-like; its NCDs (Rs 443.63 cr) are valued at book in the unlisted line of the investments split"
+          source: "L&T Annual Report FY26, consolidated Note 45 (pp.678-679): classified as held for sale"
 
       # Assets classified as held for sale on the standalone balance sheet,
-      # counted as cash-like (expected sale proceeds) and labelled as such.
-      # Open: L&T's Hyderabad Metro equity went from Rs 7,412.99 cr (FY25) to
-      # nil in Note 5, against an impairment of Rs 6,013.00 cr. The remaining
-      # Rs 1,399.99 cr may have been reclassified to "assets held for sale".
-      # Fill this in ONLY if the balance sheet (p.496) and its note show it.
+      # counted as cash-like (expected sale proceeds) under their own label.
+      # L&T's Hyderabad Metro equity went from Rs 7,412.99 cr (FY25) to nil
+      # in Note 5: the Rs 6,013.00 cr impairment plus Rs 1,400.00 cr moved to
+      # held for sale. Only the Metro investment is taken from Note 39: the
+      # SuFin carve-out in the same note (assets Rs 72.12 cr, liabilities
+      # Rs 31.42 cr) moved to a wholly owned L&T subsidiary on 1 April 2026,
+      # so it stays inside the group and is not a sale.
       assets_held_for_sale:
         FY26:
           label: "Hyderabad Metro, expected sale proceeds (assets held for sale)"
-          value: null
-          source: null
-          # Printed as a known gap while value is null.
-          open_question: "Hyderabad Metro: L&T's equity fell from Rs 7,412.99 cr (FY25) to nil in Note 5 against an impairment of Rs 6,013.00 cr. The remaining Rs 1,399.99 cr may sit in assets held for sale; until confirmed from the balance sheet (p.496) it is not counted"
+          value: 1400.00
+          source: "L&T Annual Report FY26, standalone balance sheet (p.496): 'Group(s) of assets classified as held for sale' Rs 1,599.11 cr (Note 39); Note 39 (p.547): includes the investment in L&T Metro Rail (Hyderabad) of Rs 1,400.00 cr, net of the Rs 6,013 cr impairment. The rest of Note 39 (the SuFin carve-out) is excluded: it moved to a wholly owned L&T subsidiary on 1 April 2026"
 
       # The standalone Investments row (Rs 56,606 cr in FY26) split three
       # ways, from the investment note of the standalone annual report. Each
@@ -155,8 +155,11 @@ manual:
     sum_of_the_parts:
       provisional: false
       source: "L&T Annual Report FY26, standalone Note 5 (p.525): number of shares held in each listed subsidiary at 31 March 2026"
-      holding_company_discount: 0.20    # an assumption, not a fact
-      holding_company_discount_provisional: true
+      # A judgement, not a pending fact: no document will confirm it. Labelled
+      # ASSUMPTION wherever it prints, and the output always shows the answer
+      # at 0%, 20% and 30% so its effect is visible.
+      holding_company_discount: 0.20
+      holding_company_discount_is_assumption: true
       # No minority interest is deducted anywhere in the sum of the parts:
       # the core is the parent alone (it has none), listed subsidiaries enter
       # as L&T's stake only, and unlisted ones at the book value of L&T's own
@@ -178,12 +181,10 @@ manual:
           name: "LTIMindtree"
           shares: 203169279
           as_of: "2026-03-31"
-          # LTIMindtree's NSE symbol changed to LTM, which is why every LTIM
-          # variant failed on Yahoo. If LTM.NS stops resolving, enter a
-          # current price by hand with its source:
+          # Priced as LTM.NS, set once in peers.yaml's yahoo_symbols. If that
+          # stops resolving, enter a current price by hand with its source:
           #   price: 4546.8
           #   price_source: "..."
-          yahoo_symbol: "LTM.NS"
 
   HINDUNILVR:
     exceptional_items:
