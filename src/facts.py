@@ -641,6 +641,17 @@ def add_sotp(sheet, card, sotp_result):
             "Sum-of-the-parts upside used in the valuation pillar")
 
 
+# The data caveats as memo lines. memo_caveats() gives {ticker: [notes]} for
+# the company and each peer it is valued against: the company's own notes are
+# printed as they are, a peer's are prefixed "Peer NESTLEIND: ".
+def caveat_lines(ticker, caveats):
+    lines = []
+    for name, notes in (caveats or {}).items():
+        prefix = "" if name.upper() == ticker.upper() else f"Peer {name.upper()}: "
+        lines += [prefix + " ".join(str(note).split()) for note in notes]
+    return lines
+
+
 # Builds the facts file for one company from the output of cli.analyse().
 # `bundle` is {data, metrics, valuation, scorecard, sotp, core, assumptions}.
 def build_facts(bundle, generated_on=None):
@@ -669,7 +680,8 @@ def build_facts(bundle, generated_on=None):
                                   f"(Screener.in export, downloaded "
                                   f"{table.downloaded_on})")
     sheet.add_text("upside_source", card.upside_source)
-    for i, caveat in enumerate(config.memo_caveats(ticker) or [], start=1):
+    for i, caveat in enumerate(caveat_lines(ticker, config.memo_caveats(ticker)),
+                               start=1):
         sheet.add_text(fact_id("caveat", i), caveat)
     for i, note in enumerate(valued.notes, start=1):
         sheet.add_text(fact_id("valuation_note", i), note)

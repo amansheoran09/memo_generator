@@ -92,8 +92,9 @@ Input costs are the third. Prices of palm oil, crude-linked chemicals and packag
 - The DCF is deliberately conservative and is one of four valuation signals, with the P/E against its own history, the P/E against peers and the growth the P/E implies.
 - Every P/E uses earnings excluding exceptional items where they are flagged.
 - The low-return-on-capital test compares pre-tax ROCE with a post-tax cost of equity, so it is lenient.
-- HINDUNILVR
-- NESTLEIND
+- The ice cream business was demerged with effect from 1 December 2025, and the reported FY26 figures exclude it for the whole period while FY25 includes it. FY25 to FY26 revenue growth is therefore not like-for-like and understates the underlying business. FY26 profit also carries a net exceptional gain of Rs 4,035 cr, which is in manual_figures.yaml.
+- Peer NESTLEIND: Nestle India changed its financial year end from December to March. The period ending March 2024 is 15 months long, which inflates that year's revenue, profit and ROE, and makes the fall to the 12-month year ending March 2025 look like a 17% decline when it is not. Ratios are annualised where that matters and the affected years are marked; the period length of every year is in the financials table.
+- Peer NESTLEIND: Years before the change end in December, so Nestle's FY17 to FY23 are calendar years labelled by the following March. Its FY20 ended three months before a March-ending company's FY20, so year-by-year comparisons with the other nine companies are offset by a quarter.
 - Derived capex does not look like capital spending in FY21 (43.9x depreciation), FY26 (3.2x depreciation). The asset base moved for an accounting reason (leases arriving on the balance sheet, a revaluation, an acquisition, a disposal) rather than cash being spent, so free cash flow for those years should not be averaged into a projection.
 - Reported profit includes exceptional items in FY26 (+26.8% of net profit). Growth rates and margins through those years are not comparable, and the memo must say so.
 - Years left out of the free cash flow margin: FY26 (3.2x depreciation)

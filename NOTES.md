@@ -1985,3 +1985,11 @@ numbers were read and 11 compared:
   operating cash flow, so it probably did not subtract all capex.
 * The remaining 95 numbers are TTM, quarterly, guidance or model inputs we
   do not hold, and 33 are bare numbers. None of those were checked.
+
+**Bug found while writing the README: caveats printed as ticker names.**
+`config.memo_caveats()` returns `{ticker: [notes]}`, but `build_facts`
+enumerated the dict, so `caveat_1` was the string "HINDUNILVR". The appendix
+listed bare tickers and lost every caveat's text. `caveat_lines` now gives one
+line per note: the company's own notes as they are, a peer's prefixed
+"Peer NESTLEIND:". All 10 memos were regenerated from the same answers, with
+the same checker results.

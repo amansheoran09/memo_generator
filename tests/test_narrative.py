@@ -630,3 +630,11 @@ def test_apply_overrides_copies_and_rejects_unknown_keys():
     assert base["valuation"] == {"terminal_growth": 0.05, "growth_cap": 0.2}
     with pytest.raises(ValueError):
         apply_overrides(base, "AAA", {"beta": 1.0})
+
+
+def test_caveat_lines_keep_the_text_and_name_peers():
+    from src.facts import caveat_lines
+    lines = caveat_lines("HINDUNILVR", {"HINDUNILVR": ["Ice cream  demerged."],
+                                        "NESTLEIND": ["Year end moved."]})
+    assert lines == ["Ice cream demerged.", "Peer NESTLEIND: Year end moved."]
+    assert caveat_lines("INFY", {}) == []

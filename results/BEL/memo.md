@@ -90,7 +90,7 @@ The business risks connect to these. Most revenue comes from the Indian governme
 - The DCF is deliberately conservative and is one of four valuation signals, with the P/E against its own history, the P/E against peers and the growth the P/E implies.
 - Every P/E uses earnings excluding exceptional items where they are flagged.
 - The low-return-on-capital test compares pre-tax ROCE with a post-tax cost of equity, so it is lenient.
-- BEL
+- Peer group has only two comparably large listed names (HAL, BDL). Data Patterns and Astra Microwave are defence electronics too but far smaller, so the peer median mixes very different sizes. Small fast-growing companies usually trade at higher multiples, which pushes the median up and can make BEL look cheaper than it is.
 - average ROCE of 28.2% capped to 25.0%: above the cap we would be assuming the advantage lasts for ever
 - Growth fades from 14.4% (its own FY21-FY26 CAGR) to 10.0% (the capital_goods industry figure) over 5 years, then to 5.5% over the following 5
 - Return on new capital fades from 31.2% to 25.0% across the fade stage (RONIC = average ROCE over 5 years, 28.2%, capped at 25%)

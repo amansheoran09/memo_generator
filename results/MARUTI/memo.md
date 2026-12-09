@@ -92,8 +92,8 @@ Dependence on the parent is the third. Maruti relies on Suzuki for technology an
 - The DCF is deliberately conservative and is one of four valuation signals, with the P/E against its own history, the P/E against peers and the growth the P/E implies.
 - Every P/E uses earnings excluding exceptional items where they are flagged.
 - The low-return-on-capital test compares pre-tax ROCE with a post-tax cost of equity, so it is lenient.
-- MARUTI
-- HYUNDAI
+- ROE is depressed for cash-rich companies (Maruti: Rs 59,001 cr treasury); a v2 "ROE excluding surplus cash" would be consistent with the L&T core treatment. Maruti's ROE is kept on the standard method - net profit over all of shareholders' equity, cash included - so it is comparable with the other companies, and its quality score is lower than an operating-business measure would give.
+- Peer HYUNDAI: Listed in late 2024, so the price history is short and no five-year average multiple of its own can be computed. Check how many financial years the Screener export actually covers before relying on its growth figures.
 - Derived capex does not look like capital spending in FY23 (4.2x depreciation). The asset base moved for an accounting reason (leases arriving on the balance sheet, a revaluation, an acquisition, a disposal) rather than cash being spent, so free cash flow for those years should not be averaged into a projection.
 - The 5-year CAGR is measured from FY21, and its revenue was -18% below the FY19 peak; the 5-year CAGR of 21.1% is 9.5 points above the 11.6% measured over the whole file. Growth rates from that window are flattered; the long-run figures are the safer basis.
 - Years left out of the free cash flow margin: FY23 (4.2x depreciation)

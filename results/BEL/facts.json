@@ -1947,7 +1947,7 @@
     "peer_group_configured": "HAL, BDL, DATAPATTNS, ASTRAMICRO",
     "data_source": "Bharat Electron.xlsx (Screener.in export, downloaded 2026-12-08)",
     "upside_source": "consolidated DCF, base case",
-    "caveat_1": "BEL",
+    "caveat_1": "Peer group has only two comparably large listed names (HAL, BDL). Data Patterns and Astra Microwave are defence electronics too but far smaller, so the peer median mixes very different sizes. Small fast-growing companies usually trade at higher multiples, which pushes the median up and can make BEL look cheaper than it is.",
     "valuation_note_1": "average ROCE of 28.2% capped to 25.0%: above the cap we would be assuming the advantage lasts for ever",
     "valuation_note_2": "Growth fades from 14.4% (its own FY21-FY26 CAGR) to 10.0% (the capital_goods industry figure) over 5 years, then to 5.5% over the following 5",
     "valuation_note_3": "Return on new capital fades from 31.2% to 25.0% across the fade stage (RONIC = average ROCE over 5 years, 28.2%, capped at 25%)",
