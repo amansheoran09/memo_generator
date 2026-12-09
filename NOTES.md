@@ -26,13 +26,13 @@ returns against the Nifty 50 with the Blume adjustment. INFY's DCF reproduced
 exactly by the user (TV ₹768,489 cr, FV ₹1,146 — note that was before the
 country-risk fix; current FV ₹1,374).
 
-**L&T sum-of-the-parts** — the listed-stakes half is built and run. The core
-DCF is not: the standalone export now loads (10 years, peer checks pass) but
-nothing consumes it yet.
+**L&T sum-of-the-parts** — the listed-stakes half is built and run with all
+three stakes (LTM.NS resolves): ₹172,662 cr gross, ₹138,130 cr at the 20%
+discount (see the SOTP section). The core DCF is not built: the standalone
+export loads, passes all four fatal checks, and now carries the right manual
+figures, but nothing consumes it yet.
 
-230 tests pass. **Not re-run since the last two config edits** (the LTM.NS
-symbol and the confirmed standalone exceptionals) — both YAML-only, but run
-`python -m pytest -q` before trusting anything.
+231 tests pass (9 Dec 2026, after the standalone manual-figures fix).
 
 ### Provisional, waiting on confirmation
 
@@ -894,29 +894,60 @@ right input for a listed stake, and nothing in it is our estimate - though it is
 also the one figure in this project that cannot be recomputed from our data, so
 the source travels with it.
 
-First run, with the provisional November 2026 stakes:
+Run of 9 Dec 2026, live Yahoo market caps, provisional November 2026 stakes:
 
 | | stake | market cap (₹cr) | L&T's share (₹cr) |
 | --- | --- | --- | --- |
 | L&T Technology Services | 73.51% | 48,690 | 35,792 |
 | L&T Finance | 65.93% | 67,328 | 44,390 |
-| LTIMindtree | 68.6% | **not fetched** | — |
+| LTIMindtree (`LTM.NS`) | 68.6% | 134,811 | 92,481 |
+| **total, no discount** | | | **172,662** |
+| at 20% discount | | | 138,130 |
+| at 30% discount | | | 120,864 |
 
-**LTIMindtree's market cap could not be fetched.** Yahoo's quote endpoint
-returns nothing for `LTIM.NS`, `LTIM.BO`, `LTIMINDTREE.NS`, `MINDTREE.NS` or
-`LTI.NS`, while `LTTS.NS` and `LTF.NS` worked in the same run. So the total is
-reported as **incomplete**, and it matters: LTIM is likely the largest of the
-three, so ₹80,182 cr of stakes (14% of L&T's market cap) is badly understated
-and must not be read as the answer. Config now accepts a per-subsidiary
-`yahoo_symbol` override or a hand-entered `market_cap_cr` with its source.
+Against L&T's own market cap of ₹572,250 cr (₹4,160 × 137.56 cr shares, 8 Dec),
+the listed stakes are 30% of it gross, 24% after the 20% discount, or ₹1,004
+a share.
+
+**LTIMindtree failed on the first run** because its NSE symbol changed to LTM.
+Every `LTIM*` / `MINDTREE*` / `LTI*` variant returned nothing. The per-subsidiary
+`yahoo_symbol: "LTM.NS"` override fixed it. Cross-check: ₹134,811 cr against
+₹126,139 cr from Value Research on 13 Nov 2026, 6.9% apart, which a month
+of price movement explains. The hand-entered figure stays commented out in
+`manual_figures.yaml` as the fallback.
+
+### The standalone export was picking up consolidated manual figures
+
+`load_financials(subfolder="standalone")` passed the company's whole manual
+block to the parser. So the standalone FY26 row carried the **consolidated**
+minority interest (₹19,241 cr) and the consolidated −₹1,154 cr exceptional
+item. The confirmed standalone −₹7,121.73 cr under `standalone:` was never
+read. A parent-only statement has no minority interest at all, so a core DCF
+built on that row would have deducted ₹19,241 cr that does not exist. Fixed:
+a standalone load reads only the `standalone:` block, and a test pins it.
+
+### Screener nets the standalone exceptional into Other Income
+
+The standalone P&L bridge passes in FY26 even with a ₹7,122 cr charge, because
+Screener's Other Income absorbs it: ₹237 cr in FY26 against ₹4,521 cr in FY25
+and ₹5,778 cr in FY24. Two consequences for the core DCF:
+
+* **EBITDA (₹12,648 cr) is clean.** It excludes Other Income, so the operating
+  margin base is not distorted and needs no add-back.
+* **Other Income is not usable as a run-rate.** It mixes subsidiary dividends
+  (already valued in the stakes, so they must not be counted again) with the
+  exceptional. The core projection should build from EBIT, not PBT. In that
+  case the ₹6,013 cr PBT add-back only matters for the reported-profit
+  comparison, not for the cash flows.
 
 ### The core business, still to come
 
 Needs the standalone export. Three adjustments already recorded in config,
 all PROVISIONAL:
 
-* **FY26 standalone exceptional items −₹7,168 cr** (₹6,013 cr Hyderabad Metro
-  investment write-down plus a ₹1,155 cr Labour Codes provision). Kept under a
+* **FY26 standalone exceptional items −₹7,121.73 cr** pre-tax, confirmed
+  (₹6,013.00 cr Hyderabad Metro investment write-down plus a ₹1,108.73 cr
+  Labour Codes provision; an earlier draft had −₹7,168 cr). Kept under a
   separate `standalone:` block, because these are different numbers from the
   consolidated −₹1,154 cr and must not overwrite it.
 * **₹6,013 cr added back to the core base year.** A write-down of an investment

@@ -54,6 +54,39 @@ def test_empty_folder_says_what_to_download(tmp_path):
     assert "Export to Excel" in str(error.value)
 
 
+# The consolidated hand-entered figures must never reach the standalone export:
+# a parent-only statement has no minority interest, and its exceptional items
+# are different numbers. Same fake file in both folders, so any difference in
+# the loaded figures can only come from which manual block was used.
+def test_standalone_export_reads_only_the_standalone_manual_block(
+        company_data_dir, monkeypatch):
+    data_dir, _ = company_data_dir()
+    standalone = data_dir / "FAKE" / "standalone"
+    standalone.mkdir()
+    (standalone / "export.xlsx").write_bytes(
+        (fetch.raw_dir("FAKE", data_dir) / "export.xlsx").read_bytes())
+    label = fetch.load_financials("FAKE", data_dir).latest().label
+
+    manual = {
+        "minority_interest": {label: {"value": 999.0, "source": "consolidated"}},
+        "exceptional_items": {label: {"value": -11.0, "source": "consolidated"}},
+        "standalone": {
+            "exceptional_items": {label: {"value": -77.0, "source": "standalone"}},
+        },
+    }
+    monkeypatch.setattr(fetch.config, "manual_figures_for",
+                        lambda ticker, config_dir=None: manual)
+
+    consolidated = fetch.load_financials("FAKE", data_dir).latest()
+    parent = fetch.load_financials("FAKE", data_dir,
+                                   subfolder="standalone").latest()
+
+    assert consolidated.minority_interest == 999.0
+    assert consolidated.exceptional_items == -11.0
+    assert parent.minority_interest is None
+    assert parent.exceptional_items == -77.0
+
+
 # -------------------------------------------------------------- price snapshot
 
 

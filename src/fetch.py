@@ -105,6 +105,15 @@ def load_financials(ticker, data_dir=None, config_dir=None, fetched_on=None,
     assumptions = config.load_assumptions(config_dir)
     info = config.company_info(ticker, config_dir)
 
+    # The hand-entered figures must match the export they are attached to. The
+    # company's top-level entries (minority interest, exceptional items) are
+    # CONSOLIDATED figures; a standalone export reads only the `standalone:`
+    # block. A parent-only statement has no minority interest at all, and its
+    # exceptional items are different numbers from the consolidated ones.
+    manual = config.manual_figures_for(ticker, config_dir)
+    if subfolder == "standalone":
+        manual = manual.get("standalone") or {}
+
     return build_financials(
         path=path,
         ticker=ticker,
@@ -113,7 +122,7 @@ def load_financials(ticker, data_dir=None, config_dir=None, fetched_on=None,
         company_name=info.get("name"),
         downloaded_on=file_download_date(path),
         fetched_on=fetched_on,
-        manual=config.manual_figures_for(ticker, config_dir),
+        manual=manual,
     )
 
 
