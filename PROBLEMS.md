@@ -418,7 +418,41 @@ answerable by reading the file.
 
 ---
 
-## 14. Smaller things worth knowing
+## 14. The right figures attached to the wrong export
+
+**Symptom.** None, which is the point. L&T's standalone (parent-company only)
+Screener export loaded, passed all four fatal checks, and looked fine. Then
+the FY26 row was printed field by field. It carried a minority interest of
+₹19,241 cr and an exceptional item of −₹1,154 cr. Both are **consolidated**
+figures. A parent-company statement has no minority interest at all, and the
+confirmed standalone exceptional (−₹7,121.73 cr = Hyderabad Metro impairment
+−₹6,013.00 cr + Labour Codes −₹1,108.73 cr, pre-tax) was in the config but
+never read.
+
+**Root cause.** `load_financials(subfolder="standalone")` reused the same parser
+and the same lookup of hand-entered figures as the consolidated load. The
+lookup was keyed by ticker, so it returned L&T's whole block, and its top-level
+entries are consolidated numbers. The standalone figures sat in a nested
+`standalone:` block that nothing read.
+
+**Why it mattered.** The core DCF for the sum of the parts subtracts minority
+interest from enterprise value. On that row it would have subtracted ₹19,241
+cr (₹140 a share) that does not exist. No check could fire: the PBT identity,
+units and jumps all concern the export, and the hand-entered figures were
+real, correctly sourced numbers. They were just about a different entity.
+
+**Fix.** A standalone load reads only the `standalone:` block. A test loads the
+same fake file as consolidated and as standalone and asserts that each picks up
+only its own figures.
+
+**What it teaches.** Provenance needs to say *which entity* a figure describes,
+not just which document it came from. "L&T Annual Report FY26" is a correct
+source for both ₹19,241 cr and −₹7,121.73 cr. Only one of them belongs to the
+parent company.
+
+---
+
+## 15. Smaller things worth knowing
 
 - **openpyxl read-only mode** pads rows with `EmptyCell`, which has `.value` but
   no `.column`. Checking `cell.value is None` before touching `.column` avoids

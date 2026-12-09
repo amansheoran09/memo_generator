@@ -265,6 +265,25 @@ valuation:
   # is named in the output, because at that size the omission moves the answer.
   flag_investments_above_market_cap_share: 0.10
 
+  # Sum of the parts (L&T): the parent's own business by DCF on the standalone
+  # export, plus its stakes. Company-specific inputs (stakes, the holding
+  # discount, the investments split) are in manual_figures.yaml.
+  sum_of_the_parts:
+    # Standalone revenue + the listed subsidiaries' revenue, against
+    # consolidated revenue. The gap is what the parts leave out (unlisted
+    # subsidiaries, less intercompany sales). Above this the parts do not
+    # describe the group, and the combined fair value is withheld.
+    max_revenue_reconciliation_gap: 0.15
+    # The three parts of the investments split must add up to Screener's
+    # Investments row within this share of it, or the split is rejected.
+    investments_split_tolerance: 0.02
+    # Holding company discounts the combined value is shown at, beside the
+    # headline one from manual_figures.yaml.
+    holding_discounts_shown: [0.0, 0.20, 0.30]
+    # The core's tax rate leaves out years with recorded exceptional items,
+    # because their PBT carries a charge whose tax effect may be undisclosed.
+    core_tax_skips_exceptional_years: true
+
 price:
   # Years of daily closing prices to download from yfinance.
   history_years: 5

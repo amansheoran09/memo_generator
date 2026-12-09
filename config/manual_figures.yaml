@@ -67,15 +67,47 @@ manual:
           value: 6013.00
           at_level: "pbt"
           source: "L&T FY26 results filing, standalone: Hyderabad Metro impairment of Rs 6,013.00 cr, added back to the core base year at the PBT level only. The filing does not disclose the tax effect of the exceptional items, so the after-tax impact is UNDISCLOSED and the core NOPAT base is correspondingly approximate"
-      # Businesses being sold, so their cash flows do not belong in a going
-      # concern projection of the core.
+      # Businesses held for sale, so their cash flows do not belong in a going
+      # concern projection of the core. `basis` says HOW each is kept out; an
+      # entry without one is reported as unconfirmed.
       exclude_from_core:
         - name: "Nabha Power"
-          reason: "being sold"
+          reason: "held for sale"
+          basis: "separate subsidiary (Nabha Power Ltd), so its results are not in the standalone P&L the core is built from; L&T's investment in it sits in standalone Investments, which the core does not count"
           provisional: true
         - name: "Hyderabad Metro"
-          reason: "being sold; its investment was written down in FY26"
+          reason: "held for sale; its investment was written down in FY26"
+          basis: "separate subsidiary (L&T Metro Rail (Hyderabad) Ltd), so its results are not in the standalone P&L the core is built from; L&T's written-down investment sits in standalone Investments, which the core does not count"
           provisional: true
+
+      # The standalone Investments row (Rs 56,606 cr in FY26) split three
+      # ways, from the investment note of the standalone annual report. Each
+      # line needs its own value and source:
+      #   listed_subsidiaries_at_cost   EXCLUDED - LTIM, LTTS and L&T Finance
+      #                                 are valued at market in
+      #                                 sum_of_the_parts below; counting their
+      #                                 cost as well would count them twice
+      #   unlisted_subsidiaries_and_jvs a sum-of-the-parts line at BOOK value.
+      #                                 Leave the held-for-sale entities above
+      #                                 out of it unless you decide to value
+      #                                 them at expected sale proceeds
+      #   treasury                      CASH - netted off the core's debt
+      # A null line is valued at zero, which understates the answer, and the
+      # memo says so. Do NOT use `treasury_investments` for the standalone
+      # export: the code refuses it, because pointing it at this row would
+      # net the subsidiary stakes off as cash.
+      investments_split:
+        FY26:
+          provisional: true
+          listed_subsidiaries_at_cost:
+            value: null
+            source: null
+          unlisted_subsidiaries_and_jvs:
+            value: null
+            source: null
+          treasury:
+            value: null
+            source: null
 
     # Sum-of-the-parts. The plan and its three traps are in NOTES.md.
     # Stakes are promoter holding, which for these three is effectively L&T.
@@ -83,10 +115,14 @@ manual:
       provisional: true
       source: "Shareholding data sites, November 2026; to be confirmed against the September 2026 NSE shareholding filings"
       holding_company_discount: 0.20    # an assumption, not a fact
-      # Minority interest is already excluded by taking only L&T's stake in
-      # each listed subsidiary. The consolidated Rs 19,241 cr above must NOT be
-      # deducted again here - only the unlisted subsidiaries' share belongs.
-      minority_interest_of_unlisted_subsidiaries: null
+      # No minority interest is deducted anywhere in the sum of the parts:
+      # the core is the parent alone (it has none), listed subsidiaries enter
+      # as L&T's stake only, and unlisted ones at the book value of L&T's own
+      # investment. The consolidated Rs 19,241 cr above must NOT be deducted.
+      #
+      # Each subsidiary may carry `revenue: {FY26: {value, source}}` for the
+      # revenue reconciliation, used only when its Screener export is not in
+      # data/<TICKER>/raw/. The export is preferred, because it can be checked.
       listed_subsidiaries:
         - ticker: "LTTS"
           name: "L&T Technology Services"

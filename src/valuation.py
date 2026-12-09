@@ -156,8 +156,18 @@ def average_ebit_margin(table, window):
 # Effective tax rate, averaged over the window and held inside the band from
 # config, for NOPAT = EBIT x (1 - t). Loss-making years are skipped: a tax rate
 # on a loss says nothing about the rate on future profits.
-def effective_tax_rate(table, settings, window):
-    rates = [row.tax / row.pbt for row in table.last_n(window) if row.pbt > 0]
+#
+# With `skip_exceptional_years`, a year carrying a recorded exceptional item is
+# left out too: its PBT includes a charge whose tax effect may not be
+# disclosed (L&T standalone FY26: 31.2% against 18-21% in the four years
+# before), so the ratio is not a tax rate on operating profit.
+def effective_tax_rate(table, settings, window, skip_exceptional_years=False):
+    rows = table.last_n(window)
+    skipped = []
+    if skip_exceptional_years:
+        skipped = [row.label for row in rows if row.exceptional_items]
+        rows = [row for row in rows if not row.exceptional_items]
+    rates = [row.tax / row.pbt for row in rows if row.pbt > 0]
     if not rates:
         return settings["tax_rate_fallback"], (
             "no profitable year in the window, so the fallback tax rate of "
@@ -165,11 +175,15 @@ def effective_tax_rate(table, settings, window):
 
     rate = statistics.fmean(rates)
     clamped = max(settings["tax_rate_min"], min(settings["tax_rate_max"], rate))
-    note = None
+    notes = []
+    if skipped:
+        notes.append(f"tax rate averages {len(rates)} years, leaving out "
+                     f"{', '.join(skipped)} because its profit includes "
+                     "exceptional items")
     if clamped != rate:
-        note = (f"effective tax rate of {rate:.1%} clamped to {clamped:.1%} by "
-                "the band in assumptions.yaml")
-    return clamped, note
+        notes.append(f"effective tax rate of {rate:.1%} clamped to "
+                     f"{clamped:.1%} by the band in assumptions.yaml")
+    return clamped, ("; ".join(notes) or None)
 
 
 # Return on newly invested capital, for the terminal value.
@@ -179,12 +193,19 @@ def effective_tax_rate(table, settings, window):
 # never erodes, which is the single easiest way to make a DCF say anything you
 # like. A per-company override in config wins over both.
 def ronic_for(ticker, metric_set, settings):
+    history = [m.value for m in metric_set.series("roce") if m.value is not None]
+    return ronic_from_history(ticker, history, settings)
+
+
+# The same rule on any ROCE history given in percent, so a valuation that
+# measures return on capital differently (the L&T core, whose capital excludes
+# the subsidiary stakes) still shares the cap and the override.
+def ronic_from_history(ticker, history, settings, label="ROCE"):
     override = (settings.get("ronic_overrides") or {}).get(ticker.upper())
     if override is not None:
         return float(override), (f"RONIC of {float(override):.1%} for "
                                  f"{ticker.upper()} from assumptions.yaml"), None
 
-    history = [m.value for m in metric_set.series("roce") if m.value is not None]
     if not history:
         value = settings["ronic_cap"]
         return value, (f"no ROCE history, so RONIC falls back to the cap of "
@@ -195,9 +216,10 @@ def ronic_for(ticker, metric_set, settings):
     capped = min(average, settings["ronic_cap"])
     note = None
     if capped != average:
-        note = (f"average ROCE of {average:.1%} capped to {capped:.1%}: above "
-                "the cap we would be assuming the advantage lasts for ever")
-    return capped, (f"RONIC = average ROCE over "
+        note = (f"average {label} of {average:.1%} capped to {capped:.1%}: "
+                "above the cap we would be assuming the advantage lasts for "
+                "ever")
+    return capped, (f"RONIC = average {label} over "
                     f"{len(history)} years, {average:.1%}, capped at "
                     f"{settings['ronic_cap']:.0%}"), note
 
@@ -308,11 +330,33 @@ def run_dcf(table, scenario, settings, drivers, ticker=None,
                      "revenue is annualised before projecting")
 
     # ---- Stage 1: the explicit forecast ----------------------------------
+    # Two ways to turn revenue into cash flow, chosen by drivers["explicit_basis"]:
+    #   "fcf_margin" (default):  FCF = revenue x the historical FCF margin
+    #   "nopat":                 FCF = revenue x EBIT margin x (1 - t)
+    #                                  x (1 - growth / ROIC)
+    # The second is built from EBIT, so nothing below it - Other Income,
+    # dividends from subsidiaries - can enter the cash flow. ROIC is held at
+    # the company's current return; the fade stage then moves it to RONIC.
+    basis = drivers.get("explicit_basis", "fcf_margin")
     projections = []
     for index, growth in enumerate(path, start=1):
         revenue = revenue * (1 + growth)
-        free_cash_flow = revenue * fcf_margin
         discount_factor = 1.0 / ((1 + rate) ** index)
+        if basis == "nopat":
+            year_nopat = revenue * ebit_margin * (1 - tax_rate)
+            roic = max(drivers["current_roic"],
+                       growth + settings["ronic_floor_spread"])
+            reinvestment = growth / roic
+            free_cash_flow = year_nopat * (1 - reinvestment)
+            projections.append(ProjectedYear(
+                stage="explicit", year=index, growth=growth, revenue=revenue,
+                fcf_margin=free_cash_flow / revenue, nopat=year_nopat,
+                roic=roic, reinvestment_rate=reinvestment,
+                free_cash_flow=free_cash_flow, discount_factor=discount_factor,
+                present_value=free_cash_flow * discount_factor,
+            ))
+            continue
+        free_cash_flow = revenue * fcf_margin
         projections.append(ProjectedYear(
             stage="explicit", year=index, growth=growth, revenue=revenue,
             fcf_margin=fcf_margin, free_cash_flow=free_cash_flow,
@@ -320,6 +364,10 @@ def run_dcf(table, scenario, settings, drivers, ticker=None,
             present_value=free_cash_flow * discount_factor,
         ))
     pv_explicit = sum(p.present_value for p in projections)
+    if basis == "nopat" and projections:
+        # Reported as the first projected year's cash flow margin, which is
+        # the figure comparable with the historical FCF margin.
+        fcf_margin = projections[0].fcf_margin
 
     # ---- The terminal growth and return the fade aims at -------------------
     wanted_growth = (settings["terminal_growth"]
@@ -379,6 +427,7 @@ def run_dcf(table, scenario, settings, drivers, ticker=None,
 
     return DcfResult(
         scenario=scenario,
+        explicit_basis=basis,
         discount_rate=rate,
         terminal_growth=terminal_growth,
         beta=beta,
@@ -618,7 +667,7 @@ def implied_years_of_growth(table, settings, drivers, price, ticker=None,
 #
 # Returns (parts, total_by_discount, notes).
 def listed_stakes_value(ticker, manual, data_dir=None, offline=False,
-                        discounts=(0.0, 0.20, 0.30)):
+                        discounts=(0.0,)):
     from src import fetch
 
     spec = (manual or {}).get("sum_of_the_parts") or {}

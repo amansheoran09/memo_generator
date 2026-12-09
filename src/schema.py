@@ -396,6 +396,11 @@ class DcfResult(BaseModel):
     """One DCF scenario, with every input and intermediate figure kept."""
 
     scenario: str                   # "bear", "base", "bull"
+    # How the explicit stage's cash flow is built: "fcf_margin" (operating cash
+    # flow less capex, as a margin on revenue) or "nopat" (EBIT x (1 - t) less
+    # the reinvestment growth needs). The L&T core uses "nopat" so that nothing
+    # below EBIT - Other Income, subsidiary dividends - can reach it.
+    explicit_basis: str = "fcf_margin"
     discount_rate: float
     terminal_growth: float
     beta: float
@@ -556,6 +561,63 @@ class Valuation(BaseModel):
         if not base or not self.current_price:
             return None
         return base.fair_value_per_share / self.current_price - 1.0
+
+
+class InvestmentsSplit(BaseModel):
+    """The parent's single Investments row, split three ways from the annual
+    report, and what each part does in the sum of the parts.
+
+      * listed subsidiaries at cost - excluded: valued at market instead;
+      * unlisted subsidiaries and JVs - a sum-of-the-parts line at book value;
+      * treasury - netted off debt as cash.
+
+    Any part not yet read from the annual report is valued at zero, which is
+    conservative, and `gap_note` says so for the memo.
+    """
+
+    period: str
+    total_cr: float                         # Screener's Investments row
+    listed_at_cost_cr: Optional[float] = None
+    unlisted_at_book_cr: Optional[float] = None
+    treasury_cr: Optional[float] = None
+    unclassified_cr: float = 0.0            # in none of the three: valued at zero
+    provisional: bool = True
+    sources: dict[str, str] = {}
+    gap_note: Optional[str] = None
+    notes: list[str] = []
+
+
+class SumOfTheParts(BaseModel):
+    """A parent valued as its own business plus what it owns (L&T).
+
+        equity value = core DCF equity            (standalone EBIT, core net debt)
+                     + listed stakes at market x (1 - holding discount)
+                     + unlisted subsidiaries and JVs at book
+    Treasury investments enter through core net debt.
+    """
+
+    ticker: str
+    company_name: str
+    computed_on: date
+    current_price: Optional[float] = None
+    shares_outstanding: float
+    core: dict[str, DcfResult] = {}             # bear / base / bull
+    core_notes: list[str] = []
+    listed_stakes: list[dict] = []
+    listed_stakes_gross_cr: float = 0.0
+    listed_stakes_complete: bool = False
+    holding_company_discount: float             # the headline one, from config
+    holding_discounts_shown: list[float] = []
+    investments: InvestmentsSplit
+    excluded_from_core: list[str] = []
+    reconciliation: CheckResult
+    # fair value per share by scenario, then by holding discount. None when
+    # the revenue reconciliation failed and the figure was withheld.
+    per_share: Optional[dict[str, dict[str, float]]] = None
+    per_share_withheld_reason: Optional[str] = None
+    # Gaps the memo must print beside the figure, conservative or not.
+    known_gaps: list[str] = []
+    notes: list[str] = []
 
 
 class CompanyData(BaseModel):

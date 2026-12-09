@@ -435,6 +435,20 @@ def save_valuation(ticker, result, data_dir=None):
     return folder
 
 
+# Caches a sum of the parts beside the company's other outputs: the whole
+# result as sotp.json, and the core's base case projection as a CSV so the
+# working can be checked in Excel like any other DCF.
+def save_sotp(ticker, result, data_dir=None):
+    folder = clean_dir(ticker, data_dir)
+    folder.mkdir(parents=True, exist_ok=True)
+    write_json(folder / "sotp.json", result)
+    base = result.core.get("base")
+    if base is not None:
+        pd.DataFrame([p.model_dump() for p in base.projections]).to_csv(
+            folder / "sotp_core_base_case.csv", index=False)
+    return folder
+
+
 # ---------------------------------------------------------------------------
 # One call that does the whole data layer for one company
 # ---------------------------------------------------------------------------

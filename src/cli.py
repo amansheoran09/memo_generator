@@ -9,6 +9,8 @@ Command line for the data layer, so Step 2 can be checked without the web app.
     python -m src.cli show INFY               (print the cleaned table)
     python -m src.cli metrics INFY            (Step 3 ratios, from the cache)
     python -m src.cli metrics-all
+    python -m src.cli sotp LT                 (sum of the parts, from the cache)
+    python -m src.cli sotp LT --live-prices --show-unreconciled
 
 Add --data-dir to any of them to read from a folder other than ./data
 
@@ -313,6 +315,151 @@ def do_valuation(ticker, data_dir=None, offline=True, with_peers=True):
     return True
 
 
+# Prints a sum of the parts: the core DCF, each part, the reconciliation, and
+# the combined value per share - or why it was withheld.
+def print_sotp(result):
+    base = result.core.get("base")
+    print(f"\n{result.company_name} ({result.ticker}) - sum of the parts "
+          f"{result.computed_on}")
+    if result.current_price:
+        print(f"price {result.current_price:,.2f}   shares "
+              f"{result.shares_outstanding:,.2f} cr")
+
+    if base is not None:
+        print(f"\ncore business (standalone export, from EBIT; "
+              f"{base.beta_source})")
+        print(f"  discount rate {base.discount_rate:.2%}   terminal growth "
+              f"{base.terminal_growth:.2%}   RONIC {base.ronic:.1%}")
+        print(f"  EBIT margin {base.ebit_margin:.1%}   tax {base.tax_rate:.1%}"
+              f"   current core ROIC {base.current_roic:.1%}")
+        print(f"  {'yr':>3}{'stage':>10}{'growth':>8}{'revenue':>11}"
+              f"{'NOPAT':>10}{'ROIC':>7}{'reinv':>7}{'FCF':>10}{'PV':>10}")
+        for p in base.projections:
+            revenue = "-" if p.revenue is None else f"{p.revenue:,.0f}"
+            nopat = "-" if p.nopat is None else f"{p.nopat:,.0f}"
+            roic = "-" if p.roic is None else f"{p.roic:.1%}"
+            reinvest = ("-" if p.reinvestment_rate is None
+                        else f"{p.reinvestment_rate:.0%}")
+            print(f"  {p.year:>3}{p.stage:>10}{p.growth:>8.1%}{revenue:>11}"
+                  f"{nopat:>10}{roic:>7}{reinvest:>7}"
+                  f"{p.free_cash_flow:>10,.0f}{p.present_value:>10,.0f}")
+        print(f"  PV explicit   {base.present_value_of_projections:>12,.0f}")
+        print(f"  PV fade       {base.present_value_of_fade:>12,.0f}")
+        print(f"  PV of terminal{base.present_value_of_terminal:>12,.0f}"
+              f"   ({base.terminal_share:.0%} of value)")
+        print(f"  enterprise    {base.enterprise_value:>12,.0f}")
+        print(f"  less net debt {base.net_debt:>12,.0f}   (standalone debt - "
+              "cash - treasury from the split)")
+        print(f"  core equity   {base.equity_value:>12,.0f}")
+        for name, scenario in result.core.items():
+            print(f"    {name:<5} core equity {scenario.equity_value:>10,.0f}"
+                  f"  ({scenario.fair_value_per_share:,.0f} a share)")
+        for note in result.core_notes + base.notes:
+            print(f"  note: {note}")
+
+    print("\nlisted stakes, at market")
+    for part in result.listed_stakes:
+        print(f"  {part['name']:<26}{part['stake']:>8.2%} x "
+              f"{part['market_cap_cr']:>10,.0f} = {part['stake_value_cr']:>10,.0f}"
+              f"   [{part['source']}]")
+    print(f"  {'total, before discount':<48}{result.listed_stakes_gross_cr:>11,.0f}")
+
+    split = result.investments
+    print(f"\nstandalone investments {split.period}: Rs {split.total_cr:,.0f} cr")
+    for label, value in (("listed subsidiaries at cost (excluded)",
+                          split.listed_at_cost_cr),
+                         ("unlisted subsidiaries and JVs (at book)",
+                          split.unlisted_at_book_cr),
+                         ("treasury (as cash)", split.treasury_cr)):
+        shown = "not yet split" if value is None else f"{value:,.0f}"
+        print(f"  {label:<42}{shown:>14}")
+    print(f"  {'unclassified, valued at zero':<42}{split.unclassified_cr:>14,.0f}")
+
+    if result.excluded_from_core:
+        print("\nkept out of the core")
+        for line in result.excluded_from_core:
+            print(f"  {line}")
+
+    check = result.reconciliation
+    mark = "PASS" if check.passed else "FAIL"
+    print(f"\nrevenue reconciliation [{mark}]")
+    print(f"  {check.message}")
+
+    print("\nfair value per share")
+    if result.per_share is None:
+        print(f"  WITHHELD: {result.per_share_withheld_reason}")
+        print("  (run with --show-unreconciled to see the figures anyway)")
+    else:
+        discounts = list(next(iter(result.per_share.values())).keys())
+        print(f"  {'holding discount':<18}" + "".join(f"{d:>10}" for d in discounts))
+        for name, row in result.per_share.items():
+            print(f"  {name:<18}" + "".join(f"{v:>10,.0f}" for v in row.values()))
+        headline = f"{result.holding_company_discount:.0%}"
+        base_value = result.per_share.get("base", {}).get(headline)
+        if base_value and result.current_price:
+            print(f"  base case at the {headline} discount: {base_value:,.0f} "
+                  f"against a price of {result.current_price:,.0f} "
+                  f"({base_value / result.current_price - 1:+.1%})")
+
+    if result.known_gaps:
+        print("\nknown gaps (printed in the memo)")
+        for gap in result.known_gaps:
+            print(f"  - {gap}")
+    for note in result.notes:
+        print(f"note: {note}")
+
+
+# Values a parent with listed subsidiaries as the sum of its parts. Needs the
+# consolidated export (for the price, beta and the reconciliation) and the
+# standalone export in data/<TICKER>/standalone/. Returns False if either fails
+# validation or the parts do not reconcile.
+def do_sotp(ticker, data_dir=None, offline=True, include_unreconciled=False):
+    from src import sotp
+
+    print(f"\n=== {ticker.upper()} sum of the parts ===")
+    assumptions = config.load_assumptions()
+    try:
+        data = fetch.load_company(ticker, data_dir=data_dir, offline=offline,
+                                  raise_on_fail=True)
+        metric_set = metrics.compute_all(
+            data.financials, price=data.price,
+            window=assumptions["data"]["window_years"],
+            minority_threshold_share=assumptions["validation"]
+            ["minority_interest_check"]["min_share_of_net_profit"],
+            beta_inputs=beta_inputs(ticker, assumptions, data_dir, offline))
+        standalone = fetch.load_financials(ticker, data_dir,
+                                           subfolder="standalone")
+    except (DataFileError, DataValidationError) as error:
+        print(f"CANNOT VALUE: {error}")
+        return False
+
+    report = validate_financials(standalone, assumptions)
+    print("\nstandalone validation:")
+    print(report.summary())
+    if not report.ok:
+        print("\nNO SUM OF THE PARTS: the standalone export failed validation.")
+        return False
+
+    beta = metric_set.get("beta_adjusted")
+    try:
+        result = sotp.value_sum_of_the_parts(
+            standalone, data.financials, assumptions, price=data.price,
+            beta=beta.value if beta else None,
+            beta_source=(f"beta of {beta.value:.2f} from {beta.period}, "
+                         f"{beta.formula}" if beta and beta.value is not None
+                         else None),
+            data_dir=data_dir, offline=offline,
+            include_unreconciled=include_unreconciled)
+    except DataFileError as error:
+        print(f"CANNOT VALUE: {error}")
+        return False
+
+    print_sotp(result)
+    folder = fetch.save_sotp(ticker, result, data_dir)
+    print(f"\ncached in: {folder}")
+    return result.reconciliation.passed and result.listed_stakes_complete
+
+
 # Re-runs the checks on the downloaded file, without touching the network.
 def do_validate(ticker, data_dir=None):
     print(f"\n=== {ticker.upper()} ===")
@@ -391,6 +538,17 @@ def main(argv=None):
     value_all.add_argument("--no-peers", action="store_true")
     add_data_dir(value_all)
 
+    sotp_cmd = sub.add_parser(
+        "sotp", help="sum of the parts: core DCF on the standalone export plus "
+                     "the listed stakes")
+    sotp_cmd.add_argument("ticker")
+    sotp_cmd.add_argument("--live-prices", action="store_true",
+                          help="download prices and subsidiary market caps")
+    sotp_cmd.add_argument("--show-unreconciled", action="store_true",
+                          help="print the combined value even when the parts "
+                               "do not reconcile (labelled UNRECONCILED)")
+    add_data_dir(sotp_cmd)
+
     args = parser.parse_args(argv)
 
     if args.command == "load":
@@ -430,6 +588,9 @@ def main(argv=None):
         for ticker, passed in results.items():
             print(f"{ticker:<12}{'OK' if passed else 'FAILED'}")
         ok = all(results.values())
+    elif args.command == "sotp":
+        ok = do_sotp(args.ticker, args.data_dir, not args.live_prices,
+                     args.show_unreconciled)
     else:
         ok = do_show(args.ticker, args.data_dir)
 

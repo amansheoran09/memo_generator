@@ -26,13 +26,14 @@ returns against the Nifty 50 with the Blume adjustment. INFY's DCF reproduced
 exactly by the user (TV ₹768,489 cr, FV ₹1,146 — note that was before the
 country-risk fix; current FV ₹1,374).
 
-**L&T sum-of-the-parts** — the listed-stakes half is built and run with all
-three stakes (LTM.NS resolves): ₹172,662 cr gross, ₹138,130 cr at the 20%
-discount (see the SOTP section). The core DCF is not built: the standalone
-export loads, passes all four fatal checks, and now carries the right manual
-figures, but nothing consumes it yet.
+**L&T sum-of-the-parts** — the core DCF and the listed stakes are both built.
+Run with `python -m src.cli sotp LT`. Base case, 20% holding discount,
+investments unsplit: **₹1,868 a share against ₹4,160**. That figure is
+**withheld** by default, because the revenue reconciliation fails: the three
+subsidiaries' Screener exports are not downloaded. `--show-unreconciled`
+prints it, labelled. Details in "L&T core DCF" below.
 
-231 tests pass (9 Dec 2026, after the standalone manual-figures fix).
+253 tests pass (9 Dec 2026).
 
 ### Provisional, waiting on confirmation
 
@@ -44,7 +45,8 @@ with PROVISIONAL everywhere it prints:
 | Maruti treasury investments | ₹59,001 cr of ₹76,838 cr total | FY26 annual report investment note |
 | L&T stakes | LTTS 73.51%, LTF 65.93%, LTIM 68.6% | September 2026 NSE shareholding filings |
 | L&T holding company discount | 20% | it is a judgement, not a fact — kept provisional on purpose |
-| Nabha Power / Hyderabad Metro exclusions | both being sold | confirmation they are out of core cash flows |
+| Nabha Power / Hyderabad Metro exclusions | both held for sale | confirmation that both are separate subsidiaries, so out of the standalone P&L |
+| L&T standalone investments split | all three lines null | FY26 standalone annual report investment note |
 
 Confirmed and no longer provisional: L&T's standalone FY26 exceptional items
 (−₹7,121.73 cr = Hyderabad Metro −6,013.00 + Labour Codes −1,108.73).
@@ -67,20 +69,26 @@ against the January 2026 figures in use.
 4. **Eight of ten companies remain 48–77% below the market price.** Agreed not
    to tune this further; it is reported, not smoothed.
 
+5. **Labour Codes location** (see "Screener nets the standalone exceptional
+   into Other Income"): whether the −₹1,108.73 cr is inside FY26 EBITDA.
+
 ### The exact next step
 
-**Build the L&T core DCF on the standalone export** — the one piece of Step 4
-still missing. The reconciliation is already measured: FY26 standalone revenue
-₹153,680 cr against consolidated ₹285,874 cr, so subsidiaries are 46% of the
-group.
+**Data, from you, for the L&T sum of the parts:**
 
-**One trap found while loading it, which must be handled first.** The standalone
-balance sheet carries **Investments of ₹56,606 cr**, and that is overwhelmingly
-the stakes in the subsidiaries held at cost — the very stakes the SOTP values
-separately at market. Netting it off as cash in the core DCF would count them
-twice, roughly doubling their contribution. So the core DCF must treat
-standalone `investments` as **excluded**, not as treasury, and the
-`treasury_investments` mechanism must not be pointed at it.
+1. Screener exports for LTIM, LTTS and LTF into `data/<TICKER>/raw/`. Without
+   them the revenue reconciliation cannot run and the combined value stays
+   withheld. They are also peers, so they serve two purposes.
+2. The three-way investments split from the FY26 standalone annual report, in
+   `standalone.investments_split` in `manual_figures.yaml`.
+
+**Expect the reconciliation to fail at 15% even with all three exports.**
+Standalone ₹153,680 cr leaves ₹132,194 cr (46%) of consolidated revenue to
+the subsidiaries, and the three listed ones are only part of that: the
+unlisted ones (international operations, realty, Metro, Nabha and others) are
+not in the sum. If it fails, the choice is yours: raise the limit, or add an
+unlisted-subsidiaries revenue line with a source. That line would be a plug
+if it were not sourced, so it was not added.
 
 After that: Step 5, with the four-signal valuation pillar agreed further down
 this file.
@@ -928,22 +936,124 @@ a standalone load reads only the `standalone:` block, and a test pins it.
 
 ### Screener nets the standalone exceptional into Other Income
 
-The standalone P&L bridge passes in FY26 even with a ₹7,122 cr charge, because
-Screener's Other Income absorbs it: ₹237 cr in FY26 against ₹4,521 cr in FY25
-and ₹5,778 cr in FY24. Two consequences for the core DCF:
+The standalone P&L bridge passes in FY26 even with a ₹7,122 cr charge, and
+Other Income collapses: ₹237 cr in FY26 against ₹4,521 cr in FY25 and ₹5,778
+cr in FY24. So at least the ₹6,013 cr impairment sits in Other Income. Two
+consequences for the core DCF:
 
-* **EBITDA (₹12,648 cr) is clean.** It excludes Other Income, so the operating
-  margin base is not distorted and needs no add-back.
+* **EBITDA (₹12,648 cr) is clean of the impairment, but maybe not of the
+  Labour Codes charge.** *Correction (9 Dec):* this point first said EBITDA was
+  clean outright. That overclaimed. The bridge is an identity across
+  Screener's own rows, so it holds wherever the charge sits and cannot show
+  where that is. If the −₹1,108.73 cr Labour Codes charge is inside employee
+  cost, FY26 EBIT margin is understated by 0.7 points (6.9% against 7.7%), and
+  the 5-year average the core uses by about 0.14 points, roughly 2% of core
+  value. The annual report's P&L would settle it.
 * **Other Income is not usable as a run-rate.** It mixes subsidiary dividends
   (already valued in the stakes, so they must not be counted again) with the
   exceptional. The core projection should build from EBIT, not PBT. In that
   case the ₹6,013 cr PBT add-back only matters for the reported-profit
   comparison, not for the cash flows.
 
-### The core business, still to come
+### L&T core DCF (built 9 Dec 2026)
 
-Needs the standalone export. Three adjustments already recorded in config,
-all PROVISIONAL:
+`src/sotp.py`, run by `python -m src.cli sotp LT`. Writes `sotp.json` and
+`sotp_core_base_case.csv` to `data/LT/clean/`.
+
+```
+equity value = core DCF equity                    standalone export, from EBIT
+             + Σ stake x market cap x (1 - discount)
+             + unlisted subsidiaries and JVs at book
+core net debt = standalone debt - cash - treasury (from the split)
+```
+
+**The core starts from EBIT, and the explicit stage is built on NOPAT, not on
+the cash-flow margin.** Every other company projects
+`revenue x (OCF − capex) / revenue`. For the core that was not safe. The
+export has one "Cash from Operating Activity" row and cannot show whether
+dividends and interest received from subsidiaries are in it. If they were, the
+stakes would be counted twice. So `run_dcf` got an `explicit_basis: "nopat"`
+option:
+
+```
+FCF_t = revenue_t x EBIT margin x (1 − t) x (1 − g_t / ROIC)
+```
+
+With EBIT = EBITDA − Depreciation, Other Income cannot enter. The cash-based
+margin is still computed and printed as a cross-check: **6.5% over 5 clean
+years against 3.9% in year 1 on the EBIT basis**. That 2.6-point gap is the
+largest single unknown in the core. It is either dividends counted in OCF, or
+customer advances (OCF was ₹21,928 cr in FY26 on ₹10,663 cr of EBIT). The EBIT
+basis is the conservative one.
+
+**Core return on capital excludes the Investments row from capital.**
+`core ROCE = EBIT / (Equity + Debt − Investments)`. On plain standalone ROCE
+(9–12%) the core looks as if it earns less than its 13.2% cost of equity, but
+almost half that capital is the subsidiary stakes. They earn no EBIT, and they
+are valued separately at market. Core ROCE is 18.9–34.9% over FY22–FY26,
+averaging 25.0% (exactly at the RONIC cap). FY26's 34.9% partly reflects
+debt paid down to ₹12,658 cr and an E&C business funded by customer advances.
+
+**Core tax rate leaves out exceptional years.** FY26's 31.2% effective rate is
+distorted by the impairment, whose tax effect is undisclosed. The core uses
+FY22–FY25 (19.8%). This is the stated assumption Open decision 2 asked for. It
+applies only to the core (`core_tax_skips_exceptional_years` in config); the
+consolidated DCF is unchanged.
+
+**The investments split.** Three lines, each with a source:
+`listed_subsidiaries_at_cost` (excluded, because it is valued at market),
+`unlisted_subsidiaries_and_jvs` (at book), `treasury` (as cash). All null
+today, so the whole ₹56,606 cr is valued at zero. `known_gaps` carries the
+memo line "Unlisted subsidiaries and treasury investments valued at zero
+pending annual-report split", and Step 7 must print it beside the figure.
+Rules, all tested:
+* a figure without a source is refused;
+* parts adding to more than the row are refused;
+* three filled lines that do not tie to the row within 2% are refused;
+* a partial split values the missing lines at zero and says which.
+
+The core also **refuses** a standalone table carrying `treasury_investments`,
+the trap noted when the export was first loaded.
+
+**No minority interest is deducted anywhere.** The parent has none. Listed
+subsidiaries enter as L&T's stake only, and unlisted ones as the book value of
+L&T's own investment. That made `minority_interest_of_unlisted_subsidiaries`
+unnecessary, so it was removed from config. The core table's minority
+interest is set to 0.0 with that reason as its source.
+
+**Held-for-sale businesses.** Nabha Power and Hyderabad Metro are separate
+subsidiaries, so their results are not in the standalone P&L at all. They are
+excluded by construction, and nothing has to be subtracted. Each entry in
+`exclude_from_core` now needs a `basis` saying how it is kept out. One
+without a basis is printed as unconfirmed and added to the known gaps.
+
+**Revenue reconciliation (fatal).**
+`gap = (consolidated − (standalone + LTIM + LTTS + LTF)) / consolidated`,
+with a limit of 15% (`max_revenue_reconciliation_gap`). It also fails if any
+subsidiary's revenue is missing, or if the two exports end in different years.
+Subsidiary revenue comes from the subsidiary's own Screener export, else from
+a sourced `revenue` entry on the subsidiary in `manual_figures.yaml`. **When
+it fails, the combined per-share figure is withheld** (`per_share: null` with
+the reason), and the CLI exits 1. `--show-unreconciled` prints it, labelled
+UNRECONCILED. The same applies when a listed stake could not be valued.
+
+**First run (cached prices; reconciliation failing, so shown on request):**
+
+| | core equity (₹cr) | 0% | 20% | 30% |
+| --- | --- | --- | --- | --- |
+| bear | 65,731 | 1,733 | 1,482 | 1,356 |
+| base | 118,840 | 2,119 | **1,868** | 1,743 |
+| bull | 202,873 | 2,730 | 2,479 | 2,353 |
+
+Per share, against ₹4,160. Core base case: EV ₹123,954 cr (54% terminal),
+less net debt ₹5,114 cr. The consolidated DCF gave ₹915. The SOTP roughly
+doubles that and is still 55% below the price, with the whole Investments row
+at zero and the EBIT basis chosen conservatively. Both are named gaps rather
+than errors.
+
+### Adjustments recorded before the core was built
+
+All PROVISIONAL at the time:
 
 * **FY26 standalone exceptional items −₹7,121.73 cr** pre-tax, confirmed
   (₹6,013.00 cr Hyderabad Metro investment write-down plus a ₹1,108.73 cr
@@ -953,7 +1063,9 @@ all PROVISIONAL:
 * **₹6,013 cr added back to the core base year.** A write-down of an investment
   is not a cost of running the engineering business and does not repeat, so the
   base year the projection starts from excludes it - while reported profit
-  keeps it.
+  keeps it. *Superseded:* the core starts from EBIT, which the impairment never
+  touched (it sits in Other Income), so the add-back has nothing to act on. It
+  stays in config for the reported-profit comparison only.
 * **Nabha Power and Hyderabad Metro excluded from core cash flows**, both being
   sold, so their cash flows do not belong in a going-concern projection.
 
