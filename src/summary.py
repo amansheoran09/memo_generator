@@ -3,7 +3,7 @@
     python -m src.summary            (prints the table, writes results/)
 
 Reads data/<T>/narrative/checks.json (written by `narrate`) and copies each
-company's memo.md, checks.json and facts.json into results/<T>/, which is
+company's memo.md, checks.json, log.jsonl and facts.json into results/<T>/, which is
 committed so the Streamlit app and readers need no API call and no data/.
 """
 import json
@@ -81,7 +81,7 @@ def build(data_dir=None, out_dir=None, companies=COMPANIES):
             json.loads(checks_file.read_text(encoding="utf-8")))
         target = out_dir / ticker
         target.mkdir(parents=True, exist_ok=True)
-        for source in (narrative / "memo.md", checks_file,
+        for source in (narrative / "memo.md", checks_file, narrative / "log.jsonl",
                        data_dir / ticker / "clean" / "facts.json"):
             if source.exists():
                 shutil.copyfile(source, target / source.name)

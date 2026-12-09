@@ -1906,3 +1906,48 @@ needs the GTK/Pango libraries. `write_pdf` tries the engines in
 (`--print-to-pdf`). All 10 PDFs here were printed by the browser, at 6 A4
 pages each. If neither engine works, the HTML is kept and the CLI says why
 there is no PDF.
+
+## Step 7.2: Streamlit app (cached results only)
+
+`streamlit run app.py`. The app never calls an AI model. Everything it shows
+comes from `results/`; `src/app_support.py` holds the logic, which is tested
+without Streamlit.
+
+**Sliders.** Three sliders re-run Steps 2-5 locally with
+`analyse(..., overrides=...)` and show the verdict, score, fair values and
+upside beside the memo's locked figures:
+* discount rate, starting at the company's own base case;
+* terminal growth;
+* growth cap.
+
+The memo text is not rewritten; the app says so.
+
+**Discount-rate override.** The discount rate is a CAPM output, so there was
+no way to set it directly. `capm_discount_rate` now accepts
+`discount_rate_overrides[ticker]` and reports the beta that rate implies. The
+alternative, back-solving a fake beta into `betas`, would have mislabelled the
+source as "set in assumptions.yaml".
+
+**Without data/.** A re-run needs `data/<T>/clean/`, which is git-ignored.
+Without it the sliders are disabled with a note, and the memo, workings, logs
+and downloads still work. On a hosted copy (PLAN 7.3) the sliders work only
+if the cleaned data is deployed with the app. Committing the cleaned Screener
+tables is a decision for the owner.
+
+**Tabs.**
+* Memo: the rendered HTML, with download buttons for the PDF and facts JSON.
+* Workings: every fact, filterable.
+* Red flags: all tests with their results.
+* Logs: `checks.json` and the narrative `log.jsonl`, which `src.summary` now
+  copies into `results/`.
+* Feedback (PLAN 6.7): rate a section 1-5 and optionally edit it. Both
+  versions are appended to `feedback/<T>.jsonl`, with the average rating per
+  day charted. Feeding the best-rated sections back into prompts as examples
+  is not built.
+
+**Testing.** The AppTest tests run `app.py` headless: the default view, and a
+slider change that triggers a re-run, with no exceptions. A browser
+screenshot was not possible: headless Chrome captures the page before
+Streamlit's websocket renders it.
+
+`packages.txt` lists the Pango libraries WeasyPrint needs on Streamlit Cloud.

@@ -1,0 +1,14 @@
+# Step 7.2: the Streamlit app. It never calls an AI model: the memos are the
+# cached results/ files; only the valuation and verdict are re-run, locally.
+
+# Slider ranges. Each slider starts at the value the memo was built with:
+# the company's own base-case discount rate, and terminal_growth and
+# growth_cap from assumptions.yaml.
+sliders:
+  discount_rate: {min: 0.08, max: 0.17, step: 0.0025}
+  terminal_growth: {min: 0.03, max: 0.07, step: 0.0025}
+  growth_cap: {min: 0.10, max: 0.30, step: 0.01}
+
+# Section ratings and edits (PLAN 6.7) are appended here, one file per
+# company. On a hosted app this folder does not survive a restart.
+feedback_dir: feedback

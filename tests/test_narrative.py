@@ -602,3 +602,31 @@ def test_add_sotp_does_nothing_for_a_dcf_company():
     add_sotp(sheet, SimpleNamespace(upside=-0.09, upside_source="DCF base case"),
              None)
     assert "sotp_upside" not in sheet.facts
+
+
+# ---- Step 7.2: the app's slider overrides ----------------------------------
+
+def test_discount_rate_override_wins_and_reports_implied_beta():
+    from src import valuation
+    settings = {"government_bond_yield": 0.07, "country_default_spread": 0.01,
+                "equity_risk_premium": 0.08, "default_beta": 1.0,
+                "betas": {"AAA": 1.5}, "discount_rate_overrides": {"AAA": 0.10}}
+    rate, beta, source = valuation.capm_discount_rate(settings, "aaa")
+    assert rate == 0.10 and abs(beta - 0.5) < 1e-12     # (0.10 - 0.06) / 0.08
+    assert "set directly" in source
+    del settings["discount_rate_overrides"]
+    assert valuation.capm_discount_rate(settings, "AAA")[0] == 0.06 + 1.5 * 0.08
+
+
+def test_apply_overrides_copies_and_rejects_unknown_keys():
+    import pytest
+    from src.cli import apply_overrides
+    base = {"valuation": {"terminal_growth": 0.05, "growth_cap": 0.2}}
+    out = apply_overrides(base, "aaa", {"discount_rate": 0.12,
+                                        "terminal_growth": 0.04,
+                                        "growth_cap": None})
+    assert out["valuation"] == {"terminal_growth": 0.04, "growth_cap": 0.2,
+                                "discount_rate_overrides": {"AAA": 0.12}}
+    assert base["valuation"] == {"terminal_growth": 0.05, "growth_cap": 0.2}
+    with pytest.raises(ValueError):
+        apply_overrides(base, "AAA", {"beta": 1.0})

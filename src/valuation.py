@@ -56,7 +56,14 @@ def riskless_rate(settings):
 #   1. a per-company entry in assumptions.yaml;
 #   2. the Blume-adjusted beta computed from 3 years of weekly returns;
 #   3. the default.
+# A rate set directly in `discount_rate_overrides` (the app's slider) wins over
+# all three; the beta it implies, (r - riskless) / ERP, is reported with it.
 def capm_discount_rate(settings, ticker, drivers=None):
+    chosen = (settings.get("discount_rate_overrides") or {}).get(ticker.upper())
+    if chosen is not None:
+        beta = (float(chosen) - riskless_rate(settings)) / settings["equity_risk_premium"]
+        return float(chosen), beta, (f"discount rate of {float(chosen):.1%} set "
+                                     f"directly (implies a beta of {beta:.2f})")
     override = (settings.get("betas") or {}).get(ticker.upper())
     computed = (drivers or {}).get("beta")
 

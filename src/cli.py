@@ -583,14 +583,35 @@ def print_scorecard(card):
         print(f"note: {note}")
 
 
+# A copy of the assumptions with the slider values in place; None leaves a
+# value as configured.
+def apply_overrides(assumptions, ticker, overrides=None):
+    import copy
+
+    result = copy.deepcopy(assumptions)
+    settings = result["valuation"]
+    for key, value in (overrides or {}).items():
+        if value is None:
+            continue
+        if key == "discount_rate":
+            settings.setdefault("discount_rate_overrides", {})[ticker.upper()] = value
+        elif key in ("terminal_growth", "growth_cap"):
+            settings[key] = value
+        else:
+            raise ValueError(f"unknown override: {key}")
+    return result
+
+
 # Runs Steps 2 to 5 for one company from the cache and returns everything
 # they produce, as a dict: data, metrics, valuation, scorecard, sotp (or None),
 # core (the core metric set, or None), assumptions. Raises DataFileError or
 # DataValidationError when the company cannot be analysed.
-def analyse(ticker, data_dir=None, offline=True):
+# `overrides` (the app's sliders) replaces three valuation assumptions for this
+# run only: discount_rate (this company), terminal_growth and growth_cap.
+def analyse(ticker, data_dir=None, offline=True, overrides=None):
     from src import scorecard
 
-    assumptions = config.load_assumptions()
+    assumptions = apply_overrides(config.load_assumptions(), ticker, overrides)
     data = fetch.load_company(ticker, data_dir=data_dir, offline=offline,
                               raise_on_fail=True)
     metric_set = metrics.compute_all(
