@@ -1,0 +1,170 @@
+# Step 6: the AI narrative. Every setting the narrative, its checkers and its
+# display strings use lives here, not in code.
+
+# The AI model. The API key is never in this file or in code: the Anthropic SDK
+# reads ANTHROPIC_API_KEY (or an `ant auth login` profile) from the
+# environment. provider "file" reads answers written to files instead (any
+# chat model, pasted by hand); see NOTES.md.
+model:
+  provider: anthropic
+  name: claude-opus-5-5
+  effort: medium          # low | medium | high | xhigh | max
+  max_tokens: 16000
+  # On a safety refusal the API re-runs the request on a fallback model
+  # (server-side fallbacks, beta). Set to false to turn it off.
+  server_side_fallback: true
+
+# 6.3: on a failed check, ask again at most this many times, then fall back
+# to the template sentences below.
+max_retries: 2
+
+# 6.3 number checker. Tokens that are numbers but not financial data, so need
+# no citation (the user's decision, Step 6): FY labels, 4-digit years, dates,
+# and period lengths.
+structural_tokens:
+  - 'FY\d\d(?:\s*[-–]\s*FY\d\d)?'                  # FY26, FY21-FY26
+  - '\b\d{4}-\d{2}-\d{2}\b'                         # 2026-12-07
+  - '\b\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\b'
+  - '\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},?\s+\d{4}\b'
+  - '\b(?:19|20)\d{2}\b'                            # 4-digit years
+  - '\b\d+-year\b'                                  # 5-year
+  - '\b\d+\s+years?\b'                              # 5 years
+# 6.5 verdict lock: words the AI may not write. The verdict is printed by code.
+verdict_words: [buy, sell, hold, avoid, accumulate, overweight, underweight,
+                outperform, underperform, recommend, recommends, recommended,
+                recommendation, target price]
+# 6.2: neutral language. "exceptional" is not here: "exceptional items" is an
+# accounting term the memo needs.
+hype_words: [stellar, robust, phenomenal, incredible, massive, skyrocket,
+             skyrocketing, soar, soaring, explosive, blockbuster, stunning,
+             spectacular, amazing, outstanding, unstoppable, best-in-class,
+             world-class, no-brainer, multibagger, guaranteed, must-own,
+             compelling, impressive, remarkable, dramatic, dramatically, huge]
+
+# Display strings: what the memo prints for each unit. The AI is told to copy
+# them exactly; the number checker accepts any rounding that matches.
+display:
+  # unit: [decimals, prefix, suffix, indian_grouping, strip_trailing_zeros]
+  Rs cr:     [0, "₹", " cr", true, false]
+  Rs:        [2, "₹", "", true, false]
+  "%":       [1, "", "%", false, false]
+  x:         [1, "", "x", false, false]
+  x_small:   [2, "", "x", false, false]    # multiples below small_x_below
+  pts:       [1, "", " pts", false, false]
+  days:      [0, "", " days", false, false]
+  years:     [1, "", " years", false, false]
+  cr shares: [2, "", " cr shares", false, false]
+  score /10: [2, "", "/10", false, true]
+  points:    [1, "", " points", false, true]
+  small_x_below: 5
+  # Relative differences print as whole percentages (14%, -27%), as an
+  # analyst would write them.
+  whole_percent: [upside_base, premium_to_peer_pe, pe_vs_own_history_value,
+                  dcf_gap_value, flag_expensive_vs_peers_premium,
+                  flag_rising_debt_rise, weight_growth, weight_quality,
+                  weight_balance_sheet, weight_valuation, weight_red_flags]
+
+# The verdict reason in the locked header is written by code (facts.py,
+# verdict_reason): a valuation signal scoring at least driver_at_least is
+# named as a driver, one at most drag_at_most as holding it back.
+verdict_reason:
+  driver_at_least: 8
+  drag_at_most: 4
+
+# The memo's narrative sections, one AI call each (6.2). `facts` are regular
+# expressions over fact ids: only matching facts are sent (the user's
+# decision: each section gets its own subset, not all 234). `text` likewise
+# over text-fact ids. `fallback` sentences use {id} for "display [id]"; a
+# sentence whose facts are missing is dropped.
+sections:
+  - key: growth
+    title: Growth
+    words: 160
+    brief: >-
+      How fast revenue and profit have grown: the latest year against the 3-
+      and 5-year and full-file rates, and whether growth is slowing.
+    facts: ['revenue_fy\d\d', 'net_profit_fy\d\d', 'eps_fy\d\d',
+            '(revenue|profit|eps)_cagr_\w+', 'revenue_growth_1y',
+            'score_growth', 'score_item_(revenue|profit)_cagr_\w+']
+    text: ['company_name', 'sector', 'flag_growth_slowing']
+    fallback:
+      - "Revenue was {revenue_fy26} in FY26, {revenue_growth_1y} above the year before."
+      - "Over five years revenue grew at {revenue_cagr_5y} a year and net profit at {profit_cagr_5y}."
+      - "Over the last three years the rates were {revenue_cagr_3y} for revenue and {profit_cagr_3y} for net profit."
+      - "The growth pillar scores {score_growth}."
+
+  - key: quality
+    title: Quality and returns
+    words: 160
+    brief: >-
+      Returns on equity and capital and how stable margins have been, using
+      the 5-year averages and the latest year.
+    facts: ['roe_fy\d\d', 'roce_fy\d\d', 'ebitda_margin_fy\d\d',
+            'net_margin_fy\d\d', 'roe_average_value', 'roce_average_value',
+            'margin_stability_value', 'score_quality',
+            'score_item_(roe|roce)_average', 'score_item_margin_stability']
+    text: ['company_name', 'caveat_\d+']
+    fallback:
+      - "Return on equity averaged {roe_average_value} over five years and was {roe_fy26} in FY26."
+      - "Return on capital employed averaged {roce_average_value}."
+      - "The EBITDA margin was {ebitda_margin_fy26} in FY26, with a five-year standard deviation of {margin_stability_value}."
+      - "The quality pillar scores {score_quality}."
+
+  - key: balance_sheet
+    title: Balance sheet and cash
+    words: 160
+    brief: >-
+      Debt, interest cover, net cash or debt, and how much of the profit
+      turned into cash.
+    facts: ['debt_to_equity_fy\d\d', 'interest_coverage_fy\d\d',
+            'net_debt_fy\d\d', 'cash_conversion_fy\d\d',
+            'free_cash_flow_fy\d\d', 'operating_cash_flow_fy\d\d',
+            'net_profit_fy26', 'debtor_days_fy\d\d', 'total_debt_fy26',
+            'cash_fy26', 'cash_conversion_average_value',
+            'score_balance_sheet', 'score_item_(debt_to_equity|interest_coverage|cash_conversion_average)']
+    text: ['company_name', 'flag_profit_without_cash', 'flag_rising_debt',
+           'flag_weak_interest_cover', 'flag_receivables_piling_up',
+           '\w+_nm']
+    fallback:
+      - "Debt to equity was {debt_to_equity_fy26} in FY26 and EBIT covered interest {interest_coverage_fy26}."
+      - "Net debt was {net_debt_fy26} (a negative figure is net cash)."
+      - "Operating cash flow was {cash_conversion_average_value} of net profit on average over five years, and free cash flow was {free_cash_flow_fy26} in FY26."
+      - "The balance sheet pillar scores {score_balance_sheet}."
+
+  - key: valuation
+    title: Valuation
+    words: 220
+    brief: >-
+      What the price implies against what the business has achieved: the
+      P/E against its own history and against peers, the growth the P/E
+      implies, and the DCF fair values. The DCF is one of four valuation
+      signals and is deliberately conservative; do not present its fair value
+      as a price target.
+    facts: ['price', 'market_cap', 'fair_value_(bear|base|bull)',
+            'upside_base', 'discount_rate', 'terminal_growth',
+            'terminal_value_share', 'pe', 'pe_clean', 'pe_reported',
+            'pe_excl_exceptionals', 'ev_ebitda', 'pb', 'dividend_yield',
+            'own_average_pe', 'pe_vs_own_history_value',
+            'peer_pe_\w+', 'peer_median_pe', 'premium_to_peer_pe',
+            'g_implied', 'g_implied_gap', 'g_implied_roe_used',
+            'revenue_cagr_full', 'implied_growth_(start|average)',
+            'implied_discount_rate', 'score_valuation',
+            'score_item_(dcf_gap|implied_growth|pe_vs_own_history|pe_vs_peers)']
+    text: ['company_name', 'peers_used', 'upside_source', 'valuation_note_\d+',
+           'flag_expensive_vs_peers', 'g_implied_nm']
+    fallback:
+      - "At {price} the shares trade on {pe_excl_exceptionals} earnings excluding exceptional items, against a five-year average of {own_average_pe} and a peer median of {peer_median_pe}."
+      - "The P/E implies growth of {g_implied}, against achieved long-run revenue growth of {revenue_cagr_full}."
+      - "The conservative DCF gives a base-case fair value of {fair_value_base}, in a range of {fair_value_bear} to {fair_value_bull}."
+      - "The valuation pillar scores {score_valuation}."
+
+  - key: risks
+    title: Red flags and risks
+    words: 180
+    brief: >-
+      Which red-flag tests were triggered and which were clear, every
+      high-severity flag by name, and the data caveats a reader should know.
+    facts: ['flag_\w+', 'score_red_flags', 'penalty_\w+']
+    text: ['company_name', 'flag_\w+', 'caveat_\d+', 'data_warning_\w+']
+    fallback:
+      - "The red-flag pillar scores {score_red_flags}."

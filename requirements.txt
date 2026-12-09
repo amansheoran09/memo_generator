@@ -1,8 +1,9 @@
 # Step 2 (data layer) dependencies only.
-# Later steps will add: plotly, jinja2, weasyprint, streamlit, an AI SDK.
+# Later steps will add: plotly, jinja2, weasyprint, streamlit.
 pandas>=2.1
 pydantic>=2.6
 pyyaml>=6.0
 openpyxl>=3.1          # reads the Screener.in .xlsx export
 yfinance>=0.2.40       # share price history only
 pytest>=8.0
+anthropic>=2.18        # Step 6 narrative; key from the environment, never in code

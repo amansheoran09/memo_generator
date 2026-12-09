@@ -1637,3 +1637,94 @@ will also pick up years and period labels ("FY26", "2026"), the "5" in
 "5-year", and so on. These are not in `numbers`, so they would fail the
 check. To be settled when the checker is built: either whitelist period
 tokens, or add the periods to the allowed numbers.
+
+
+## Step 6.2-6.6: the narrative, its checkers and the verdict lock
+
+Decisions given by the user, built as stated:
+
+* **Number checker (6.3).** Every number in AI text must carry a `[fact_id]`
+  citation. The only exceptions are structural tokens (FY labels and ranges,
+  4-digit years, dates, `N-year`, `N years`), listed as regexes in
+  `config/narrative.yaml`. A structural token never starts inside a bigger
+  number, so "1.4 years" is a fact that needs a citation, but "3 years" is not.
+  A number is carried by the first citation after it in the same sentence. One
+  bracket may hold several ids, and each number must match one of them.
+* **Matching.** The cited fact is rounded half-up to the decimals written and
+  compared by absolute value: "31%" matches 31.21 and "32%" fails. "Net cash of
+  ₹13,025 cr [net_debt_fy26]" is fine. **Addition:** the written unit must fit
+  the fact's unit (% to %, x to x, ₹..cr to Rs cr, /10 to a score), so "31.2x
+  [roe_fy26]" fails. A bare number may cite any unit. The unit is part of the
+  number token, so the "10" in "9.25/10" is the scale, not a number.
+* **Display strings.** Every numeric fact has a `display`, in Indian format:
+  ₹4,95,554 cr, ₹1,221.90, 31.2%, 16.8x, 0.10x (multiples below 5 get 2
+  decimals), 72 days, 9.25/10. Relative differences (upside, premiums, pillar
+  weights) print as whole percentages: 14%, -27%. Display and checker both use
+  half-up rounding (`round_half_up`), so a display string always matches its
+  own fact. Python's `round` rounds half to even (9.25 gives 9.2).
+* **Locked header (6.5).** Code prints the price, verdict, overall score, the
+  bear/base/bull fair values, the upside as "14% on our conservative DCF (one
+  of four valuation signals)" ("sum-of-the-parts value" for L&T), and the
+  verdict reason. The AI may not use any verdict word (buy, sell, hold, avoid,
+  recommend, target price, and so on).
+* **Verdict reason, by code** (`facts.verdict_reason`). It is built only from
+  facts.json and the verdict thresholds:
+  * Buy names the valuation signals scoring 8 or more ("Driven by ...") and
+    those scoring 4 or less ("Held back by ...").
+  * Hold names each Buy test it missed and the signals that pulled that pillar
+    down. The valuation pillar is not repeated under the overall test when its
+    own test is missed too.
+  * Avoid names each Avoid test it met.
+
+  The 8 and 4 cut-offs are in `narrative.yaml`. TCS reads: "Driven by P/E vs
+  own history (...), P/E vs peers (...). Held back by DCF upside (-9% ...)."
+* **Fact subsets.** Each of the five sections (growth, quality, balance sheet,
+  valuation, risks) gets only the facts its regexes match: 24 to 43 of the 234
+  for INFY. Citing an id not given to the section fails the citation check.
+
+Built to PLAN:
+
+* **Prompt (6.2).**
+  * Use only table numbers, copied exactly.
+  * Cite every number by id, and calculate no new numbers.
+  * No verdict words and no hype words.
+  * Prose only, under the section's word limit.
+  * Name every MUST MENTION flag.
+  * Text facts are background only.
+* **Retries (6.3).** A failed draft is sent back with its problems and the
+  previous draft, at most `max_retries` (2) times. After that, the section is
+  replaced by template sentences from `narrative.yaml`, which pass the checks
+  by construction (tested), and the memo marks it as template text.
+* **Citations (6.4).** Every cited id must exist and must be in the section's
+  subset. Citations become numbered footnotes, each giving the label, period,
+  display string, formula and source.
+* **Log (6.6).** `data/<T>/narrative/log.jsonl` records, for each attempt, the
+  system prompt, prompt, raw answer and check result. `checks.json` holds the
+  summary.
+
+**Model.** `claude-opus-5-5`, effort medium, through the official `anthropic`
+SDK. Server-side refusal fallback is on (`fallbacks: "default"`, beta), and can
+be switched off in config. The key is never in code or config: the SDK reads
+ANTHROPIC_API_KEY or an `ant auth login` profile.
+
+**Other ways to run it.**
+* `--answers DIR` (FileWriter) reads `<section>.<attempt>.txt` files instead
+  of calling the API, for answers pasted from any chat model.
+* `--dry-run` calls no model, logs the prompts and uses the templates.
+
+**First INFY run: no API run yet.** No credentials were on this machine, so
+the five INFY drafts were written by Claude in the coding session from the
+logged prompts and fed in with `--answers`. All five passed on the first
+attempt with 72 numbers verified and none unverified. This tests the checkers
+on realistic prose. It is not yet the PLAN's "10 memos with zero unverified
+numbers" from the API.
+
+**Known nit.** Red-flag numbers are rounded to 3 decimals inside the rules.
+So `flag_rising_debt_debt_to_equity_fy24` is 0.095 and displays as 0.10x,
+while the metric `debt_to_equity_fy24` displays as 0.09x. Fix later by keeping
+full precision in the flag numbers.
+
+**Known gap.** For L&T the locked fair values are the consolidated DCF, while
+the upside is from the sum of the parts. The header labels the upside
+correctly, but should show the sum-of-the-parts value too. To fix with the
+memo layout (Step 7).

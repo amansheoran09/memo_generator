@@ -96,7 +96,7 @@ def test_fractions_are_stored_as_percentages(fake_table, assumptions):
     sheet = facts.build_facts(a_bundle(fake_table, assumptions))
     assert sheet["facts"]["upside_base"] == pytest.approx(
         {"value": 20.0, "unit": "%", "label": "Upside to base-case fair value",
-         "source": "Step 4 DCF (valuation.json)",
+         "display": "20%", "source": "Step 4 DCF (valuation.json)",
          "formula": "Base fair value / price - 1"})
     assert sheet["facts"]["discount_rate"]["value"] == pytest.approx(11.0)
     assert sheet["facts"]["premium_to_peer_pe"]["value"] == pytest.approx(-20.0)

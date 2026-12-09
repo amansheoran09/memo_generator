@@ -27,6 +27,7 @@ in, so nothing is ambiguous.
 import datetime as dt
 import pathlib
 import re
+from decimal import ROUND_HALF_UP, Decimal
 
 from src import config
 
@@ -79,6 +80,56 @@ def without_paths(message):
 PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
+# Rounds half away from zero, as people do (9.25 -> 9.3), not to the nearest
+# even digit as Python's round() does. The number checker uses the same
+# function, so a display string always matches its own fact.
+def round_half_up(value, decimals):
+    step = Decimal(1).scaleb(-decimals)
+    return Decimal(str(value)).quantize(step, rounding=ROUND_HALF_UP)
+
+
+# Indian digit grouping: the last three digits, then pairs.
+# 495554 -> "4,95,554"; 1221.9 with 2 decimals -> "1,221.90".
+def indian_grouping(digits):
+    whole, _, fraction = digits.partition(".")
+    if len(whole) > 3:
+        head, tail = whole[:-3], whole[-3:]
+        pairs = []
+        while len(head) > 2:
+            pairs.insert(0, head[-2:])
+            head = head[:-2]
+        whole = ",".join([head] + pairs + [tail])
+    return whole + ("." + fraction if fraction else "")
+
+
+# The string the memo prints for one fact, by unit (config/narrative.yaml,
+# `display`): "₹4,95,554 cr", "₹1,221.90", "14%", "16.8x", "0.10x", "72 days".
+# value = the fact rounded half-up to the unit's decimals.
+def display(value, unit, fact=None, settings=None):
+    settings = settings or DISPLAY
+    key = unit
+    if unit == "x" and abs(value) < settings.get("small_x_below", 0):
+        key = "x_small"
+    if unit == "%" and fact in settings.get("whole_percent", []):
+        spec = [0, "", "%", False, False]
+    else:
+        spec = settings.get(key)
+    if spec is None:                       # a unit with no format: plain
+        spec = [2, "", f" {unit}", False, True]
+    decimals, prefix, suffix, grouped, strip = spec
+    number = round_half_up(abs(value), decimals)
+    text = f"{number:f}"
+    if strip and "." in text:
+        text = text.rstrip("0").rstrip(".")
+    if grouped:
+        text = indian_grouping(text)
+    sign = "-" if value < 0 and number != 0 else ""
+    return f"{sign}{prefix}{text}{suffix}"
+
+
+DISPLAY = config.load_narrative().get("display", {})
+
+
 # Unit and label for one number a red-flag rule recorded. The rules keep their
 # numbers in the metric's own unit, except the two that are fractions (a P/E
 # premium, a rise in debt), which become percentages as everywhere else here.
@@ -119,7 +170,9 @@ class FactSheet:
             if note:
                 self.add_text(f"{id_}_nm", f"{label}: n/m - {note}")
             return
-        entry = {"value": round(float(value), 6), "unit": unit, "label": label}
+        value = round(float(value), 6)
+        entry = {"value": value, "unit": unit, "label": label,
+                 "display": display(value, unit, id_)}
         for key, item in (("period", period), ("source", source),
                           ("formula", formula), ("note", note)):
             if item:
@@ -340,6 +393,176 @@ def add_scorecard(sheet, card):
 
 
 # ---------------------------------------------------------------------------
+# The verdict reason (6.5): written by code from the facts, never by the AI
+# ---------------------------------------------------------------------------
+
+
+# What each scored signal is called in a verdict reason, and the facts that
+# show it: (short name, template). {id} becomes that fact's display string;
+# a template whose facts are missing is dropped and only the name is used.
+SIGNAL_WORDS = {
+    "dcf_gap": ("DCF upside", "{dcf_gap_value} to the base-case value"),
+    "implied_growth": ("implied growth vs achieved",
+                       "the P/E implies {g_implied} growth against "
+                       "{revenue_cagr_full} achieved"),
+    "pe_vs_own_history": ("P/E vs own history",
+                          "{pe_excl_exceptionals} against its 5-year average "
+                          "of {own_average_pe}"),
+    "pe_vs_peers": ("P/E vs peers", "{pe_excl_exceptionals} against a peer "
+                                    "median of {peer_median_pe}"),
+    "roe_average": ("ROE", "{roe_average_value} 5-year average"),
+    "roce_average": ("ROCE", "{roce_average_value} 5-year average"),
+    "margin_stability": ("margin stability",
+                         "EBITDA margin std dev {margin_stability_value}"),
+    "cash_conversion_average": ("cash conversion",
+                                "{cash_conversion_average_value} 5-year average"),
+    "debt_to_equity": ("debt / equity", None),
+    "interest_coverage": ("interest cover", None),
+    "revenue_cagr_5y": ("revenue growth", "{revenue_cagr_5y} 5-year CAGR"),
+    "profit_cagr_5y": ("profit growth", "{profit_cagr_5y} 5-year CAGR"),
+    "revenue_cagr_full": ("revenue growth", "{revenue_cagr_full} full-file CAGR"),
+    "profit_cagr_full": ("profit growth", "{profit_cagr_full} full-file CAGR"),
+}
+
+PILLARS = ["growth", "quality", "balance_sheet", "valuation", "red_flags"]
+
+
+# Fills {id} placeholders with display strings; None if any fact is missing.
+def fill(template, facts):
+    missing = [m for m in re.findall(r"\{(\w+)\}", template) if m not in facts]
+    if missing:
+        return None
+    return re.sub(r"\{(\w+)\}", lambda m: facts[m.group(1)]["display"], template)
+
+
+# One signal in words: "P/E vs own history (16.8x against its 5-year average
+# of 25.2x; 10/10)".
+def describe_signal(key, facts, upside_source=None):
+    name, template = SIGNAL_WORDS.get(key, (key.replace("_", " "), None))
+    if key == "dcf_gap" and "DCF" not in (upside_source or "DCF"):
+        name = "sum-of-the-parts upside"
+    score = facts[f"score_item_{key}"]["display"]
+    shown = fill(template, facts) if template else None
+    return f"{name} ({shown}; {score})" if shown else f"{name} ({score})"
+
+
+# The scored signals of one pillar, as (key, score), from the facts file.
+def pillar_signals(pillar, facts):
+    keys = {"growth": ["revenue_cagr_5y", "profit_cagr_5y", "revenue_cagr_full",
+                       "profit_cagr_full"],
+            "quality": ["roe_average", "roce_average", "margin_stability"],
+            "balance_sheet": ["debt_to_equity", "interest_coverage",
+                              "cash_conversion_average"],
+            "valuation": ["dcf_gap", "implied_growth", "pe_vs_own_history",
+                          "pe_vs_peers"]}[pillar]
+    return [(k, facts[f"score_item_{k}"]["value"]) for k in keys
+            if f"score_item_{k}" in facts]
+
+
+def pillar_words(pillar, facts):
+    fact = facts.get(f"score_{pillar}")
+    name = pillar.replace("_", " ")
+    return f"{name} pillar {fact['display']}" if fact else f"{name} pillar n/m"
+
+
+# The verdict reason, naming the signals that drove it (the user's decision,
+# Step 6). Built only from the facts file and the verdict thresholds in
+# assumptions.yaml, so it can be re-derived from facts.json by hand:
+#   Buy    the two tests it passed, then the valuation signals scoring at
+#          least `driver_at_least` (they made it a Buy) and any scoring at
+#          most `drag_at_most` (what held it back).
+#   Hold   each Buy test it missed, with the signals that pulled that pillar
+#          down; plus the valuation signals in its favour.
+#   Avoid  each Avoid test it met, with the signals or flags behind it.
+def verdict_reason(verdict, facts, verdict_settings, high_flags,
+                   driver_at_least=8, drag_at_most=4, upside_source=None):
+    overall = facts.get("score_overall")
+    valuation = facts.get("score_valuation")
+    quality = facts.get("score_quality")
+    v = verdict_settings
+    signals = pillar_signals("valuation", facts)
+    drivers = [describe_signal(k, facts, upside_source) for k, s in
+               sorted(signals, key=lambda p: -p[1]) if s >= driver_at_least]
+    drags = [describe_signal(k, facts, upside_source) for k, s in
+             sorted(signals, key=lambda p: p[1]) if s <= drag_at_most]
+
+    def weak_items(pillar):
+        return [describe_signal(k, facts, upside_source) for k, s in
+                sorted(pillar_signals(pillar, facts), key=lambda p: p[1])
+                if s <= drag_at_most]
+
+    if overall is None:
+        return "No pillar could be scored; Hold by default until the data is fixed."
+
+    if verdict.startswith("Avoid"):
+        parts = []
+        if overall["value"] < v["avoid_below"]:
+            weakest = sorted((p for p in PILLARS[:4] if f"score_{p}" in facts),
+                             key=lambda p: facts[f"score_{p}"]["value"])[:2]
+            parts.append(f"overall {overall['display']} is below "
+                         f"{v['avoid_below']:g}; weakest: "
+                         + ", ".join(pillar_words(p, facts) for p in weakest))
+        if high_flags:
+            parts.append("high-severity red flag: " + "; ".join(high_flags))
+        if (valuation and quality
+                and valuation["value"] <= v["avoid_valuation_at_most"]
+                and quality["value"] <= v["avoid_quality_at_most"]):
+            parts.append(f"{pillar_words('valuation', facts)} with "
+                         f"{pillar_words('quality', facts)}: expensive without "
+                         "the quality to justify it"
+                         + (f" (valuation held back by {', '.join(drags)})"
+                            if drags else ""))
+        return "Avoid because " + "; and ".join(parts) + "."
+
+    if verdict == "Buy":
+        text = (f"Buy because the overall score is {overall['display']} "
+                f"(at least {v['buy_overall_at_least']:g}) and the "
+                f"{pillar_words('valuation', facts)} (at least "
+                f"{v['buy_valuation_at_least']:g}).")
+        if drivers:
+            text += " Driven by " + ", ".join(drivers) + "."
+        if drags:
+            text += " Held back by " + ", ".join(drags) + "."
+        return text
+
+    missed = []
+    if overall["value"] < v["buy_overall_at_least"]:
+        # the valuation pillar is explained under its own test when that is
+        # missed too, so it is not named twice
+        valuation_missed = (valuation is not None and valuation["value"]
+                            < v["buy_valuation_at_least"])
+        low = sorted((p for p in PILLARS if f"score_{p}" in facts
+                      and facts[f"score_{p}"]["value"] < v["buy_overall_at_least"]
+                      and not (p == "valuation" and valuation_missed)),
+                     key=lambda p: facts[f"score_{p}"]["value"])[:2]
+        words = []
+        for p in low:
+            items = weak_items(p) if p != "red_flags" else []
+            words.append(pillar_words(p, facts)
+                         + (f" ({', '.join(items)})" if items else ""))
+        missed.append(f"the overall score {overall['display']} is below "
+                      f"{v['buy_overall_at_least']:g}"
+                      + (", pulled down by " + "; ".join(words) if words else ""))
+    if valuation is None:
+        missed.append("the valuation pillar could not be scored")
+    elif valuation["value"] < v["buy_valuation_at_least"]:
+        missed.append(f"the {pillar_words('valuation', facts)} is below "
+                      f"{v['buy_valuation_at_least']:g}"
+                      + (", held back by " + ", ".join(drags) if drags else ""))
+    text = "Hold: no Avoid test is met; not a Buy because " + "; and ".join(missed) + "."
+    if drivers:
+        text += " In its favour: " + ", ".join(drivers) + "."
+    return text
+
+
+# The upside line of the locked header (the user's wording, Step 6).
+def upside_label(upside_display, upside_source):
+    basis = ("our conservative DCF" if "DCF" in (upside_source or "")
+             else "our sum-of-the-parts value")
+    return f"{upside_display} on {basis} (one of four valuation signals)"
+
+
+# ---------------------------------------------------------------------------
 # The whole file
 # ---------------------------------------------------------------------------
 
@@ -370,7 +593,6 @@ def build_facts(bundle, generated_on=None):
     sheet.add_text("data_source", f"{pathlib.Path(table.source_file).name} "
                                   f"(Screener.in export, downloaded "
                                   f"{table.downloaded_on})")
-    sheet.add_text("verdict_reason", card.verdict_reason)
     sheet.add_text("upside_source", card.upside_source)
     for i, caveat in enumerate(config.memo_caveats(ticker) or [], start=1):
         sheet.add_text(fact_id("caveat", i), caveat)
@@ -383,8 +605,22 @@ def build_facts(bundle, generated_on=None):
     def r2(value):
         return None if value is None else round(value, 2)
 
+    def shown(value, unit, id_=None):
+        return None if value is None else display(value, unit, id_)
+
+    high_flags = [f"{f.name}: {f.reason}" for f in card.flags
+                  if f.triggered and f.severity == "high"]
+    reason = verdict_reason(card.verdict, sheet.facts,
+                            assumptions["scorecard"]["verdict"],
+                            [f.name for f in card.flags
+                             if f.triggered and f.severity == "high"],
+                            upside_source=card.upside_source,
+                            **config.load_narrative().get("verdict_reason", {}))
+    sheet.add_text("verdict_reason", reason)
+
     base_fv = valued.base().fair_value_per_share if valued.base() else None
     low, _, high = valued.fair_value_range()
+    upside_shown = shown(pct(card.upside), "%", "upside_base")
     locked = {
         "company_name": table.company_name,
         "ticker": ticker,
@@ -395,14 +631,20 @@ def build_facts(bundle, generated_on=None):
         "fair_value_bull": r2(high),
         "upside": r2(pct(card.upside)),
         "upside_source": card.upside_source,
+        "upside_label": (upside_label(upside_shown, card.upside_source)
+                         if upside_shown else "n/m"),
         "overall_score": r2(card.overall),
         "verdict": card.verdict,
         "verdict_rule": card.verdict_rule,
-        "verdict_reason": card.verdict_reason,
+        "verdict_reason": reason,
+        "display": {
+            "price": shown(data.price.close if data.price else None, "Rs"),
+            "fair_value_bear": shown(low, "Rs"),
+            "fair_value_base": shown(base_fv, "Rs"),
+            "fair_value_bull": shown(high, "Rs"),
+            "overall_score": shown(card.overall, "score /10"),
+        },
     }
-
-    high_flags = [f"{f.name}: {f.reason}" for f in card.flags
-                  if f.triggered and f.severity == "high"]
 
     return {
         "ticker": ticker,

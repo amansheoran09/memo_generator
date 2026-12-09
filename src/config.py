@@ -67,6 +67,10 @@ def load_assumptions(config_dir=None):
 
 
 # Tells the parser which row labels in the Screener export map to our fields.
+def load_narrative(config_dir=None):
+    return load_yaml("narrative.yaml", config_dir)
+
+
 def load_screener_map(config_dir=None):
     return load_yaml("screener_map.yaml", config_dir)
 

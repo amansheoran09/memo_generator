@@ -22,6 +22,8 @@ script.
 """
 
 import argparse
+import json
+import pathlib
 import sys
 
 from src import config, fetch, metrics, valuation
@@ -639,6 +641,59 @@ def do_facts(ticker, data_dir=None, offline=True):
     return path
 
 
+# True when the Anthropic SDK has something to sign in with: an API key or
+# token in the environment, or an `ant auth login` profile on disk. The key
+# itself is never read or printed here.
+def anthropic_credentials_present():
+    import os
+    if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
+        return True
+    return (pathlib.Path.home() / ".config" / "anthropic").exists()
+
+
+# Step 6: builds the facts file, writes each memo section with the AI, checks
+# it, and saves memo.md, checks.json and log.jsonl in data/<TICKER>/narrative/.
+#   answers_dir  read answers from files instead of the API (FileWriter)
+#   dry_run      call no model: every section falls back to its template, and
+#                the prompts are still logged
+def do_narrate(ticker, data_dir=None, offline=True, answers_dir=None,
+               dry_run=False):
+    from src import narrative
+
+    settings = config.load_narrative()
+    if dry_run:
+        writer = narrative.ScriptedWriter([])
+        writer.name = "dry run (no model called)"
+    elif answers_dir:
+        writer = narrative.FileWriter(answers_dir)
+    else:
+        if (settings["model"]["provider"] == "anthropic"
+                and not anthropic_credentials_present()):
+            print("CANNOT WRITE THE NARRATIVE: no Anthropic credentials found. "
+                  "Run `ant auth login`, or set ANTHROPIC_API_KEY in the "
+                  "environment (never in code or config). Or use --answers "
+                  "DIR to supply answers from files, or --dry-run.")
+            return False
+        writer = narrative.make_writer(settings)
+    path = do_facts(ticker, data_dir, offline)
+    if path is None:
+        return False
+    facts_doc = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    out = fetch.company_dir(ticker, data_dir) / "narrative"
+    sections, summary = narrative.run(facts_doc, writer, out, settings)
+    print(f"\nwriter: {writer.name}")
+    print(f"{'section':<15}{'source':<10}{'attempts':>9}{'numbers':>9}"
+          f"{'unverified':>12}")
+    for row in summary:
+        print(f"{row['section']:<15}{row['source']:<10}{row['attempts']:>9}"
+              f"{row['numbers_checked']:>9}{row['unverified_numbers']:>12}")
+        for n, problems in enumerate(row["problems_by_attempt"], start=1):
+            for problem in problems:
+                print(f"    attempt {n}: {problem}")
+    print(f"saved: {out / 'memo.md'}")
+    return all(r["unverified_numbers"] == 0 for r in summary)
+
+
 # One line per company: each pillar's score, the overall, the verdict and why.
 def print_score_summary(cards):
     keys = ["growth", "quality", "balance_sheet", "valuation", "red_flags"]
@@ -770,6 +825,17 @@ def main(argv=None):
     facts_cmd.add_argument("--live-prices", action="store_true")
     add_data_dir(facts_cmd)
 
+    narrate_cmd = sub.add_parser("narrate", help="Step 6: AI narrative with "
+                                 "number, citation and verdict checks")
+    narrate_cmd.add_argument("ticker")
+    narrate_cmd.add_argument("--answers", default=None,
+                             help="read answers from <dir>/<section>.<n>.txt "
+                                  "instead of calling the API")
+    narrate_cmd.add_argument("--dry-run", action="store_true",
+                             help="call no model; log prompts, use templates")
+    narrate_cmd.add_argument("--live-prices", action="store_true")
+    add_data_dir(narrate_cmd)
+
     args = parser.parse_args(argv)
 
     if args.command == "load":
@@ -814,6 +880,9 @@ def main(argv=None):
                      args.show_unreconciled)
     elif args.command == "facts":
         ok = do_facts(args.ticker, args.data_dir, not args.live_prices) is not None
+    elif args.command == "narrate":
+        ok = do_narrate(args.ticker, args.data_dir, not args.live_prices,
+                        args.answers, args.dry_run)
     elif args.command == "score":
         ok = do_score(args.ticker, args.data_dir, not args.live_prices) is not None
     elif args.command == "score-all":
