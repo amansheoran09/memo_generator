@@ -437,6 +437,37 @@ def manual_figure(manual, field, label):
     return float(entry["value"]), source
 
 
+# Reads only the revenue row and its year-end dates from a Screener export.
+# Returns {FY label: {"revenue", "period_end", "months"}}, months being None
+# for the oldest year (nothing to measure it from).
+#
+# For uses that need one figure, such as the sum-of-the-parts revenue
+# reconciliation. A lender's export (L&T Finance is an NBFC) can lack rows the
+# full schema requires - receivables, operating expense lines - so
+# build_financials may rightly refuse it, while its revenue is perfectly
+# readable. The revenue row is still found by the same labels from
+# screener_map.yaml ("Sales", "Revenue", ...), so nothing is guessed.
+def read_revenue(path, screener_map):
+    _, sections = read_data_sheet(Path(path), screener_map)
+    end_month = screener_map["fiscal_year_end_month"]
+    spec = screener_map["direct_fields"]["revenue"]
+    series = row_series(sections, spec["section"], spec["labels"], end_month)
+    if not series:
+        raise DataFileError(
+            f"{Path(path).name} has no revenue row (tried {spec['labels']}).")
+    ends = period_ends(sections, end_month)
+    ordered = sorted(ends)
+    out = {}
+    for index, year in enumerate(ordered):
+        if year not in series:
+            continue
+        months = (months_between(ends[ordered[index - 1]], ends[year])
+                  if index > 0 else None)
+        out[fy_label(year)] = {"revenue": series[year],
+                               "period_end": ends[year], "months": months}
+    return out
+
+
 # Builds the standard table for one company from its Screener export.
 # Raises DataFileError if a required row is missing - it never fills a gap.
 # `manual` holds the hand-entered figures for this company (minority interest,

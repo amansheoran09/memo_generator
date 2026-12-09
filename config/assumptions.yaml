@@ -270,19 +270,28 @@ valuation:
   # discount, the investments split) are in manual_figures.yaml.
   sum_of_the_parts:
     # Standalone revenue + the listed subsidiaries' revenue, against
-    # consolidated revenue. The gap is what the parts leave out (unlisted
-    # subsidiaries, less intercompany sales). Above this the parts do not
-    # describe the group, and the combined fair value is withheld.
-    max_revenue_reconciliation_gap: 0.15
+    # consolidated revenue. One-sided:
+    #   * parts ABOVE consolidated by more than this share means something is
+    #     counted twice - FAIL, and the combined fair value is withheld;
+    #   * parts BELOW consolidated is expected (unlisted subsidiaries, net of
+    #     intercompany eliminations) - WARN, and the memo prints the shortfall
+    #     as "revenue of unlisted subsidiaries and eliminations, not
+    #     separately valued". No line is invented to close it.
+    max_parts_above_consolidated: 0.05
     # The three parts of the investments split must add up to Screener's
     # Investments row within this share of it, or the split is rejected.
     investments_split_tolerance: 0.02
     # Holding company discounts the combined value is shown at, beside the
     # headline one from manual_figures.yaml.
     holding_discounts_shown: [0.0, 0.20, 0.30]
-    # The core's tax rate leaves out years with recorded exceptional items,
-    # because their PBT carries a charge whose tax effect may be undisclosed.
-    core_tax_skips_exceptional_years: true
+    # The core's tax rate: the statutory rate, not the historical effective
+    # one. The parent's effective rate (18-21% over FY22-FY25) is depressed by
+    # tax relief on dividends received from subsidiaries - income the core
+    # excludes - so it understates the tax on core EBIT. 25.17% is the rate
+    # under the new regime (section 115BAA: 22% + 10% surcharge + 4% cess).
+    core_tax_rate: 0.2517
+    core_tax_rate_source: "Statutory corporate tax rate under section 115BAA (new regime): 22% base + 10% surcharge + 4% cess = 25.168%"
+    core_tax_rate_to_confirm: "Confirm from the L&T standalone annual report (tax note) that L&T has opted for section 115BAA"
 
 price:
   # Years of daily closing prices to download from yfinance.

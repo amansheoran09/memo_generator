@@ -156,18 +156,8 @@ def average_ebit_margin(table, window):
 # Effective tax rate, averaged over the window and held inside the band from
 # config, for NOPAT = EBIT x (1 - t). Loss-making years are skipped: a tax rate
 # on a loss says nothing about the rate on future profits.
-#
-# With `skip_exceptional_years`, a year carrying a recorded exceptional item is
-# left out too: its PBT includes a charge whose tax effect may not be
-# disclosed (L&T standalone FY26: 31.2% against 18-21% in the four years
-# before), so the ratio is not a tax rate on operating profit.
-def effective_tax_rate(table, settings, window, skip_exceptional_years=False):
-    rows = table.last_n(window)
-    skipped = []
-    if skip_exceptional_years:
-        skipped = [row.label for row in rows if row.exceptional_items]
-        rows = [row for row in rows if not row.exceptional_items]
-    rates = [row.tax / row.pbt for row in rows if row.pbt > 0]
+def effective_tax_rate(table, settings, window):
+    rates = [row.tax / row.pbt for row in table.last_n(window) if row.pbt > 0]
     if not rates:
         return settings["tax_rate_fallback"], (
             "no profitable year in the window, so the fallback tax rate of "
@@ -175,15 +165,11 @@ def effective_tax_rate(table, settings, window, skip_exceptional_years=False):
 
     rate = statistics.fmean(rates)
     clamped = max(settings["tax_rate_min"], min(settings["tax_rate_max"], rate))
-    notes = []
-    if skipped:
-        notes.append(f"tax rate averages {len(rates)} years, leaving out "
-                     f"{', '.join(skipped)} because its profit includes "
-                     "exceptional items")
+    note = None
     if clamped != rate:
-        notes.append(f"effective tax rate of {rate:.1%} clamped to "
-                     f"{clamped:.1%} by the band in assumptions.yaml")
-    return clamped, ("; ".join(notes) or None)
+        note = (f"effective tax rate of {rate:.1%} clamped to {clamped:.1%} by "
+                "the band in assumptions.yaml")
+    return clamped, note
 
 
 # Return on newly invested capital, for the terminal value.

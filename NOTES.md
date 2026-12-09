@@ -28,12 +28,13 @@ country-risk fix; current FV ₹1,374).
 
 **L&T sum-of-the-parts** — the core DCF and the listed stakes are both built.
 Run with `python -m src.cli sotp LT`. Base case, 20% holding discount,
-investments unsplit: **₹1,868 a share against ₹4,160**. That figure is
-**withheld** by default, because the revenue reconciliation fails: the three
-subsidiaries' Screener exports are not downloaded. `--show-unreconciled`
-prints it, labelled. Details in "L&T core DCF" below.
+investments unsplit, statutory tax: **₹1,808 a share against ₹4,160**, or
+₹1,950 on the OCF − capex sensitivity. The figure is **withheld** by default
+until the three subsidiaries' Screener exports are in: without them a double
+count cannot be ruled out. `--show-unreconciled` prints it, labelled. Details
+in "L&T core DCF" below.
 
-253 tests pass (9 Dec 2026).
+257 tests pass (9 Dec 2026).
 
 ### Provisional, waiting on confirmation
 
@@ -59,18 +60,20 @@ against the January 2026 figures in use.
 
 1. **Sun Pharma's minority interest (Taro)** is still missing, so its ROCE is
    overstated and its EV understated. The check says so on every run.
-2. **The tax effect of L&T's standalone exceptionals is undisclosed** in the
-   filing, so the ₹6,013 cr add-back is at the PBT level only and the core
-   NOPAT base is correspondingly approximate. No way to fix this from public
-   data; it needs a stated assumption.
+2. ~~**The tax effect of L&T's standalone exceptionals is undisclosed.**~~
+   Resolved 9 Dec: the core starts from EBIT and is taxed at the statutory
+   25.17%, so neither the exceptionals nor their tax effect enter it. **To
+   confirm:** that L&T has opted for section 115BAA (standalone annual report,
+   tax note).
 3. **Peer Screener exports are not downloaded** (20 files). Without them no peer
    median exists for any company, so the fourth Step 5 valuation signal cannot
    score. Infosys currently shows a peer section with TCS only.
 4. **Eight of ten companies remain 48–77% below the market price.** Agreed not
    to tune this further; it is reported, not smoothed.
 
-5. **Labour Codes location** (see "Screener nets the standalone exceptional
-   into Other Income"): whether the −₹1,108.73 cr is inside FY26 EBITDA.
+5. **Labour Codes location**: FY26 EBITDA is *likely clean*, to be confirmed
+   from the annual report P&L (see "Screener nets the standalone exceptional
+   into Other Income").
 
 ### The exact next step
 
@@ -82,13 +85,19 @@ against the January 2026 figures in use.
 2. The three-way investments split from the FY26 standalone annual report, in
    `standalone.investments_split` in `manual_figures.yaml`.
 
-**Expect the reconciliation to fail at 15% even with all three exports.**
-Standalone ₹153,680 cr leaves ₹132,194 cr (46%) of consolidated revenue to
-the subsidiaries, and the three listed ones are only part of that: the
-unlisted ones (international operations, realty, Metro, Nabha and others) are
-not in the sum. If it fails, the choice is yours: raise the limit, or add an
-unlisted-subsidiaries revenue line with a source. That line would be a plug
-if it were not sourced, so it was not added.
+**Expect a WARN, not a FAIL, once the three exports are in.** Standalone
+₹153,680 cr leaves ₹132,194 cr (46%) of consolidated revenue to the
+subsidiaries. The three listed ones are only part of that, so the parts should
+fall short. The shortfall is then printed as "revenue of unlisted subsidiaries
+and eliminations, not separately valued". Only parts *above* the group by more
+than 5% fail.
+
+**Before trusting the check, look at L&T Finance's export.** It is a lender.
+The reconciliation reads only its revenue row (labels "Sales", "Revenue", …)
+through `read_revenue`, so missing lender rows cannot block it. But if the row
+Screener calls revenue for an NBFC is not what L&T's consolidated accounts
+include for it, the check is comparing different things. That needs a look
+at the real file.
 
 After that: Step 5, with the four-signal valuation pillar agreed further down
 this file.
@@ -941,14 +950,15 @@ Other Income collapses: ₹237 cr in FY26 against ₹4,521 cr in FY25 and ₹5,7
 cr in FY24. So at least the ₹6,013 cr impairment sits in Other Income. Two
 consequences for the core DCF:
 
-* **EBITDA (₹12,648 cr) is clean of the impairment, but maybe not of the
-  Labour Codes charge.** *Correction (9 Dec):* this point first said EBITDA was
-  clean outright. That overclaimed. The bridge is an identity across
-  Screener's own rows, so it holds wherever the charge sits and cannot show
-  where that is. If the −₹1,108.73 cr Labour Codes charge is inside employee
-  cost, FY26 EBIT margin is understated by 0.7 points (6.9% against 7.7%), and
-  the 5-year average the core uses by about 0.14 points, roughly 2% of core
-  value. The annual report's P&L would settle it.
+* **EBITDA (₹12,648 cr) is likely clean; confirm from the annual report
+  P&L.** The bridge alone cannot prove it: it is an identity across
+  Screener's own rows, so it holds wherever a charge sits. But L&T's filing
+  reports both charges (impairment −₹6,013.00 cr, Labour Codes −₹1,108.73 cr)
+  as exceptional items. The Other Income collapse, ₹4,521 cr to ₹237 cr, is
+  consistent with both sitting there. If the Labour Codes charge were in
+  employee cost instead, FY26 EBIT margin would be understated by 0.7 points
+  and the 5-year average the core uses by about 0.14 points, roughly 2% of
+  core value.
 * **Other Income is not usable as a run-rate.** It mixes subsidiary dividends
   (already valued in the stakes, so they must not be counted again) with the
   exceptional. The core projection should build from EBIT, not PBT. In that
@@ -979,12 +989,13 @@ option:
 FCF_t = revenue_t x EBIT margin x (1 − t) x (1 − g_t / ROIC)
 ```
 
-With EBIT = EBITDA − Depreciation, Other Income cannot enter. The cash-based
-margin is still computed and printed as a cross-check: **6.5% over 5 clean
-years against 3.9% in year 1 on the EBIT basis**. That 2.6-point gap is the
-largest single unknown in the core. It is either dividends counted in OCF, or
-customer advances (OCF was ₹21,928 cr in FY26 on ₹10,663 cr of EBIT). The EBIT
-basis is the conservative one.
+With EBIT = EBITDA − Depreciation, Other Income cannot enter. **Decision
+(9 Dec): keep the EBIT basis, and print the OCF − capex version as a one-line
+sensitivity** (`cash_basis_sensitivity`): the base case re-run with only the
+explicit stage switched. The margins are **6.5% over 5 clean years against
+3.6% in year 1 on EBIT**, giving ₹1,950 against ₹1,808 a share. That gap is
+either dividends counted in OCF or customer advances (OCF was ₹21,928 cr in
+FY26 on ₹10,663 cr of EBIT). The EBIT basis is the conservative one.
 
 **Core return on capital excludes the Investments row from capital.**
 `core ROCE = EBIT / (Equity + Debt − Investments)`. On plain standalone ROCE
@@ -994,11 +1005,15 @@ are valued separately at market. Core ROCE is 18.9–34.9% over FY22–FY26,
 averaging 25.0% (exactly at the RONIC cap). FY26's 34.9% partly reflects
 debt paid down to ₹12,658 cr and an E&C business funded by customer advances.
 
-**Core tax rate leaves out exceptional years.** FY26's 31.2% effective rate is
-distorted by the impairment, whose tax effect is undisclosed. The core uses
-FY22–FY25 (19.8%). This is the stated assumption Open decision 2 asked for. It
-applies only to the core (`core_tax_skips_exceptional_years` in config); the
-consolidated DCF is unchanged.
+**Core tax rate is the statutory 25.17%** (section 115BAA: 22% + 10%
+surcharge + 4% cess). Decision, 9 Dec. The first version averaged FY22–FY25
+effective rates (19.8%), leaving out FY26 as distorted. But the parent's
+effective rate is depressed by tax relief on subsidiary dividends, which is
+income the core excludes, so it understates the tax on core EBIT. The rate is
+in config (`core_tax_rate`) with its source. Whether L&T has opted for
+115BAA is to be confirmed from the annual report, and the output says so on
+every run. It cost ₹60 a share (₹1,868 to ₹1,808). The consolidated DCF is
+unchanged.
 
 **The investments split.** Three lines, each with a source:
 `listed_subsidiaries_at_cost` (excluded, because it is valued at market),
@@ -1027,29 +1042,56 @@ excluded by construction, and nothing has to be subtracted. Each entry in
 `exclude_from_core` now needs a `basis` saying how it is kept out. One
 without a basis is printed as unconfirmed and added to the known gaps.
 
-**Revenue reconciliation (fatal).**
-`gap = (consolidated − (standalone + LTIM + LTTS + LTF)) / consolidated`,
-with a limit of 15% (`max_revenue_reconciliation_gap`). It also fails if any
-subsidiary's revenue is missing, or if the two exports end in different years.
-Subsidiary revenue comes from the subsidiary's own Screener export, else from
-a sourced `revenue` entry on the subsidiary in `manual_figures.yaml`. **When
-it fails, the combined per-share figure is withheld** (`per_share: null` with
-the reason), and the CLI exits 1. `--show-unreconciled` prints it, labelled
-UNRECONCILED. The same applies when a listed stake could not be valued.
+**Revenue reconciliation, one-sided** (decision, 9 Dec; replaces a symmetric
+15% limit).
+`gap = (consolidated − (standalone + LTIM + LTTS + LTF)) / consolidated`
+* Parts above the group by more than 5% (`max_parts_above_consolidated`):
+  **FAIL**, because something is counted twice.
+* Parts below the group: **WARN**, and `known_gaps` carries the shortfall as
+  "revenue of unlisted subsidiaries and eliminations, not separately valued".
+* In between: pass. Intercompany sales between parent and subsidiaries can
+  push the parts slightly above the group.
 
-**First run (cached prices; reconciliation failing, so shown on request):**
+A symmetric limit would have failed L&T for the wrong reason. Falling short
+is expected, because the unlisted subsidiaries are real and simply not valued
+separately. Exceeding the group is the actual error the check exists to
+catch. No "other subsidiaries" line is invented to close the gap.
+
+The check is also fatal if any subsidiary's revenue is missing, or if the two
+exports end in different years. On a fatal result the combined per-share
+figure is withheld (`per_share: null` with the reason) and the CLI exits 1;
+`--show-unreconciled` prints it, labelled UNRECONCILED. The same applies when
+a listed stake could not be valued.
+
+**Subsidiary revenue is read without the full schema.** It comes from the
+subsidiary's own Screener export through `clean.read_revenue` (the revenue
+row and its dates only), else from a sourced `revenue` entry in
+`manual_figures.yaml`. Reason: L&T Finance is an NBFC. Its export may lack
+receivables or the operating expense rows, and `build_financials` would
+rightly refuse it, though its revenue is all this check needs. Tested with a
+fake lender file: "Revenue" label, no expense rows, receivables blank. The
+full parse refuses it and the revenue reader reads it. **Unknown until the
+real file arrives:** whether Screener's revenue row for an NBFC is the same
+measure L&T consolidates.
+
+**No holding discount on unlisted subsidiaries** (decision, 9 Dec). Book
+value is already conservative, so the discount applies to the listed stakes
+only.
+
+**Run of 9 Dec (cached prices, statutory tax; reconciliation not runnable,
+so shown on request):**
 
 | | core equity (₹cr) | 0% | 20% | 30% |
 | --- | --- | --- | --- | --- |
-| bear | 65,731 | 1,733 | 1,482 | 1,356 |
-| base | 118,840 | 2,119 | **1,868** | 1,743 |
-| bull | 202,873 | 2,730 | 2,479 | 2,353 |
+| bear | 60,974 | 1,698 | 1,447 | 1,322 |
+| base | 110,516 | 2,059 | **1,808** | 1,682 |
+| bull | 188,906 | 2,628 | 2,377 | 2,252 |
 
-Per share, against ₹4,160. Core base case: EV ₹123,954 cr (54% terminal),
-less net debt ₹5,114 cr. The consolidated DCF gave ₹915. The SOTP roughly
-doubles that and is still 55% below the price, with the whole Investments row
-at zero and the EBIT basis chosen conservatively. Both are named gaps rather
-than errors.
+Per share, against ₹4,160. Sensitivity on OCF − capex: ₹1,950. Core base
+case: EV ₹115,630 cr (54% terminal), less net debt ₹5,114 cr. The
+consolidated DCF gave ₹915. The SOTP roughly doubles that and is still 57%
+below the price, with the whole Investments row at zero. That is a named gap,
+not an error.
 
 ### Adjustments recorded before the core was built
 

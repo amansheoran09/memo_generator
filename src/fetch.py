@@ -23,7 +23,7 @@ from pathlib import Path
 import pandas as pd
 
 from src import config
-from src.clean import build_financials, validate_financials
+from src.clean import build_financials, read_revenue, validate_financials
 from src.schema import (
     CompanyData,
     DataFileError,
@@ -124,6 +124,13 @@ def load_financials(ticker, data_dir=None, config_dir=None, fetched_on=None,
         fetched_on=fetched_on,
         manual=manual,
     )
+
+
+# Revenue by year from a ticker's cached Screener export, and the file it came
+# from, without the full schema - see clean.read_revenue for why.
+def load_revenue(ticker, data_dir=None, config_dir=None, subfolder="raw"):
+    path = find_raw_export(ticker, data_dir, subfolder)
+    return read_revenue(path, config.load_screener_map(config_dir)), path
 
 
 # ---------------------------------------------------------------------------

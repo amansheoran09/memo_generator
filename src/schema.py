@@ -603,6 +603,9 @@ class SumOfTheParts(BaseModel):
     shares_outstanding: float
     core: dict[str, DcfResult] = {}             # bear / base / bull
     core_notes: list[str] = []
+    # The base case with the explicit stage on the historical OCF - capex
+    # margin instead of EBIT: one line in the output, never the headline.
+    cash_basis_sensitivity: Optional[dict] = None
     listed_stakes: list[dict] = []
     listed_stakes_gross_cr: float = 0.0
     listed_stakes_complete: bool = False

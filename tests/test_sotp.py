@@ -120,41 +120,94 @@ def subsidiaries(*values):
             for i, value in enumerate(values)]
 
 
-# standalone 600 + 150 + 100 = 850 against 1,000: a 15% gap passes at 15%...
-def test_reconciliation_passes_inside_the_limit(fake_table):
+# Standalone 600 plus the subsidiaries, against consolidated 1,000, with the
+# 5% double-count limit.
+def reconcile(fake_table, *sub_values):
     standalone = with_latest(fake_table, revenue=600.0).latest()
     consolidated = with_latest(fake_table, revenue=1000.0).latest()
-    check = sotp.check_revenue_reconciliation(
-        standalone, consolidated, subsidiaries(150.0, 100.0), 0.15)
-    assert check.passed
-    assert check.details["gap_share"] == pytest.approx(0.15)
+    return sotp.check_revenue_reconciliation(
+        standalone, consolidated, subsidiaries(*sub_values), 0.05)
 
 
-# ...and 600 + 150 = 750 against 1,000, a 25% gap, fails loudly.
-def test_reconciliation_fails_above_the_limit(fake_table):
-    standalone = with_latest(fake_table, revenue=600.0).latest()
-    consolidated = with_latest(fake_table, revenue=1000.0).latest()
-    check = sotp.check_revenue_reconciliation(
-        standalone, consolidated, subsidiaries(150.0), 0.15)
+# 600 + 150 + 100 = 850: short by 150 (15%). Expected - unlisted subsidiaries
+# and eliminations - so a warning, worded for the memo, not a failure.
+def test_parts_below_the_group_warn_and_name_the_shortfall(fake_table):
+    check = reconcile(fake_table, 150.0, 100.0)
+    assert not check.passed and check.severity == "warning"
+    assert check.details["gap_cr"] == pytest.approx(150.0)
+    assert ("revenue of unlisted subsidiaries and eliminations, not "
+            "separately valued") in check.message
+
+
+# 600 + 300 + 100 = 1,000 exactly, and 600 + 300 + 130 = 1,030 (3% over,
+# inside the 5% allowed for intercompany sales): both pass.
+def test_parts_at_or_slightly_above_the_group_pass(fake_table):
+    assert reconcile(fake_table, 300.0, 100.0).passed
+    assert reconcile(fake_table, 300.0, 130.0).passed
+
+
+# 600 + 400 + 100 = 1,100: 10% more than the group. Something is counted
+# twice, which is fatal.
+def test_parts_well_above_the_group_fail_as_a_double_count(fake_table):
+    check = reconcile(fake_table, 400.0, 100.0)
     assert not check.passed and check.severity == "fatal"
-    assert check.details["gap_cr"] == pytest.approx(250.0)
-    assert "withheld" in check.message
+    assert "counted twice" in check.message
+    assert check.details["gap_share"] == pytest.approx(-0.10)
 
 
 def test_reconciliation_fails_when_a_subsidiary_revenue_is_missing(fake_table):
     row = fake_table.latest()
     check = sotp.check_revenue_reconciliation(
-        row, row, subsidiaries(150.0, None), 0.15)
-    assert not check.passed
+        row, row, subsidiaries(150.0, None), 0.05)
+    assert not check.passed and check.severity == "fatal"
     assert "SUB1" in check.message and "no export" in check.message
 
 
 def test_reconciliation_fails_when_the_two_exports_end_in_different_years(fake_table):
     consolidated = fake_table.years[-2]
     check = sotp.check_revenue_reconciliation(
-        fake_table.latest(), consolidated, subsidiaries(1.0), 0.15)
-    assert not check.passed
+        fake_table.latest(), consolidated, subsidiaries(1.0), 0.05)
+    assert not check.passed and check.severity == "fatal"
     assert "same year" in check.message
+
+
+# A lender's export: revenue labelled "Revenue", no operating expense rows and
+# receivables blank in every year. The full parse rightly refuses it; the
+# revenue the reconciliation needs is still read, from the same labels.
+def test_a_lender_export_still_gives_its_revenue(tmp_path, screener_map,
+                                                 assumptions):
+    from openpyxl import load_workbook
+    from src import clean
+    from tests.conftest import write_fake_screener_file
+
+    raw = tmp_path / "data" / "LENDER" / "raw"
+    raw.mkdir(parents=True)
+    expense_rows = ["Raw Material Cost", "Change in Inventory", "Power and Fuel",
+                    "Other Mfr. Exp", "Employee Cost", "Selling and admin",
+                    "Other Expenses"]
+    path, years = write_fake_screener_file(
+        raw / "lender.xlsx", drop_labels=expense_rows,
+        blank_rows={"Receivables": list(range(6))})
+    book = load_workbook(path)
+    sheet = book["Data Sheet"]
+    for row in sheet.iter_rows():
+        if row[1].value == "Sales":
+            row[1].value = "Revenue"
+            break
+    book.save(path)
+
+    with pytest.raises(DataFileError):
+        clean.build_financials(path, "LENDER", screener_map, assumptions)
+
+    revenue = clean.read_revenue(path, screener_map)
+    assert revenue["FY26"]["revenue"] == years[-1]["sales"]
+    assert revenue["FY26"]["months"] == 12
+
+    entry = {"ticker": "LENDER"}
+    value, source = sotp.subsidiary_revenue(
+        entry, "FY26", revenue["FY26"]["period_end"], tmp_path / "data")
+    assert value == years[-1]["sales"]
+    assert "lender.xlsx" in source
 
 
 # A subsidiary with no Screener export falls back to its hand-entered revenue.
@@ -231,20 +284,16 @@ def test_other_income_does_not_reach_the_core(fake_table, assumptions):
     assert rich == pytest.approx(plain)
 
 
-# Tax 25% in every year except one with an exceptional item at 60%: the core
-# rate leaves that year out, the ordinary rate does not.
-def test_the_core_tax_rate_leaves_out_exceptional_years(fake_table, assumptions):
-    latest = fake_table.latest()
-    table = with_latest(fake_table, exceptional_items=-100.0,
-                        tax=0.60 * latest.pbt)
-    settings = assumptions["valuation"]
-
-    plain, _ = valuation.effective_tax_rate(table, settings, 5)
-    core, note = valuation.effective_tax_rate(table, settings, 5,
-                                              skip_exceptional_years=True)
-    assert core == pytest.approx(0.25, abs=0.001)
-    assert plain > 0.30
-    assert latest.label in note
+# The core is taxed at the statutory rate from config, whatever the parent's
+# effective rate was: here every year is taxed at 10%, and the core still
+# uses the config figure.
+def test_the_core_uses_the_statutory_tax_rate(fake_table, assumptions):
+    table = with_every_year(fake_table, tax=1.0)
+    drivers, notes, _ = sotp.core_drivers(table, assumptions, beta=1.0,
+                                          sector="capital_goods")
+    statutory = assumptions["valuation"]["sum_of_the_parts"]["core_tax_rate"]
+    assert drivers["tax_rate"] == statutory
+    assert any("TO CONFIRM" in note for note in notes)
 
 
 # ------------------------------------------------------------- the combination
@@ -290,23 +339,48 @@ def run_sotp(fake_table, assumptions, monkeypatch, tmp_path, sub_revenue,
         data_dir=tmp_path / "data", include_unreconciled=include_unreconciled)
 
 
-def test_the_combined_value_is_withheld_when_the_parts_do_not_reconcile(
+# 600 + 500 = 1,100 against 1,000: a double count, so withheld.
+def test_the_combined_value_is_withheld_on_a_double_count(
         fake_table, assumptions, monkeypatch, tmp_path):
-    result = run_sotp(fake_table, assumptions, monkeypatch, tmp_path, 100.0)
-    assert not result.reconciliation.passed            # 700 against 1,000
+    result = run_sotp(fake_table, assumptions, monkeypatch, tmp_path, 500.0)
+    assert result.reconciliation.severity == "fatal"
     assert result.per_share is None
-    assert "reconcile" in result.per_share_withheld_reason
+    assert "reconciliation failed" in result.per_share_withheld_reason
 
-    shown = run_sotp(fake_table, assumptions, monkeypatch, tmp_path, 100.0,
+    shown = run_sotp(fake_table, assumptions, monkeypatch, tmp_path, 500.0,
                      include_unreconciled=True)
     assert shown.per_share is not None
     assert any(note.startswith("UNRECONCILED") for note in shown.notes)
 
 
+# 600 + 100 = 700 against 1,000: short, which is a warning. The value is
+# given, and the shortfall goes in the memo's known gaps.
+def test_a_shortfall_gives_the_value_and_names_the_gap(
+        fake_table, assumptions, monkeypatch, tmp_path):
+    result = run_sotp(fake_table, assumptions, monkeypatch, tmp_path, 100.0)
+    assert result.reconciliation.severity == "warning"
+    assert result.per_share is not None
+    assert any("Rs 300 cr" in gap and "not separately valued" in gap
+               for gap in result.known_gaps)
+
+
+# The one-line sensitivity is the same base case on the OCF - capex margin.
+def test_the_cash_basis_sensitivity(fake_table, assumptions, monkeypatch,
+                                    tmp_path):
+    result = run_sotp(fake_table, assumptions, monkeypatch, tmp_path, 400.0)
+    cash = result.cash_basis_sensitivity
+    assert cash["fcf_margin"] != pytest.approx(cash["ebit_basis_year1_margin"])
+    assert cash["per_share"] == pytest.approx(
+        (cash["core_equity_cr"] + 500.0 * 0.8 + 200.0)
+        / result.shares_outstanding)
+    assert cash["core_equity_cr"] != pytest.approx(
+        result.core["base"].equity_value)
+
+
 def test_the_combined_value_adds_the_parts(fake_table, assumptions,
                                            monkeypatch, tmp_path):
-    result = run_sotp(fake_table, assumptions, monkeypatch, tmp_path, 350.0)
-    assert result.reconciliation.passed                # 950 against 1,000
+    result = run_sotp(fake_table, assumptions, monkeypatch, tmp_path, 400.0)
+    assert result.reconciliation.passed                # 1,000 against 1,000
     core = result.core["base"].equity_value
     shares = result.shares_outstanding
     assert result.per_share["base"]["20%"] == pytest.approx(

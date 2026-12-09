@@ -381,7 +381,8 @@ def print_sotp(result):
             print(f"  {line}")
 
     check = result.reconciliation
-    mark = "PASS" if check.passed else "FAIL"
+    mark = ("PASS" if check.passed
+            else ("FAIL" if check.severity == "fatal" else "WARN"))
     print(f"\nrevenue reconciliation [{mark}]")
     print(f"  {check.message}")
 
@@ -400,6 +401,12 @@ def print_sotp(result):
             print(f"  base case at the {headline} discount: {base_value:,.0f} "
                   f"against a price of {result.current_price:,.0f} "
                   f"({base_value / result.current_price - 1:+.1%})")
+        cash = result.cash_basis_sensitivity
+        if cash:
+            print(f"  sensitivity: on OCF - capex ({cash['fcf_margin']:.1%} "
+                  f"margin over {cash['clean_years']} years, against "
+                  f"{cash['ebit_basis_year1_margin']:.1%} on EBIT) the base "
+                  f"case would be {cash['per_share']:,.0f} a share")
 
     if result.known_gaps:
         print("\nknown gaps (printed in the memo)")
@@ -457,7 +464,7 @@ def do_sotp(ticker, data_dir=None, offline=True, include_unreconciled=False):
     print_sotp(result)
     folder = fetch.save_sotp(ticker, result, data_dir)
     print(f"\ncached in: {folder}")
-    return result.reconciliation.passed and result.listed_stakes_complete
+    return result.per_share is not None and result.per_share_withheld_reason is None
 
 
 # Re-runs the checks on the downloaded file, without touching the network.

@@ -23,9 +23,12 @@ Why each piece is built the way it is (the details are in NOTES.md):
   * Nothing is deducted for minority interest: the parent alone has none,
     listed subsidiaries enter as L&T's stake only, and unlisted ones at the
     book value of L&T's own investment.
-  * The parts must reconcile to consolidated revenue, or the combined figure
-    is withheld: a sum of parts that misses a large piece of the group is not
-    a valuation of the group.
+  * The parts are checked against consolidated revenue, one-sided. Parts
+    above the group mean a double count, and the combined figure is withheld.
+    Parts below it are expected (unlisted subsidiaries, eliminations), and the
+    shortfall is printed as not separately valued, never filled with a plug.
+  * The core is taxed at the statutory rate: the parent's effective rate is
+    depressed by relief on the subsidiary dividends the core excludes.
 """
 
 import datetime as dt
@@ -176,19 +179,23 @@ def split_investments(row, split_spec, tolerance):
 # From its own Screener export in data/<TICKER>/raw/ when that is there and
 # covers the same 12 months, otherwise from a `revenue` entry with a source in
 # manual_figures.yaml. Returns (value, source) or (None, why not).
+#
+# Only the revenue row is read, not the full schema: L&T Finance is a lender,
+# and its export may lack rows (receivables, expense lines) that the full
+# parse requires, while its revenue is all the reconciliation needs.
 def subsidiary_revenue(entry, label, period_end, data_dir=None, config_dir=None):
     ticker = entry["ticker"]
     try:
-        table = fetch.load_financials(ticker, data_dir, config_dir)
-        row = table.year(label)
+        years, path = fetch.load_revenue(ticker, data_dir, config_dir)
+        row = years.get(label)
         if row is None:
-            problem = f"its Screener export has no {label}"
-        elif row.period_end != period_end:
-            problem = (f"its {label} ended {row.period_end}, not {period_end}")
-        elif not row.is_full_year:
-            problem = f"its {label} covers {row.months} months"
+            problem = f"its Screener export has no {label} revenue"
+        elif row["period_end"] != period_end:
+            problem = f"its {label} ended {row['period_end']}, not {period_end}"
+        elif row["months"] is not None and row["months"] != 12:
+            problem = f"its {label} covers {row['months']} months"
         else:
-            return row.revenue, f"{table.source_file}, {label} revenue"
+            return row["revenue"], f"Screener.in export '{path.name}', {label} revenue"
     except DataFileError as error:
         problem = str(error)
 
@@ -198,14 +205,19 @@ def subsidiary_revenue(entry, label, period_end, data_dir=None, config_dir=None)
     return None, problem
 
 
-# Checks that the parts describe the group:
+# Checks the parts against the group, one-sided:
 #     gap = (consolidated revenue - (standalone + listed subsidiaries' revenue))
 #           / consolidated revenue
-# The gap is what the parts leave out - unlisted subsidiaries, less the
-# intercompany sales consolidation removes. Fatal above `max_gap`, and fatal
-# when any subsidiary's revenue is missing, because then nothing is known.
+#   * gap below -max_above (parts exceed the group by more than that): FAIL,
+#     because something is being counted twice;
+#   * gap above zero (parts fall short): WARN. The shortfall is the revenue of
+#     unlisted subsidiaries, net of intercompany eliminations - expected, and
+#     printed in the memo as not separately valued;
+#   * anything between: PASS.
+# Also fatal when any subsidiary's revenue is missing or the two exports end
+# in different years, because then the double count cannot be ruled out.
 def check_revenue_reconciliation(standalone_row, consolidated_row, subsidiaries,
-                                 max_gap):
+                                 max_above):
     name = "parts_reconcile_to_consolidated_revenue"
     label = standalone_row.label
 
@@ -237,21 +249,32 @@ def check_revenue_reconciliation(standalone_row, consolidated_row, subsidiaries,
     working = " + ".join([f"standalone {standalone_row.revenue:,.0f}"]
                          + [f"{n} {v:,.0f}" for n, v, _ in subsidiaries])
     message = (f"{label}: {working} = Rs {parts:,.0f} cr against consolidated "
-               f"Rs {consolidated:,.0f} cr, a gap of Rs {consolidated - parts:,.0f}"
-               f" cr ({gap:.1%}); the limit is {max_gap:.0%}.")
-    passed = abs(gap) <= max_gap
-    if not passed:
-        message += (" The parts do not describe the group: what they leave out "
-                    "(unlisted subsidiaries, net of intercompany eliminations) "
-                    "is too large, so the combined fair value is withheld.")
+               f"Rs {consolidated:,.0f} cr.")
+    details = {"standalone": standalone_row.revenue,
+               "subsidiaries": {n: v for n, v, _ in subsidiaries},
+               "subsidiary_sources": {n: s for n, _, s in subsidiaries},
+               "sum_of_parts": parts, "consolidated": consolidated,
+               "gap_cr": consolidated - parts, "gap_share": gap,
+               "max_parts_above_consolidated": max_above}
+
+    if gap < -max_above:
+        return CheckResult(
+            name=name, passed=False, severity="fatal", details=details,
+            message=(f"{message} The parts EXCEED the group by Rs "
+                     f"{parts - consolidated:,.0f} cr ({-gap:.1%}), more than "
+                     f"the {max_above:.0%} allowed: something is counted "
+                     "twice, so the combined fair value is withheld."))
+    if gap > 0:
+        return CheckResult(
+            name=name, passed=False, severity="warning", details=details,
+            message=(f"{message} The parts fall short by Rs "
+                     f"{consolidated - parts:,.0f} cr ({gap:.1%}): revenue of "
+                     "unlisted subsidiaries and eliminations, not separately "
+                     "valued."))
     return CheckResult(
-        name=name, passed=passed, severity="fatal", message=message,
-        details={"standalone": standalone_row.revenue,
-                 "subsidiaries": {n: v for n, v, _ in subsidiaries},
-                 "subsidiary_sources": {n: s for n, _, s in subsidiaries},
-                 "sum_of_parts": parts, "consolidated": consolidated,
-                 "gap_cr": consolidated - parts, "gap_share": gap,
-                 "max_gap": max_gap})
+        name=name, passed=True, severity="fatal", details=details,
+        message=(f"{message} The parts exceed the group by {-gap:.1%}, within "
+                 f"the {max_above:.0%} allowed for intercompany sales."))
 
 
 # ---------------------------------------------------------------------------
@@ -293,11 +316,11 @@ def core_table(table, split):
 #   start growth   its own 5-year revenue CAGR
 #   EBIT margin    5-year average of (EBITDA - Depreciation) / Revenue,
 #                  so Other Income is left out
-#   tax rate       5-year average effective rate, without exceptional years
+#   tax rate       the statutory rate from config
 #   current ROIC   latest core ROCE; RONIC its 5-year average, capped
-# The cash-flow margin the other companies use is printed beside it as a
-# cross-check but not used: the export cannot show whether operating cash flow
-# includes dividends and interest received.
+# The cash-flow margin the other companies use is returned for the one-line
+# sensitivity but not used in the base: the export cannot show whether
+# operating cash flow includes dividends and interest received.
 def core_drivers(table, assumptions, beta=None, beta_source=None, sector=None,
                  config_dir=None):
     settings = assumptions["valuation"]
@@ -322,11 +345,16 @@ def core_drivers(table, assumptions, beta=None, beta_source=None, sector=None,
     if ebit_margin is None:
         raise DataFileError(f"{table.ticker} standalone: no EBIT margin history.")
 
-    tax_rate, tax_note = valuation.effective_tax_rate(
-        table, settings, window,
-        skip_exceptional_years=sotp_settings["core_tax_skips_exceptional_years"])
-    if tax_note:
-        notes.append(f"Core {tax_note}")
+    # The statutory rate, not the parent's effective rate: that is depressed
+    # by tax relief on subsidiary dividends, which the core leaves out.
+    tax_rate = sotp_settings["core_tax_rate"]
+    effective, _ = valuation.effective_tax_rate(table, settings, window)
+    notes.append(f"Core tax rate {tax_rate:.2%}: "
+                 f"{sotp_settings['core_tax_rate_source']}. The parent's "
+                 f"{window}-year effective rate of {effective:.1%} is not used, "
+                 "because tax relief on subsidiary dividends - income the core "
+                 "excludes - depresses it. TO CONFIRM: "
+                 f"{sotp_settings['core_tax_rate_to_confirm']}")
 
     history = [core_roce(row) for row in table.last_n(window)]
     history = [value for value in history if value is not None]
@@ -426,12 +454,10 @@ def value_sum_of_the_parts(standalone, consolidated, assumptions, price=None,
         standalone, assumptions, beta, beta_source, config_dir=config_dir)
     scenarios = {name: valuation.run_dcf(core, name, settings, drivers)
                  for name in settings["scenarios"]}
-    base = scenarios.get("base")
-    if base is not None:
-        core_notes.append(
-            f"Cross-check: the cash-based FCF margin over {cash_years} clean "
-            f"years is {cash_margin:.1%}, against {base.fcf_margin:.1%} in the "
-            "first projected year on the EBIT basis used here")
+    # The one-line sensitivity: the base case with the explicit stage on the
+    # historical OCF - capex margin instead of EBIT, everything else unchanged.
+    cash_basis = valuation.run_dcf(core, "base", settings,
+                                   {**drivers, "explicit_basis": "fcf_margin"})
 
     excluded, exclusion_gaps = excluded_lines(
         standalone_manual.get("exclude_from_core"))
@@ -453,7 +479,13 @@ def value_sum_of_the_parts(standalone, consolidated, assumptions, price=None,
         revenues.append((entry.get("name", entry["ticker"]), value, source))
     reconciliation = check_revenue_reconciliation(
         latest, consolidated.latest(), revenues,
-        sotp_settings["max_revenue_reconciliation_gap"])
+        sotp_settings["max_parts_above_consolidated"])
+    shortfall = reconciliation.details.get("gap_cr")
+    if not reconciliation.passed and reconciliation.severity == "warning":
+        known_gaps.append(
+            f"Rs {shortfall:,.0f} cr ({reconciliation.details['gap_share']:.1%} "
+            f"of {latest.label} consolidated revenue): revenue of unlisted "
+            "subsidiaries and eliminations, not separately valued")
 
     # 5. The combined value, at each holding company discount.
     headline = float(spec.get("holding_company_discount", 0.0))
@@ -462,8 +494,8 @@ def value_sum_of_the_parts(standalone, consolidated, assumptions, price=None,
     shares = latest.shares_outstanding
 
     withheld = []
-    if not reconciliation.passed:
-        withheld.append("the parts do not reconcile to consolidated revenue")
+    if not reconciliation.passed and reconciliation.severity == "fatal":
+        withheld.append("the revenue reconciliation failed")
     if not complete:
         withheld.append("not every listed stake could be valued")
 
@@ -481,6 +513,18 @@ def value_sum_of_the_parts(standalone, consolidated, assumptions, price=None,
         known_gaps.append(f"Stakes and the {headline:.0%} holding company "
                           "discount are PROVISIONAL")
 
+    sensitivity = {
+        "label": "explicit stage on the historical OCF - capex margin instead "
+                 "of EBIT",
+        "fcf_margin": cash_margin,
+        "clean_years": cash_years,
+        "ebit_basis_year1_margin": scenarios["base"].fcf_margin,
+        "core_equity_cr": cash_basis.equity_value,
+        "holding_discount": headline,
+        "per_share": combined_per_share(cash_basis.equity_value, gross,
+                                        headline, unlisted, shares),
+    }
+
     return SumOfTheParts(
         ticker=ticker,
         company_name=standalone.company_name,
@@ -489,6 +533,7 @@ def value_sum_of_the_parts(standalone, consolidated, assumptions, price=None,
         shares_outstanding=shares,
         core=scenarios,
         core_notes=core_notes,
+        cash_basis_sensitivity=sensitivity,
         listed_stakes=parts,
         listed_stakes_gross_cr=gross,
         listed_stakes_complete=complete,
