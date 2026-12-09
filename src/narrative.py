@@ -453,6 +453,21 @@ def missing_input_text(facts_doc, section):
 # ---------------------------------------------------------------------------
 
 
+class FatalWriterError(Exception):
+    """The model's provider refused the request in a way a retry cannot fix:
+    billing (no credit), authentication, permission, or a malformed request.
+    The run stops at the first one and nothing is overwritten."""
+
+
+# Whether an API error is worth retrying. The SDK has already retried rate
+# limits (429) and server errors (5xx) itself; any other 4xx (400 billing or
+# bad request, 401 auth, 403 permission, 404 model) would fail the same way
+# again, so it stops the run.
+def is_fatal(status_code):
+    return (status_code is not None and 400 <= status_code < 500
+            and status_code not in (408, 409, 429))
+
+
 class AnthropicWriter:
     """Calls Claude through the official SDK. The key comes from the
     environment variable ANTHROPIC_API_KEY, which the CLI loads from .env."""
@@ -470,12 +485,20 @@ class AnthropicWriter:
                       system=system,
                       messages=[{"role": "user", "content": user}],
                       output_config={"effort": s["effort"]})
-        if s.get("server_side_fallback"):
-            response = self.client.beta.messages.create(
-                betas=["server-side-fallback-2026-07-01"], fallbacks="default",
-                **kwargs)
-        else:
-            response = self.client.messages.create(**kwargs)
+        import anthropic
+        try:
+            if s.get("server_side_fallback"):
+                response = self.client.beta.messages.create(
+                    betas=["server-side-fallback-2026-07-01"],
+                    fallbacks="default", **kwargs)
+            else:
+                response = self.client.messages.create(**kwargs)
+        except anthropic.APIStatusError as error:
+            if is_fatal(error.status_code):
+                raise FatalWriterError(f"{type(error).__name__} "
+                                       f"{error.status_code}: {error.message}"
+                                       ) from error
+            raise
         if response.stop_reason == "refusal":
             return ""
         return "".join(b.text for b in response.content if b.type == "text")
@@ -540,6 +563,12 @@ def write_section(writer, facts_doc, section, settings):
         try:
             answer = writer.write(system, user).strip()
             error = None
+        except FatalWriterError as exc:       # stops the whole run
+            exc.log_entry = {"attempt": attempt, "writer": writer.name,
+                             "time": dt.datetime.now().isoformat(timespec="seconds"),
+                             "system": system, "prompt": user, "answer": "",
+                             "fatal_error": str(exc)}
+            raise
         except Exception as exc:              # logged, then treated as empty
             answer, error = "", f"{type(exc).__name__}: {exc}"
         result = check_section(answer, facts_doc, section, settings)
@@ -724,11 +753,25 @@ def render_memo(facts_doc, sections, settings=None):
 # Writes every section for one company and saves memo.md, checks.json and
 # the full log (prompt, raw answer, check result per attempt) under
 # data/<TICKER>/narrative/.
+#
+# A FatalWriterError stops the run at the first failure: the failed call is
+# appended to log.jsonl, memo.md and checks.json are left as they were, and
+# the error is raised for the caller to report.
 def run(facts_doc, writer, out_dir, settings=None):
     settings = settings or config.load_narrative()
-    sections = [write_section(writer, facts_doc, s, settings)
-                for s in settings["sections"]]
     out = pathlib.Path(out_dir)
+    sections = []
+    try:
+        for section in settings["sections"]:
+            sections.append(write_section(writer, facts_doc, section, settings))
+    except FatalWriterError as error:
+        out.mkdir(parents=True, exist_ok=True)
+        entry = getattr(error, "log_entry", {"fatal_error": str(error)})
+        with (out / "log.jsonl").open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"ticker": facts_doc["ticker"],
+                                "section": getattr(writer, "section", None),
+                                **entry}, ensure_ascii=False) + "\n")
+        raise
     out.mkdir(parents=True, exist_ok=True)
     (out / "memo.md").write_text(render_memo(facts_doc, sections, settings),
                                  encoding="utf-8")

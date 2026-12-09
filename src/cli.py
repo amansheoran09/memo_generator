@@ -680,7 +680,15 @@ def do_narrate(ticker, data_dir=None, offline=True, answers_dir=None,
         return False
     facts_doc = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
     out = fetch.company_dir(ticker, data_dir) / "narrative"
-    sections, summary = narrative.run(facts_doc, writer, out, settings)
+    try:
+        sections, summary = narrative.run(facts_doc, writer, out, settings)
+    except narrative.FatalWriterError as error:
+        print(f"\nSTOPPED: the model provider refused the request and a retry "
+              f"would not help.\n  {error}\n"
+              f"Nothing was overwritten: {out / 'memo.md'} is unchanged. The "
+              f"failed call is in log.jsonl. Fix the key, billing or "
+              f"permissions and run again, or use --answers DIR.")
+        return False
     print(f"\nwriter: {writer.name}")
     print(f"{'section':<15}{'source':<10}{'attempts':>9}{'numbers':>9}"
           f"{'unverified':>12}")

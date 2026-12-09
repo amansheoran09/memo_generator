@@ -497,3 +497,81 @@ def test_the_api_key_is_loaded_from_dotenv(tmp_path, monkeypatch):
 def test_dotenv_is_git_ignored():
     ignored = (config.PROJECT_ROOT / ".gitignore").read_text(encoding="utf-8")
     assert ".env" in ignored.split()
+
+
+# --- a refusal a retry cannot fix stops the run -----------------------------
+
+@pytest.mark.parametrize("status, fatal", [
+    (400, True), (401, True), (403, True), (404, True),
+    (429, False), (408, False), (500, False), (529, False)])
+def test_which_api_errors_stop_the_run(status, fatal):
+    assert narrative.is_fatal(status) is fatal
+
+
+def an_api_error(cls, status, message):
+    import httpx2
+    request = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
+    return cls(message, response=httpx2.Response(status, request=request),
+               body=None)
+
+
+def test_a_billing_error_from_the_sdk_becomes_fatal():
+    import anthropic
+
+    class Client:
+        class messages:
+            @staticmethod
+            def create(**kwargs):
+                raise an_api_error(anthropic.BadRequestError, 400,
+                                   "Your credit balance is too low")
+
+    writer = narrative.AnthropicWriter.__new__(narrative.AnthropicWriter)
+    writer.settings = dict(SETTINGS["model"], server_side_fallback=False)
+    writer.client, writer.name = Client(), "anthropic:test"
+    with pytest.raises(narrative.FatalWriterError, match="400.*credit"):
+        writer.write("system", "user")
+
+
+class Refusing:
+    name = "refusing"
+
+    def __init__(self):
+        self.calls = 0
+
+    def write(self, system, user):
+        self.calls += 1
+        raise narrative.FatalWriterError("AuthenticationError 401: invalid x-api-key")
+
+
+def test_a_fatal_error_stops_at_once_and_overwrites_nothing(tmp_path):
+    (tmp_path / "memo.md").write_text("the earlier memo", encoding="utf-8")
+    (tmp_path / "checks.json").write_text("[]", encoding="utf-8")
+    settings = dict(SETTINGS, sections=[A_SECTION, A_SECTION])
+    writer = Refusing()
+    with pytest.raises(narrative.FatalWriterError, match="401"):
+        narrative.run(a_facts_doc(), writer, tmp_path, settings)
+    assert writer.calls == 1                     # no retry, no next section
+    assert (tmp_path / "memo.md").read_text(encoding="utf-8") == "the earlier memo"
+    assert (tmp_path / "checks.json").read_text(encoding="utf-8") == "[]"
+    import json
+    logged = [json.loads(l) for l in
+              (tmp_path / "log.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert logged[-1]["fatal_error"].startswith("AuthenticationError 401")
+    assert "prompt" in logged[-1]
+
+
+def test_the_cli_exits_non_zero_on_a_fatal_error(tmp_path, monkeypatch, capsys):
+    import json
+    from src import cli, fetch
+    facts_path = tmp_path / "facts.json"
+    facts_path.write_text(json.dumps(a_facts_doc()), encoding="utf-8")
+    (tmp_path / "narrative").mkdir()
+    (tmp_path / "narrative" / "memo.md").write_text("kept", encoding="utf-8")
+    monkeypatch.setattr(cli, "load_api_key", lambda: True)
+    monkeypatch.setattr(narrative, "make_writer", lambda settings: Refusing())
+    monkeypatch.setattr(cli, "do_facts", lambda *a, **k: facts_path)
+    monkeypatch.setattr(fetch, "company_dir", lambda *a, **k: tmp_path)
+    assert cli.main(["narrate", "INFY"]) == 1
+    out = capsys.readouterr().out
+    assert "STOPPED" in out and "401" in out and "unchanged" in out
+    assert (tmp_path / "narrative" / "memo.md").read_text(encoding="utf-8") == "kept"
