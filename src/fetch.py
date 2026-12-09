@@ -457,6 +457,23 @@ def save_sotp(ticker, result, data_dir=None):
     return folder
 
 
+# Caches the Step 5 scorecard: the whole thing as scorecard.json, and one row
+# per scored item as scorecard.csv so every point can be checked by hand.
+def save_scorecard(ticker, card, data_dir=None):
+    folder = clean_dir(ticker, data_dir)
+    folder.mkdir(parents=True, exist_ok=True)
+    write_json(folder / "scorecard.json", card)
+    rows = []
+    for pillar in card.pillars:
+        for item in pillar.items:
+            for part in [item] + item.sub_items:
+                rows.append({"pillar": pillar.key, "item": part.key,
+                             "name": part.name, "value": part.value,
+                             "score": part.score, "basis": part.basis})
+    pd.DataFrame(rows).to_csv(folder / "scorecard.csv", index=False)
+    return folder
+
+
 # ---------------------------------------------------------------------------
 # One call that does the whole data layer for one company
 # ---------------------------------------------------------------------------

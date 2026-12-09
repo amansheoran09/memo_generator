@@ -529,9 +529,22 @@ def implied_discount_rate(table, settings, drivers, price, ticker=None):
 # has managed 11%" says far more than a fair value does. Also returns the
 # average growth across the ten projected years, which is the honest headline
 # because the first year's figure fades away.
-def implied_growth_rate(table, settings, drivers, price, ticker=None):
+#
+# With `with_side=True` a fourth value says which end of the range the price
+# fell off ("above" or "below"), or None when a rate was found.
+def implied_growth_rate(table, settings, drivers, price, ticker=None,
+                        with_side=False):
+    start, average, note, side = _implied_growth(table, settings, drivers,
+                                                 price, ticker)
+    if with_side:
+        return start, average, note, side
+    return start, average, note
+
+
+# The search behind implied_growth_rate. Returns (start, average, note, side).
+def _implied_growth(table, settings, drivers, price, ticker=None):
     if not price:
-        return None, None, "no price, so no implied growth rate"
+        return None, None, "no price, so no implied growth rate", None
 
     low, high = settings["implied_growth_bounds"]
 
@@ -547,11 +560,11 @@ def implied_growth_rate(table, settings, drivers, price, ticker=None):
             f"Note that every projected year is capped at "
             f"{settings['growth_cap']:.0%} by growth_cap, so raising the "
             "starting figure past that changes nothing: the gap is in the cash "
-            "flow margin or the balance sheet, not in growth")
+            "flow margin or the balance sheet, not in growth"), "above"
     if result_at(low).fair_value_per_share > price:
         return None, None, (
             f"even starting from {low:.0%} growth the projection is worth more "
-            f"than {price:,.0f}")
+            f"than {price:,.0f}"), "below"
 
     for _ in range(60):
         middle = (low + high) / 2
@@ -564,7 +577,7 @@ def implied_growth_rate(table, settings, drivers, price, ticker=None):
     # The ten-year average of the growth path the market is paying for.
     growths = [p.growth for p in result_at(start).projections]
     average = statistics.fmean(growths)
-    return start, average, None
+    return start, average, None, None
 
 
 # The third reverse-DCF question, and the most robust of them: **how long would
@@ -756,7 +769,7 @@ def listed_stakes_value(ticker, manual, data_dir=None, offline=False,
 def load_peer(ticker, assumptions, data_dir=None, config_dir=None, offline=True):
     from src import fetch                      # imported here to avoid a cycle
     from src.clean import validate_peer
-    from src.metrics import annualise, enterprise_value
+    from src.metrics import annualise, enterprise_value, growth_metric, roe
 
     try:
         table = fetch.load_financials(ticker, data_dir, config_dir)
@@ -790,6 +803,13 @@ def load_peer(ticker, assumptions, data_dir=None, config_dir=None, offline=True)
     if not latest.is_full_year:
         note = f"{latest.label} covers {latest.months} months; flows annualised"
 
+    # The same ROE and CAGR definitions as the company's own (Step 3), so the
+    # "expensive vs peers" rule compares like with like.
+    previous = table.years[-2] if len(table.years) >= 2 else None
+    peer_roe = roe(latest, previous).value
+    peer_growth = growth_metric(table, "revenue_cagr_3y", "Revenue CAGR 3y",
+                                lambda row: row.revenue, 3).value
+
     return PeerMultiple(
         ticker=table.ticker,
         company_name=table.company_name,
@@ -798,6 +818,8 @@ def load_peer(ticker, assumptions, data_dir=None, config_dir=None, offline=True)
         market_cap_cr=market_cap,
         pe=pe,
         ev_ebitda=ev_ebitda,
+        roe=peer_roe,
+        revenue_cagr_3y=peer_growth,
         source=f"{table.source_file}; price {snapshot.source}",
         note=note,
     ), None
@@ -1012,9 +1034,10 @@ def value_company(table, metric_set, assumptions, price=None, sector=None,
 
     implied_rate, implied_beta, implied_note = implied_discount_rate(
         table, settings, drivers, price.close if price else None)
-    implied_start_growth, implied_average_growth, implied_growth_note = \
-        implied_growth_rate(table, settings, drivers,
-                            price.close if price else None)
+    (implied_start_growth, implied_average_growth, implied_growth_note,
+     implied_growth_outside) = implied_growth_rate(
+        table, settings, drivers, price.close if price else None,
+        with_side=True)
     # The runway question at two paces, because the window changes the answer
     # and the reader should see both. The recent pace is the 5-year CAGR the
     # DCF projects from; the long-run pace is measured over the whole file, and
@@ -1047,6 +1070,7 @@ def value_company(table, metric_set, assumptions, price=None, sector=None,
         implied_start_growth=implied_start_growth,
         implied_average_growth=implied_average_growth,
         implied_growth_note=implied_growth_note,
+        implied_growth_outside=implied_growth_outside,
         runways=runways,
         historical_growth=start_growth,
         historical_growth_period=cagr_metric.period,

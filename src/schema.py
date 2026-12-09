@@ -6,7 +6,7 @@ nothing else, so there is one definition of "a year of financials".
 """
 
 from datetime import date
-from typing import Optional
+from typing import Any, Optional
 
 from pydantic import BaseModel, ConfigDict, field_validator
 
@@ -449,6 +449,10 @@ class PeerMultiple(BaseModel):
     market_cap_cr: Optional[float] = None
     pe: Optional[float] = None
     ev_ebitda: Optional[float] = None
+    # What the "expensive vs peers" rule needs beside the multiple: is a premium
+    # earned by higher returns or faster growth? Both in percent.
+    roe: Optional[float] = None                 # latest year
+    revenue_cagr_3y: Optional[float] = None
     source: str
     note: Optional[str] = None
 
@@ -524,6 +528,11 @@ class Valuation(BaseModel):
     implied_start_growth: Optional[float] = None
     implied_average_growth: Optional[float] = None
     implied_growth_note: Optional[str] = None
+    # When no growth rate in range explains the price, which side it fell off:
+    # "above" (even the top of the range is worth less than the price) or
+    # "below". Step 5 scores the two opposite ways, so it must not have to read
+    # the note text to tell them apart.
+    implied_growth_outside: Optional[str] = None
     # How many years the company would have to keep up its recent growth and
     # current return on capital to justify the price. Almost always answerable,
     # unlike the growth rate itself, because the rate is capped but the runway
@@ -628,6 +637,87 @@ class SumOfTheParts(BaseModel):
     # Gaps the memo must print beside the figure, conservative or not.
     known_gaps: list[str] = []
     notes: list[str] = []
+
+
+class RedFlag(BaseModel):
+    """One red-flag rule's answer for one company (Step 5.1).
+
+    `status` is "triggered", "clear" or "not_evaluated". A rule whose inputs
+    are missing is not evaluated and says why; it is never quietly clear.
+    """
+
+    rule: str                       # "profit_without_cash"
+    name: str                       # "Profit without cash"
+    status: str
+    severity: str                   # low / medium / high
+    reason: str                     # one plain sentence
+    numbers: dict[str, Any] = {}    # what the rule looked at
+
+    @property
+    def triggered(self):
+        return self.status == "triggered"
+
+
+class ScoredItem(BaseModel):
+    """One metric or signal inside a pillar, with the band that scored it.
+
+    `score` is None when the input is missing: the item then drops out of the
+    pillar's average instead of scoring zero, and `basis` says why.
+    """
+
+    key: str
+    name: str
+    value: Optional[float] = None
+    display: str = "n/m"
+    score: Optional[float] = None
+    basis: str                      # "18.3% is at least 15 -> 10", or why dropped
+    sub_items: list["ScoredItem"] = []
+
+    @property
+    def dropped(self):
+        return self.score is None
+
+
+class Pillar(BaseModel):
+    """One of the five pillars: its items, its score and its weight."""
+
+    key: str
+    name: str
+    weight: float                   # from config
+    score: Optional[float] = None   # None when every item dropped out
+    items: list[ScoredItem] = []
+    notes: list[str] = []
+
+
+class Scorecard(BaseModel):
+    """Step 5 for one company: the flags, the pillars and the verdict, with
+    every point traceable to a band in config."""
+
+    ticker: str
+    company_name: str
+    computed_on: date
+    current_price: Optional[float] = None
+    upside: Optional[float] = None
+    upside_source: str = ""
+    flags: list[RedFlag] = []
+    pillars: list[Pillar] = []
+    # Weights after any empty pillar is taken out and the rest rescaled.
+    weights_used: dict[str, float] = {}
+    overall: Optional[float] = None
+    verdict: str
+    verdict_rule: str               # which line of the verdict table fired
+    verdict_reason: str
+    notes: list[str] = []
+
+    def pillar(self, key):
+        for pillar in self.pillars:
+            if pillar.key == key:
+                return pillar
+        return None
+
+    def triggered(self, severity=None):
+        return [f for f in self.flags if f.triggered
+                and (severity is None or f.severity == severity)]
 
 
 class CompanyData(BaseModel):

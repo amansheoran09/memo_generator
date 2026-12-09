@@ -141,7 +141,7 @@ valuation:
   equity_risk_premium: 0.0708
   equity_risk_premium_source: "Damodaran, total equity risk premium for India - includes the country risk premium, which is why the default spread is removed from the bond yield above rather than added here"
   equity_risk_premium_as_of: "2026-01"
-  equity_risk_premium_note: "Damodaran published a country risk premium update dated 1 July 2026; confirm whether India's default spread or ERP changed and update both entries together"
+  equity_risk_premium_note: "July 2026 update not applied: likely small reduction in ERP; confirm from Damodaran's July country-risk spreadsheet"
 
   # Beta is computed from our own price data: 3 years of weekly returns against
   # the index, then the Blume adjustment towards 1
@@ -293,6 +293,148 @@ valuation:
     # unconfirmed, and the output prints it on every run.
     core_tax_rate: 0.2517
     core_tax_rate_source: "L&T Annual Report FY26, standalone Note 44 (p.555): corporate tax rate of 25.17% (section 115BAA, 22% + 10% surcharge + 4% cess). The same reconciliation shows a -Rs 866.22 cr effect from the deduction on dividend income, which is why the parent's effective rate is lower and is not used for the core"
+
+# ---------------------------------------------------------------------------
+# Step 5: red flags
+# ---------------------------------------------------------------------------
+# Each rule says triggered / not triggered / not evaluated (with the reason it
+# could not be), its severity, the numbers it looked at and one plain sentence.
+# A rule with missing inputs is NOT EVALUATED, never quietly "passed".
+red_flags:
+  # Operating cash flow / net profit below this in EVERY one of the last
+  # `years` years. One weak year is timing; three is a pattern.
+  profit_without_cash:
+    max_cash_conversion: 0.70
+    years: 3
+    severity: high
+  # Two triggers, with different weights:
+  #   * the level: D/E above max_debt_to_equity is HIGH;
+  #   * the trend: D/E up by more than max_rise over rise_years is MEDIUM, but
+  #     only once D/E is above min_debt_to_equity_for_rise. Without that floor
+  #     a company going from 0.02 to 0.04 on new office leases "doubles its
+  #     debt", which is noise.
+  rising_debt:
+    max_debt_to_equity: 1.5
+    level_severity: high
+    max_rise: 0.50
+    rise_years: 2
+    min_debt_to_equity_for_rise: 0.25
+    rise_severity: medium
+  # Latest EBIT / interest. A company with no interest cost cannot trigger it.
+  weak_interest_cover:
+    min_coverage: 3.0
+    severity: high
+  # EBITDA margin, latest year against `years` years earlier, in points.
+  shrinking_margins:
+    max_decline_points: 3.0
+    years: 3
+    severity: medium
+  # Last-year revenue growth below this share of the 5-year CAGR. When the
+  # 5-year window starts in an abnormal year (growth_base_year_is_normal
+  # warned: Maruti, Eicher), the 3-year CAGR is the yardstick instead, or a
+  # COVID rebound would make every later year look like a slowdown.
+  growth_slowing:
+    min_share_of_cagr: 0.50
+    severity: medium
+  # P/E more than max_premium above the peer median, AND neither ROE nor
+  # 3-year revenue growth above the peer median. A premium earned by better
+  # returns or faster growth is not a red flag. Peers whose growth figure is
+  # known to be distorted (config/data_caveats.yaml) are left out of the
+  # growth median only.
+  expensive_vs_peers:
+    max_premium: 0.30
+    severity: medium
+    exclude_from_growth_leg: ["SIEMENS"]
+  # Debtor days up by more than this over `years` years.
+  receivables_piling_up:
+    max_rise_days: 20
+    years: 2
+    severity: medium
+  # Latest ROCE below the base-case discount rate. Lenient by construction:
+  # ROCE is pre-tax and the discount rate is a cost of equity, so a company
+  # that fails this is earning well below its cost of capital.
+  low_return_on_capital:
+    severity: medium
+
+# ---------------------------------------------------------------------------
+# Step 5: scorecard
+# ---------------------------------------------------------------------------
+# Every metric is scored 0-10 on fixed bands, averaged within its pillar, and
+# the pillars weighted into the overall score. A metric or signal that cannot
+# be computed DROPS OUT of its pillar's average; it never scores zero, because
+# missing data is not evidence of a bad company. A pillar with nothing left in
+# it drops out of the overall score, and the weights of the rest are scaled
+# back up to 100%; the scorecard says so.
+#
+# Bands: `higher_is_better: true` reads each [threshold, score] as "value at
+# least threshold"; false reads it as "value at most threshold". The first band
+# that matches wins; `otherwise` is the score below (or above) the last one.
+scorecard:
+  weights:
+    growth: 0.20
+    quality: 0.25
+    balance_sheet: 0.20
+    valuation: 0.25
+    red_flags: 0.10
+
+  growth:
+    # Revenue and net profit CAGR over the window, in percent. When the window
+    # starts in an abnormal year the 3-year CAGRs are used instead, for the
+    # same reason as in growth_slowing.
+    cagr: {higher_is_better: true, bands: [[15, 10], [10, 7], [5, 4]], otherwise: 1}
+
+  quality:
+    # Averages over the window, in percent.
+    roe: {higher_is_better: true, bands: [[20, 10], [15, 7], [10, 4]], otherwise: 1}
+    roce: {higher_is_better: true, bands: [[20, 10], [15, 7], [10, 4]], otherwise: 1}
+    # Standard deviation of the EBITDA margin over the window, in points.
+    margin_stability: {higher_is_better: false, bands: [[1.5, 10], [3.0, 7], [5.0, 4]], otherwise: 1}
+
+  balance_sheet:
+    debt_to_equity: {higher_is_better: false, bands: [[0.3, 10], [0.7, 7], [1.5, 4]], otherwise: 1}
+    interest_coverage: {higher_is_better: true, bands: [[10, 10], [5, 7], [3, 4]], otherwise: 1}
+    # No interest cost at all: coverage is unbounded, which is the best case.
+    no_interest_score: 10
+    # Average over the window.
+    cash_conversion: {higher_is_better: true, bands: [[1.0, 10], [0.8, 7], [0.6, 4]], otherwise: 1}
+
+  # Four signals, agreed in NOTES.md, each shown with its contribution.
+  valuation:
+    # Upside to the base-case fair value (for L&T, the sum of the parts at the
+    # headline holding discount), as a fraction of price.
+    dcf_gap: {higher_is_better: true, bands: [[0.15, 10], [0.0, 7], [-0.15, 4]], otherwise: 1}
+    # Reverse-DCF realism, the average of two sub-scores, both against the
+    # company's long-run (full-file) revenue CAGR:
+    #   * growth: implied 10-year average growth minus that CAGR, in points;
+    #     a price no growth rate in range reaches scores `unreachable_above`,
+    #     one even the bottom of the range exceeds scores `unreachable_below`;
+    #   * runway: years of growth at that pace the price needs, divided by the
+    #     years the company has actually sustained it; no runway reaching the
+    #     price scores `no_runway`.
+    implied_growth_gap: {higher_is_better: false, bands: [[0.0, 10], [3.0, 7], [6.0, 4]], otherwise: 1}
+    unreachable_above: 1
+    unreachable_below: 10
+    runway_ratio: {higher_is_better: false, bands: [[1.0, 10], [2.0, 7], [3.0, 4]], otherwise: 1}
+    no_runway: 1
+    # Premium of today's P/E to its own 5-year average, and to the peer median.
+    pe_premium: {higher_is_better: false, bands: [[-0.10, 10], [0.10, 7], [0.30, 4]], otherwise: 1}
+
+  red_flags:
+    start: 10
+    per_high: 4
+    per_medium: 2
+    per_low: 0
+    floor: 0
+
+  # PLAN 5.3. Checked in this order, first match wins:
+  #   any high-severity flag, or overall below avoid_below  -> Avoid / Sell
+  #   overall at least buy_at_least AND upside at least min_upside -> Buy
+  #   anything else                                         -> Hold
+  # A score of 7+ with too little upside is a Hold, and says why.
+  verdict:
+    avoid_below: 5.0
+    buy_at_least: 7.0
+    min_upside: 0.15
 
 price:
   # Years of daily closing prices to download from yfinance.

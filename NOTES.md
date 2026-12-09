@@ -35,7 +35,11 @@ discount: **₹2,106 a share against ₹4,155 (−49.3%)**, or ₹2,248 on the
 OCF − capex sensitivity. Revenue reconciliation WARNs (parts 21.3% short of
 the group, as expected). Details in "L&T core DCF" below.
 
-262 tests pass (9 Dec 2026).
+**Step 5, red flags and scorecard**: eight rules, five pillars, a verdict for
+all ten. Run with `python -m src.cli score-all` (add `--details` for every
+band). See "Step 5" at the end of this file. All ten currently come out Hold.
+
+331 tests pass (9 Dec 2026).
 
 ### Where the ten companies stand (9 Dec 2026, cached prices)
 
@@ -82,13 +86,21 @@ cited to its page in `manual_figures.yaml`):
   pp.678–679).
 
 Also unverified but not provisional-flagged, because they are rates rather than
-company figures: the ERP's 1 July 2026 Damodaran update, still to be checked
-against the January 2026 figures in use.
+company figures: the ERP. The January 2026 figures (7.08% ERP, 1.87% default
+spread) are kept. Damodaran's July 2026 update lowered the mature-market ERP to
+about 4.20% and tightened default spreads, so India's ERP is probably slightly
+lower, but the India figure is not confirmed. The config note now reads "July
+2026 update not applied: likely small reduction in ERP; confirm from
+Damodaran's July country-risk spreadsheet".
 
 ### Open decisions
 
-1. **Sun Pharma's minority interest (Taro)** is still missing, so its ROCE is
-   overstated and its EV understated. The check says so on every run.
+1. ~~**Sun Pharma's minority interest.**~~ Entered 9 Dec from the Q4 FY26
+   consolidated results: ₹309.65 cr (FY26) and ₹267.93 cr (FY25). That is
+   **immaterial**: 0.4% of owners' equity of ₹83,570 cr, and FY26 profit to
+   NCI of ₹29.2 cr is 0.25% of owners' ₹11,479 cr. FY22–FY24 are not in that
+   filing and are left out, not guessed, so the check still warns for those
+   three years. The effect on ROCE is a rounding error either way.
 2. ~~**The tax effect of L&T's standalone exceptionals is undisclosed.**~~
    Resolved 9 Dec: the core starts from EBIT and is taxed at the statutory
    25.17%, confirmed in Note 44 (p.555). Neither the exceptionals nor their
@@ -118,12 +130,8 @@ against the January 2026 figures in use.
 
 ### The exact next step
 
-**Step 4 is done for L&T**, with no open figures.
-
-Next: **Step 5**, with the four-signal valuation pillar agreed further down
-this file. LTIM is in the INFY and TCS peer groups (priced as LTM.NS through
-`yahoo_symbols` in `peers.yaml`). LTTS is deliberately not a peer. Peer
-exports for the other companies are still missing (open decision 3).
+**Step 5 is built and waiting for review.** The three questions in "Step 5:
+open questions for the analyst" below need an answer before Step 6.
 
 ---
 
@@ -1329,3 +1337,120 @@ compare peers on `period_end`, which is stored on every row, and not on the
   a missing row fails loudly with the exact labels it tried.
 - Whether `Tax` in your exports is an amount or a percentage — the parser
   handles both, and `table.notes` will say which it found.
+
+## Step 5: red flags, scorecard and verdict
+
+Code: `src/rules.py` (the eight rules), `src/scorecard.py` (bands, pillars,
+overall score, verdict). Every threshold, band, weight and penalty is in
+`assumptions.yaml` under `red_flags` and `scorecard`. Output is cached as
+`scorecard.json`, plus `scorecard.csv` with one row per scored item.
+
+### Decisions
+
+**Three outcomes for a rule, not two.** Each rule is *triggered*, *clear* or
+*not evaluated*, and a not-evaluated rule gives its reason. It costs nothing in
+the red-flag pillar and earns nothing either. "We could not check" must never
+read as "we checked and it is fine".
+
+**Rule details beyond PLAN's table:**
+* *Profit without cash* needs every one of the last 3 years below 0.70x.
+  BEL's 1.17x / 0.11x / 0.25x stays clear on this definition (see open
+  questions).
+* *Rising debt* has two triggers. D/E above 1.5x is **high**. D/E up more than
+  50% in 2 years is **medium**, and only counts once D/E is at least 0.25x.
+  Without that floor, 0.05x → 0.10x on new leases would "double the debt".
+* *Weak interest cover*: a company with no interest cost cannot trigger it.
+* *Growth slowing* compares against the 3-year CAGR when the 5-year window
+  starts in an abnormal year (the `growth_base_year_is_normal` warning). Same
+  reason as before: Maruti and Eicher would otherwise always look like they
+  are slowing after the COVID rebound. With no positive CAGR there is nothing
+  to slow from, so the rule is not evaluated.
+* *Expensive vs peers*: a P/E more than 30% above the peer median triggers
+  only if the company beats the peer median on **neither** latest ROE nor
+  3-year revenue CAGR. Each leg needs at least 2 peer figures. SIEMENS is
+  left out of the growth leg only (its data caveat). `PeerMultiple` now
+  carries `roe` and `revenue_cagr_3y`, computed exactly as the company's own.
+* *Low return on capital*: latest ROCE against the base-case discount rate.
+  This is lenient, because ROCE is pre-tax and the discount rate is a cost of
+  equity.
+
+**Scorecard inputs.**
+* Growth: revenue and profit CAGR over 5 years, or 3 years after an abnormal
+  base.
+* Quality: ROE and ROCE averaged over the window, plus EBITDA margin
+  stability, measured as the population standard deviation in points (at
+  least 3 years needed).
+* Balance sheet: latest D/E, latest interest cover (no interest cost scores
+  10), and window-average cash conversion.
+
+**The valuation pillar has four signals**, as agreed. Each counts for 1/n of
+the pillar, where n is the number of signals that could be scored.
+* *DCF gap*. For L&T this is the sum of the parts, base case at the 20%
+  ASSUMPTION discount, recomputed offline on every run. The consolidated DCF
+  is used only if the SOTP is withheld.
+* *Reverse-DCF realism*: the average of two sub-scores.
+  * Growth: implied 10-year average growth minus the full-file revenue CAGR.
+  * Runway: years needed at the full-file pace divided by the years the file
+    covers.
+  * If no growth rate in range explains the price, the score is 1 when the
+    price is out of reach above the range and 10 when even the bottom of the
+    range overshoots it. `Valuation` now records which side
+    (`implied_growth_outside`), so the scorecard never parses note text.
+  * If no runway reaches the price, the score is 1.
+* *P/E vs own window average* and *P/E vs peer median*, on the same bands.
+
+**Missing data drops out, at every level.** A missing metric leaves its
+pillar's average. A pillar with nothing left leaves the overall score, and the
+remaining weights are rescaled to 100%. Nothing ever scores zero for being
+missing.
+
+**Verdict, PLAN 5.3 in order:**
+1. Any high-severity flag, or an overall score below 5: Avoid / Sell.
+2. An overall score of 7 or more and at least 15% upside: Buy.
+3. Anything else: Hold.
+
+PLAN leaves one gap: a score of 7 or more with less than 15% upside. That
+falls to **Hold**, and the reason says so.
+
+**Floating point at the boundaries.** Values are rounded to 9 decimals before
+they are compared with a band or limit. A test caught 26/20 − 1 =
+0.30000000000000004 tripping a "more than 30%" premium.
+
+### Run of 9 Dec 2026 (cached prices)
+
+| | Growth | Quality | Bal. sheet | Valuation | Flags | Overall | Upside | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| INFY | 5.5 | 10.0 | 10.0 | 9.2 | 10.0 | 8.91 | +14% | Hold |
+| TCS | 5.5 | 10.0 | 10.0 | 8.5 | 8.0 | 8.53 | −9% | Hold |
+| HUL | 5.5 | 10.0 | 10.0 | 4.0 | 10.0 | 7.60 | −64% | Hold |
+| Nestlé | 7.0 | 10.0 | 10.0 | 3.0 | 10.0 | 7.65 | −75% | Hold |
+| Maruti | 10.0 | 5.0 | 10.0 | 4.0 | 10.0 | 7.25 | −57% | Hold |
+| Eicher | 10.0 | 8.0 | 9.0 | 2.0 | 10.0 | 7.30 | −74% | Hold |
+| Sun Pharma | 8.5 | 7.0 | 10.0 | 3.0 | 10.0 | 7.20 | −53% | Hold |
+| Cipla | 5.5 | 6.0 | 10.0 | 2.0 | 8.0 | 5.90 | −48% | Hold |
+| L&T (SOTP) | 7.0 | 6.0 | 6.0 | 2.0 | 8.0 | 5.40 | −49% | Hold |
+| BEL | 8.5 | 9.0 | 8.0 | 1.0 | 8.0 | 6.60 | −77% | Hold |
+
+Flags triggered:
+* TCS: growth slowing (4.6% vs 10.2%).
+* Cipla: growth slowing (2.2% vs 8.0%).
+* L&T: low return on capital (ROCE 12.6% vs 13.2%).
+* BEL: receivables piling up (133 → 170 days).
+
+No high-severity flag fired anywhere.
+
+### Step 5: open questions for the analyst
+
+1. **Reverse-DCF realism repeats the DCF gap for eight of ten companies.**
+   The implied-growth search is capped at 20% a year, and its runway uses our
+   margin. So wherever the DCF is far below the price, both sub-scores come
+   out at 1, and the "assumption-light" signal turns out to depend on the
+   same FCF margin as the DCF gap. Only INFY and TCS get an independent
+   reading. Left as built, and reported rather than tuned.
+2. **Hold for a score of 7+ with low upside.** HUL, Nestlé, Maruti, Eicher and
+   Sun Pharma score 7.2–7.7 with 53–75% downside to our fair value, and come
+   out Hold, the same verdict as INFY with +14%. PLAN's table allows this.
+   An alternative is to treat upside below −15% as Avoid.
+3. **BEL's cash conversion**: 0.11x and 0.25x in FY25–FY26, but 1.17x in
+   FY24, so "below 0.70x for 3 years" stays clear. A "2 of the last 3 years"
+   rule would catch it.

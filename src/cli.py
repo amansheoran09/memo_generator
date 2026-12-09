@@ -11,6 +11,8 @@ Command line for the data layer, so Step 2 can be checked without the web app.
     python -m src.cli metrics-all
     python -m src.cli sotp LT                 (sum of the parts, from the cache)
     python -m src.cli sotp LT --live-prices --show-unreconciled
+    python -m src.cli score INFY              (Step 5 flags, scorecard, verdict)
+    python -m src.cli score-all [--details]   (the verdict table for all ten)
 
 Add --data-dir to any of them to read from a folder other than ./data
 
@@ -477,6 +479,140 @@ def do_sotp(ticker, data_dir=None, offline=True, include_unreconciled=False):
     return result.per_share is not None and result.per_share_withheld_reason is None
 
 
+# The headline fair value for a company valued as a sum of the parts (L&T):
+# the SOTP base case at the headline holding discount, as upside to the price.
+# Returns (upside, source) or (None, reason) when there is no usable SOTP.
+def sotp_upside(ticker, data, metric_set, assumptions, data_dir=None,
+                offline=True):
+    from src import sotp
+
+    manual = config.manual_figures_for(ticker) or {}
+    if "sum_of_the_parts" not in manual:
+        return None, None
+    try:
+        standalone = fetch.load_financials(ticker, data_dir,
+                                           subfolder="standalone")
+        beta = metric_set.get("beta_adjusted")
+        result = sotp.value_sum_of_the_parts(
+            standalone, data.financials, assumptions, price=data.price,
+            beta=beta.value if beta else None,
+            beta_source=(f"beta of {beta.value:.2f} from {beta.period}"
+                         if beta and beta.value is not None else None),
+            data_dir=data_dir, offline=offline)
+    except DataFileError as error:
+        return None, f"sum of the parts unavailable: {error}"
+    if result.per_share is None or not data.price:
+        return None, (f"sum of the parts withheld: "
+                      f"{result.per_share_withheld_reason}")
+    key = f"{result.holding_company_discount:.0%}"
+    value = result.per_share["base"][key]
+    return (value / data.price.close - 1.0,
+            f"sum of the parts, base case at the {key} holding discount "
+            f"(ASSUMPTION): {value:,.0f} a share")
+
+
+# Prints one scorecard: flags, then each pillar with every item's band, then
+# the verdict and the rule that produced it.
+def print_scorecard(card):
+    print(f"\n{card.company_name} ({card.ticker}) - scorecard {card.computed_on}")
+    print("\nred flags")
+    for flag in card.flags:
+        mark = {"triggered": "TRIGGERED", "clear": "clear",
+                "not_evaluated": "not evaluated"}[flag.status]
+        print(f"  {flag.name:<24}{mark:<15}{flag.severity:<8}{flag.reason}")
+
+    for pillar in card.pillars:
+        score = "-" if pillar.score is None else f"{pillar.score:.1f}"
+        weight = card.weights_used.get(pillar.key, 0.0)
+        print(f"\n{pillar.name}: {score} / 10   (weight {weight:.0%})")
+        for item in pillar.items:
+            if item.score is None:
+                item_score = "dropped"
+            elif pillar.key == "red_flags":
+                item_score = f"{item.score:+g}"      # a penalty, not a score
+            else:
+                item_score = f"{item.score:.1f}"
+            print(f"  {item.name:<42}{item.display:>16}  {item_score:>8}  "
+                  f"{item.basis}")
+            for sub in item.sub_items:
+                sub_score = "dropped" if sub.score is None else f"{sub.score:.1f}"
+                print(f"    - {sub.name:<38}{sub.display:>16}  {sub_score:>8}  "
+                      f"{sub.basis}")
+        for note in pillar.notes:
+            print(f"  note: {note}")
+
+    overall = "-" if card.overall is None else f"{card.overall:.2f}"
+    print(f"\noverall {overall} / 10   upside {card.upside:+.0%} "
+          f"({card.upside_source})" if card.upside is not None
+          else f"\noverall {overall} / 10")
+    print(f"VERDICT: {card.verdict}   [{card.verdict_rule}]")
+    print(f"  {card.verdict_reason}")
+    for note in card.notes:
+        print(f"note: {note}")
+
+
+# Scores one company (Step 5) from the cache and saves scorecard.json.
+# Returns the scorecard, or None if the company could not be valued.
+def do_score(ticker, data_dir=None, offline=True, quiet=False):
+    from src import scorecard
+
+    if not quiet:
+        print(f"\n=== {ticker.upper()} ===")
+    assumptions = config.load_assumptions()
+    try:
+        data = fetch.load_company(ticker, data_dir=data_dir, offline=offline,
+                                  raise_on_fail=True)
+        metric_set = metrics.compute_all(
+            data.financials, price=data.price,
+            window=assumptions["data"]["window_years"],
+            minority_threshold_share=assumptions["validation"]
+            ["minority_interest_check"]["min_share_of_net_profit"],
+            beta_inputs=beta_inputs(ticker, assumptions, data_dir, offline))
+        valued = valuation.value_company(
+            data.financials, metric_set, assumptions, price=data.price,
+            data_dir=data_dir, offline=offline)
+    except (DataFileError, DataValidationError) as error:
+        print(f"CANNOT SCORE {ticker}: {error}")
+        return None
+
+    abnormal = any(c.name == "growth_base_year_is_normal" and not c.passed
+                   for c in data.validation.checks)
+    upside, source = sotp_upside(ticker, data, metric_set, assumptions,
+                                 data_dir, offline)
+    if upside is None and source:
+        print(f"note: {source}; the consolidated DCF is used instead")
+    card = scorecard.build_scorecard(metric_set, valued, assumptions,
+                                     abnormal_base=abnormal, upside=upside,
+                                     upside_source=source)
+    if not quiet:
+        print_scorecard(card)
+    fetch.save_scorecard(ticker, card, data_dir)
+    return card
+
+
+# One line per company: each pillar's score, the overall, the verdict and why.
+def print_score_summary(cards):
+    keys = ["growth", "quality", "balance_sheet", "valuation", "red_flags"]
+    heads = ["Growth", "Quality", "BalSh", "Value", "Flags"]
+    print("\n=== verdicts ===")
+    print(f"{'':<12}" + "".join(f"{h:>8}" for h in heads)
+          + f"{'Overall':>9}{'Upside':>8}  Verdict")
+    for ticker, card in cards.items():
+        if card is None:
+            print(f"{ticker:<12}could not be scored")
+            continue
+        cells = "".join(
+            f"{'-' if card.pillar(k).score is None else f'{card.pillar(k).score:.1f}':>8}"
+            for k in keys)
+        upside = "-" if card.upside is None else f"{card.upside:+.0%}"
+        print(f"{ticker:<12}{cells}{card.overall:>9.2f}{upside:>8}  "
+              f"{card.verdict}")
+    print()
+    for ticker, card in cards.items():
+        if card is not None:
+            print(f"{ticker}: {card.verdict} - {card.verdict_reason}")
+
+
 # Re-runs the checks on the downloaded file, without touching the network.
 def do_validate(ticker, data_dir=None):
     print(f"\n=== {ticker.upper()} ===")
@@ -566,6 +702,18 @@ def main(argv=None):
                                "do not reconcile (labelled UNRECONCILED)")
     add_data_dir(sotp_cmd)
 
+    score_cmd = sub.add_parser("score", help="red flags, scorecard and verdict")
+    score_cmd.add_argument("ticker")
+    score_cmd.add_argument("--live-prices", action="store_true")
+    add_data_dir(score_cmd)
+
+    score_all = sub.add_parser("score-all",
+                               help="score every company and list the verdicts")
+    score_all.add_argument("--live-prices", action="store_true")
+    score_all.add_argument("--details", action="store_true",
+                           help="print every scorecard in full, not just the table")
+    add_data_dir(score_all)
+
     args = parser.parse_args(argv)
 
     if args.command == "load":
@@ -608,6 +756,15 @@ def main(argv=None):
     elif args.command == "sotp":
         ok = do_sotp(args.ticker, args.data_dir, not args.live_prices,
                      args.show_unreconciled)
+    elif args.command == "score":
+        ok = do_score(args.ticker, args.data_dir, not args.live_prices) is not None
+    elif args.command == "score-all":
+        tickers = list(config.load_companies().keys())
+        cards = {t: do_score(t, args.data_dir, not args.live_prices,
+                             quiet=not args.details)
+                 for t in tickers}
+        print_score_summary(cards)
+        ok = all(card is not None for card in cards.values())
     else:
         ok = do_show(args.ticker, args.data_dir)
 

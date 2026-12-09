@@ -199,11 +199,18 @@ manual:
         provisional: true
         source: "Cash and investments of Rs 59,001 cr in ICICI Direct's Q4 FY26 results report (FY26 provisional), against Screener's total Investments of Rs 76,838 cr; the remaining ~Rs 17,837 cr treated as strategic and excluded. To be confirmed against the FY26 annual report investment note"
 
-  # TODO (you): Sun Pharma's minority interest (Taro) for FY22-FY26, from the
-  # consolidated balance sheet. Until it is here, Sun Pharma's ROCE is
-  # overstated and its EV understated, and the validation report says so.
-  # SUNPHARMA:
-  #   minority_interest:
-  #     FY26:
-  #       value: 0.0
-  #       source: "Sun Pharma Annual Report FY26, consolidated balance sheet: non-controlling interests"
+  # Sun Pharma's non-controlling interests, from the Q4 FY26 consolidated
+  # results (Rs million in the filing, converted at 10 mn = 1 cr).
+  # IMMATERIAL: Rs 309.65 cr is 0.4% of owners' equity of Rs 83,570 cr, and
+  # FY26 profit to NCI of Rs 29.2 cr is 0.25% of owners' Rs 11,479 cr. Entered
+  # so ROCE and EV are complete, not because it moves either.
+  # FY22-FY24 are not in this filing and are left out rather than guessed, so
+  # the minority-interest check still warns for those years.
+  SUNPHARMA:
+    minority_interest:
+      FY25:
+        value: 267.93
+        source: "Sun Pharma Q4 FY26 consolidated results, balance sheet: non-controlling interests Rs 2,679.3 mn at 31-Mar-2025 (immaterial: about 0.4% of owners' equity)"
+      FY26:
+        value: 309.65
+        source: "Sun Pharma Q4 FY26 consolidated results, balance sheet: non-controlling interests Rs 3,096.5 mn at 31-Mar-2026, against owners' equity of Rs 835,700.9 mn (0.4%, immaterial); FY26 profit to NCI Rs 292.3 mn vs owners Rs 114,794.2 mn"
