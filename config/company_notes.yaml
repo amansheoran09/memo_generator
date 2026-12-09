@@ -1,40 +1,124 @@
-# Business notes per company, written by hand (not by the AI, not from data).
-# Qualitative only: no numbers. The narrative may rephrase these lines but must
-# not add numbers to them; every number in the memo comes from the facts file.
+# DRAFT business notes, written with AI help and to be reviewed by me.
+# Qualitative only: no numbers, so nothing here needs a citation or goes stale.
+# The AI may rephrase these lines but must not add numbers to them.
 #
 #   business_snapshot  3-4 lines: what the company does and how it earns money
 #   business_risks     3 bullets: the main business risks
-#
 # An empty snapshot or risk list is left out of the memo, which says so.
 
 notes:
+
   INFY:
-    business_snapshot: ""   # TODO
-    business_risks: []      # TODO
+    business_snapshot: >
+      Infosys is one of India's largest IT services companies. It helps large global
+      companies build, run and modernise their technology: software development,
+      cloud migration, digital projects, data and AI services, and outsourced operations.
+      Most revenue comes from clients in North America and Europe, with financial
+      services as its biggest industry vertical.
+    business_risks:
+      - Client spending risk - when the US and European economies slow, clients cut or delay discretionary technology projects.
+      - AI disruption - generative AI can automate coding and testing work that IT services firms bill for, which may shrink deal sizes even as it creates new work.
+      - Currency and costs - revenue is earned mostly in dollars and euros while costs are largely in rupees, so a stronger rupee or rising salaries squeeze margins.
+
   TCS:
-    business_snapshot: ""   # TODO
-    business_risks: []      # TODO
+    business_snapshot: >
+      Tata Consultancy Services is India's largest IT services company and part of the
+      Tata group. It provides consulting, software development, cloud, data and AI
+      services, and long-term outsourcing to large global enterprises, with banking and
+      financial services its largest vertical and North America its largest market.
+    business_risks:
+      - Slowing demand - large clients have been cautious on new technology spending, which shows up first in revenue growth.
+      - AI disruption - automation can reduce the volume of traditional services work, so TCS must win AI-led projects to offset it.
+      - Size and pricing - at its scale, high growth is harder to sustain, and competition for large deals pressures pricing.
+
   HINDUNILVR:
-    business_snapshot: ""   # TODO
-    business_risks: []      # TODO
+    business_snapshot: >
+      Hindustan Unilever is India's largest consumer goods company and a subsidiary of
+      Unilever. It sells everyday products across home care, beauty and personal care,
+      and foods, with household brands such as Surf Excel, Dove, Lux and Brooke Bond,
+      distributed through a very wide network of retail outlets across urban and rural
+      India. It demerged its ice cream business into a separate company in FY26.
+    business_risks:
+      - Slowing consumption - weak rural or urban demand directly slows volume growth.
+      - Competition - newer direct-to-consumer brands and regional players compete hard in many categories.
+      - Input costs - prices of palm oil, crude-linked chemicals and packaging swing, and passing them on to customers is not always possible.
+
   NESTLEIND:
-    business_snapshot: ""   # TODO
-    business_risks: []      # TODO
+    business_snapshot: >
+      Nestle India is the Indian arm of Nestle and sells packaged foods and beverages,
+      including Maggi noodles, Nescafe coffee, KitKat and Munch chocolates, and infant
+      nutrition products such as Cerelac. It has strong brands, high returns on capital,
+      and pays out most of its profit as dividends. It changed its financial year end
+      from December to March, so one recent period covers fifteen months.
+    business_risks:
+      - Valuation - the share price already assumes many years of strong growth, so any slowdown can hurt the stock even if the business stays healthy.
+      - Food safety and regulation - product quality issues or rule changes can damage trust in key brands quickly.
+      - Commodity costs - milk, coffee, cocoa and wheat prices affect margins.
+
   MARUTI:
-    business_snapshot: ""   # TODO
-    business_risks: []      # TODO
+    business_snapshot: >
+      Maruti Suzuki is India's largest passenger car maker and a subsidiary of Suzuki
+      Motor Corporation of Japan. It sells a wide range of small cars, sedans and SUVs
+      through the largest dealer and service network in the country, and exports a
+      growing share of its output. It holds a large cash and investment balance and
+      carries almost no debt.
+    business_risks:
+      - Competition in SUVs and EVs - rivals have taken share in SUVs and electric vehicles, segments where Maruti entered later.
+      - Cyclical demand - car sales depend on interest rates, fuel prices and consumer confidence.
+      - Royalty and parent dependence - it relies on Suzuki for technology and pays it royalties, which affects margins.
+
   EICHERMOT:
-    business_snapshot: ""   # TODO
-    business_risks: []      # TODO
+    business_snapshot: >
+      Eicher Motors owns Royal Enfield, the leading maker of mid-sized motorcycles in
+      India, which also sells in many international markets. It also has a commercial
+      vehicles joint venture with Volvo Group (VE Commercial Vehicles) making trucks
+      and buses. Royal Enfield's strong brand gives it pricing power in its segment.
+    business_risks:
+      - Competition - global and Indian rivals have launched competing motorcycles in Royal Enfield's mid-size segment.
+      - Discretionary demand - premium motorcycles are a lifestyle purchase that slows when consumers feel squeezed.
+      - Electric transition - the shift to electric two-wheelers could challenge a brand built around engine character.
+
   SUNPHARMA:
-    business_snapshot: ""   # TODO
-    business_risks: []      # TODO
+    business_snapshot: >
+      Sun Pharmaceutical is India's largest pharmaceutical company. It sells branded
+      medicines in India, generic medicines in the US and other markets, and a growing
+      portfolio of specialty drugs in areas such as dermatology and oncology, which earn
+      higher margins. It completed the buyout of its Israeli subsidiary Taro.
+    business_risks:
+      - US regulation - FDA inspection findings at manufacturing plants can block or delay sales in the US.
+      - Specialty pipeline - future growth depends on new specialty drugs succeeding and older ones holding up against competition.
+      - US generic pricing - price erosion in US generics can pressure that part of the business.
+
   CIPLA:
-    business_snapshot: ""   # TODO
-    business_risks: []      # TODO
+    business_snapshot: >
+      Cipla is a large Indian pharmaceutical company known for respiratory medicines
+      such as inhalers. It sells branded generics in India and other emerging markets
+      and generic medicines in the US, along with an expanding consumer health business.
+    business_risks:
+      - US product concentration - a few large US products drive profit, and their competition or price erosion hits earnings.
+      - Regulatory risk - FDA observations at plants can delay launches.
+      - Growth slowing - recent revenue growth has slowed versus its own history.
+
   LT:
-    business_snapshot: ""   # TODO
-    business_risks: []      # TODO
+    business_snapshot: >
+      Larsen & Toubro is India's largest engineering and construction company, building
+      infrastructure, energy, defence, hydrocarbon and industrial projects in India and the
+      Middle East. It also owns majority stakes in three listed companies - LTIMindtree
+      (IT services), L&T Technology Services (engineering services) and L&T Finance
+      (lending) - and is exiting concession assets such as Hyderabad Metro and Nabha Power.
+    business_risks:
+      - Execution and working capital - large fixed-price projects can see cost overruns and delayed payments.
+      - Dependence on government and Middle East spending - order inflows depend on public capital expenditure and Gulf investment cycles.
+      - Conglomerate structure - much of the value sits in listed subsidiaries, which the market may value at a discount.
+
   BEL:
-    business_snapshot: ""   # TODO
-    business_risks: []      # TODO
+    business_snapshot: >
+      Bharat Electronics is a government-owned defence electronics company. It makes
+      radars, communication and electronic warfare systems, missile systems electronics
+      and other equipment, mainly for the Indian armed forces, and is expanding exports
+      and non-defence businesses. It benefits from the government's push for domestic
+      defence manufacturing.
+    business_risks:
+      - Customer concentration - most revenue comes from the Indian government, so orders and payments depend on defence budgets.
+      - Payment delays - receivables have been rising, which ties up cash.
+      - Valuation - the share price already reflects strong expected growth from the defence push.
