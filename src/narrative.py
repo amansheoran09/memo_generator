@@ -477,6 +477,9 @@ class AnthropicWriter:
         self.settings = model_settings
         self.client = anthropic.Anthropic()
         self.name = f"anthropic:{model_settings['name']}"
+        self.provenance = (f"Narrative written by {model_settings['name']} "
+                           "through the Anthropic API and verified by the "
+                           "number, citation and verdict checkers.")
 
     # One call: returns the text of the answer, or "" if the model declined.
     def write(self, system, user):
@@ -504,6 +507,17 @@ class AnthropicWriter:
         return "".join(b.text for b in response.content if b.type == "text")
 
 
+# The provenance line for memos written through the answers interface (the
+# user's wording).
+PROVENANCE_ANSWERS = ("Narrative drafted by Claude via the answers interface "
+                      "and verified by the same checkers; the direct API path "
+                      "is implemented and tested, and needs an API key with "
+                      "credit.")
+
+DISCLAIMER = ("Educational project. Not investment advice. The author is not "
+              "a SEBI-registered research analyst.")
+
+
 class FileWriter:
     """Reads answers from files instead of calling an API: for a model used
     through a chat window, pasted by hand. The answer to attempt n of a
@@ -513,6 +527,7 @@ class FileWriter:
     def __init__(self, folder):
         self.folder = pathlib.Path(folder)
         self.name = f"file:{self.folder.name}"
+        self.provenance = PROVENANCE_ANSWERS
         self.calls = {}
 
     def write(self, system, user):
@@ -729,7 +744,7 @@ def section_mark(s):
             }.get(s["source"], "")
 
 
-def render_memo(facts_doc, sections, settings=None):
+def render_memo(facts_doc, sections, settings=None, provenance=None):
     settings = settings or config.load_narrative()
     notes = {}
     parts = [locked_header(facts_doc)]
@@ -739,9 +754,11 @@ def render_memo(facts_doc, sections, settings=None):
     parts += ["", "## Scorecard", "", scorecard_table(facts_doc),
               "", "## Red-flag checklist", "", flag_checklist(facts_doc),
               "", "## Appendix: Methodology & Limitations", "",
-              methodology(facts_doc, settings),
+              methodology(facts_doc, settings)
+              + (f"\n- {provenance}" if provenance else ""),
               "", "## Sources", ""]
     parts += [footnote_line(n, id_, facts_doc) for id_, n in notes.items()]
+    parts += ["", "---", "", f"*{DISCLAIMER}*"]
     return "\n".join(parts) + "\n"
 
 
@@ -773,7 +790,8 @@ def run(facts_doc, writer, out_dir, settings=None):
                                 **entry}, ensure_ascii=False) + "\n")
         raise
     out.mkdir(parents=True, exist_ok=True)
-    (out / "memo.md").write_text(render_memo(facts_doc, sections, settings),
+    (out / "memo.md").write_text(render_memo(facts_doc, sections, settings,
+                                             getattr(writer, "provenance", None)),
                                  encoding="utf-8")
 
     def final(s):
