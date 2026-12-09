@@ -1951,3 +1951,37 @@ screenshot was not possible: headless Chrome captures the page before
 Streamlit's websocket renders it.
 
 `packages.txt` lists the Pango libraries WeasyPrint needs on Streamlit Cloud.
+
+## Chatbot comparison
+
+`python -m src.compare prompt T` writes the prompt a person pastes into a
+chatbot. `python -m src.compare check T comparison/chatbot_t.md` compares the
+saved answer with `results/T/facts.json` and writes
+`comparison/report_t.md`. No model is called, and no answer is ever made up.
+The INFY answer in `comparison/chatbot_infy.md` was pasted by the owner.
+
+**Why a headline list.** The first version matched every number against
+every fact by value alone. Most of its matches were coincidences: an "8%
+upside" counted as matching an 8.0% profit CAGR. Its "near misses" paired
+unrelated figures, such as cash and investments against operating cash flow.
+The current version compares a number only with a headline metric
+(`config/comparison.yaml`), and only when:
+* one of that metric's words comes right before the number, or labels its
+  table row;
+* the phrase is not about TTM, a quarter, guidance, a target or a condition.
+
+Per-year metrics compare with the latest year unless the phrase names
+another FY. Everything else is "not compared", never called right or wrong.
+
+**INFY result.** The verdicts differ: Buy here, Hold from the chatbot. 139
+numbers were read and 11 compared:
+* Revenue (₹1,78,650 cr) and net profit (₹29,440 cr) are the same as ours.
+* Price differs by +2.0% and market cap by +2.1%: the chatbot used the
+  8 Dec close; we used 7 Dec.
+* Fair value differs by -3.1%: a different DCF.
+* EPS differs by -1.4% (basic EPS) and ROE by +1.3%.
+* ROCE ~40% against 36.6%, from Screener's latest figure.
+* Free cash flow differs by +24.6%. The chatbot's ₹33,097 cr is close to our
+  operating cash flow, so it probably did not subtract all capex.
+* The remaining 95 numbers are TTM, quarterly, guidance or model inputs we
+  do not hold, and 33 are bare numbers. None of those were checked.

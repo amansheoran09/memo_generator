@@ -1,0 +1,52 @@
+# Chatbot comparison (PLAN 8, benchmark): check a chatbot's memo, pasted by
+# a person, against this project's facts file. No model is called here.
+
+# The prompt a person pastes into a chatbot, so every chatbot gets the same
+# request. {company}, {ticker} and {date} are filled in.
+prompt: >-
+  Write an investment memo on {company} (NSE: {ticker}) as of {date}. Cover
+  what the business does, revenue and profit growth over the last five years,
+  returns on capital, the balance sheet and cash flow, a valuation with a fair
+  value per share, the main risks, and a recommendation. Give your sources.
+
+# The headline metrics compared, each with the words a writer uses for it.
+# "_latest" is the latest year in the facts file (FY26 here); a phrase that
+# names another year (FY24) is compared with that year instead. A number is
+# compared only when one of the words comes right before it: within
+# `window_chars` in the same phrase, or as the label of its table row.
+headline:
+  price: [share price, price, close]
+  market_cap: [market cap, market capitalisation]
+  fair_value_base: [fair value]
+  pe_reported: [p/e, pe ratio, price to earnings, price-to-earnings]
+  dividend_yield: [dividend yield]
+  ev_ebitda: [ev/ebitda, ev / ebitda]
+  revenue_latest: [revenue, sales, turnover]
+  net_profit_latest: [net profit, pat, profit after tax]
+  eps_latest: [eps, earnings per share]
+  ebitda_margin_latest: [ebitda margin]
+  net_margin_latest: [net margin]
+  roe_latest: [roe, return on equity]
+  roce_latest: [roce, return on capital employed]
+  operating_cash_flow_latest: [operating cash flow, cash from operations, cfo]
+  free_cash_flow_latest: [free cash flow, fcf]
+  total_debt_latest: [total debt, borrowings, debt]
+  debt_to_equity_latest: [debt/equity, debt to equity, debt-to-equity, d/e]
+  revenue_growth_1y: [revenue growth, revenue rose, revenue grew]
+  revenue_cagr_5y: [5-year revenue cagr, five-year revenue cagr, revenue cagr]
+  profit_cagr_5y: [5-year profit cagr, five-year profit cagr, profit cagr]
+
+window_chars: 40
+
+# A phrase with one of these words is about another period, a forecast or a
+# condition, so its numbers are not compared with reported figures.
+skip_words: [ttm, trailing, q1, q2, q3, q4, h1, h2, quarter, qoq, yoy, guide,
+             guidance, estimate, forecast, target, below, above, under, over,
+             trim, accumulate, if, would, bear, bull, "52-week", per cent of,
+             "fy27", "fy28", "fy29", "fy30", "fy27e", cc, constant-currency]
+
+# Units written in words, and the factor to crore ("5.06 lakh cr").
+scales:
+  lakh cr: 100000
+  lakh crore: 100000
+  crore: 1
