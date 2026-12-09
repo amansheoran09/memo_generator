@@ -1,0 +1,2125 @@
+{
+  "ticker": "LT",
+  "company_name": "Larsen & Toubro Ltd",
+  "generated_on": "2026-12-09",
+  "units_note": "Values are in the unit given with each fact. Ratios held as fractions elsewhere are stored here as percentages (unit '%'), as the memo prints them.",
+  "locked": {
+    "company_name": "Larsen & Toubro Ltd",
+    "ticker": "LT",
+    "price": 4155.1,
+    "price_as_of": "2026-12-09",
+    "fair_value_bear": 423.36,
+    "fair_value_base": 1194.0,
+    "fair_value_bull": 2324.54,
+    "upside": -49.32,
+    "upside_source": "sum of the parts, base case at the 20% holding discount (ASSUMPTION): 2,106 a share",
+    "upside_label": "-49% on our sum-of-the-parts value (one of four valuation signals)",
+    "overall_score": 7.7,
+    "verdict": "Hold",
+    "verdict_rule": "neither Buy nor Avoid",
+    "verdict_reason": "Hold: no Avoid test is met; not a Buy because the valuation pillar 4/10 is below 6, held back by sum-of-the-parts upside (-49% to the base-case value; 1/10), implied growth vs achieved (the P/E implies 13.0% growth against 11.3% achieved; 4/10).",
+    "display": {
+      "price": "₹4,155.10",
+      "fair_value_bear": "₹423.36",
+      "fair_value_base": "₹1,194.00",
+      "fair_value_bull": "₹2,324.54",
+      "overall_score": "7.7/10"
+    }
+  },
+  "must_mention": [],
+  "flags": [
+    {
+      "rule": "profit_without_cash",
+      "name": "Profit without cash",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Operating cash flow of Rs 42,928 cr against net profit of Rs 26,489 cr over FY24-FY26, 1.62x (by year: 0.89x (FY24), 1.17x (FY25), 3.49x (FY26)); the limit is 0.70x.",
+      "facts": {
+        "FY24": "flag_profit_without_cash_fy24",
+        "FY25": "flag_profit_without_cash_fy25",
+        "FY26": "flag_profit_without_cash_fy26",
+        "ocf_sum": "flag_profit_without_cash_ocf_sum",
+        "net_profit_sum": "flag_profit_without_cash_net_profit_sum",
+        "pooled_conversion": "flag_profit_without_cash_pooled_conversion"
+      }
+    },
+    {
+      "rule": "rising_debt",
+      "name": "Rising debt",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Debt / equity went from 1.06x in FY24 to 0.29x in FY26 (-73%) (both years net of cash only, so they compare like for like; FY26 net of treasury as well is -1.42x); the limit is a 50% rise in 2 years.",
+      "facts": {
+        "debt_to_equity_FY26": "flag_rising_debt_debt_to_equity_fy26",
+        "debt_to_equity_FY24": "flag_rising_debt_debt_to_equity_fy24",
+        "debt_to_equity_FY26_same_basis": "flag_rising_debt_debt_to_equity_fy26_same_basis",
+        "rise": "flag_rising_debt_rise"
+      }
+    },
+    {
+      "rule": "weak_interest_cover",
+      "name": "Weak interest cover",
+      "status": "clear",
+      "severity": "high",
+      "reason": "EBIT covers interest 6.1x in FY26; the limit is 3.0x.",
+      "facts": {
+        "interest_coverage_FY26": "flag_weak_interest_cover_interest_coverage_fy26"
+      }
+    },
+    {
+      "rule": "shrinking_margins",
+      "name": "Shrinking margins",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "EBITDA margin went from 9.0% in FY23 to 8.2% in FY26 (-0.8 points); the limit is a fall of 3.0 points.",
+      "facts": {
+        "ebitda_margin_FY23": "flag_shrinking_margins_ebitda_margin_fy23",
+        "ebitda_margin_FY26": "flag_shrinking_margins_ebitda_margin_fy26",
+        "decline_points": "flag_shrinking_margins_decline_points"
+      }
+    },
+    {
+      "rule": "growth_slowing",
+      "name": "Growth slowing",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Revenue grew 7.8% in FY25-FY26, against its 5-year CAGR (FY21-FY26) of 12.0%; the limit is 50% of it, 6.0%.",
+      "facts": {
+        "revenue_growth_1y": "flag_growth_slowing_revenue_growth_1y",
+        "revenue_cagr_5y": "flag_growth_slowing_revenue_cagr_5y",
+        "threshold": "flag_growth_slowing_threshold"
+      }
+    },
+    {
+      "rule": "expensive_vs_peers",
+      "name": "Expensive vs peers",
+      "status": "not_evaluated",
+      "severity": "medium",
+      "reason": "Not evaluated: no peer median P/E (fewer than 2 peers with usable data).",
+      "facts": {}
+    },
+    {
+      "rule": "receivables_piling_up",
+      "name": "Receivables piling up",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Debtor days went from 107 in FY24 to 108 in FY26 (+1); the limit is a rise of 20 days in 2 years.",
+      "facts": {
+        "debtor_days_FY24": "flag_receivables_piling_up_debtor_days_fy24",
+        "debtor_days_FY26": "flag_receivables_piling_up_debtor_days_fy26",
+        "rise_days": "flag_receivables_piling_up_rise_days"
+      }
+    },
+    {
+      "rule": "low_return_on_capital",
+      "name": "Low return on capital",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "ROCE of 34.9% in FY26 against a discount rate of 13.2% (pre-tax ROCE against a cost of equity, so this test is lenient).",
+      "facts": {
+        "roce_FY26": "flag_low_return_on_capital_roce_fy26",
+        "discount_rate": "discount_rate"
+      }
+    }
+  ],
+  "facts": {
+    "price": {
+      "value": 4155.100098,
+      "unit": "Rs",
+      "label": "Share price",
+      "display": "₹4,155.10",
+      "period": "2026-12-09",
+      "source": "Yahoo Finance via cache, symbol LT.NS"
+    },
+    "market_cap": {
+      "value": 571575.569434,
+      "unit": "Rs cr",
+      "label": "Market cap",
+      "display": "₹5,71,576 cr",
+      "period": "2026-12-09",
+      "source": "Yahoo Finance via cache, symbol LT.NS"
+    },
+    "week52_high": {
+      "value": 4418.100098,
+      "unit": "Rs",
+      "label": "52-week high",
+      "display": "₹4,418.10",
+      "source": "Yahoo Finance via cache, symbol LT.NS"
+    },
+    "week52_low": {
+      "value": 3342.399902,
+      "unit": "Rs",
+      "label": "52-week low",
+      "display": "₹3,342.40",
+      "source": "Yahoo Finance via cache, symbol LT.NS"
+    },
+    "revenue_fy22": {
+      "value": 156521.23,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹1,56,521 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "ebitda_fy22": {
+      "value": 24313.89,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹24,314 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "net_profit_fy22": {
+      "value": 8669.33,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹8,669 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy22": {
+      "value": 19163.58,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹19,164 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "capex_fy22": {
+      "value": 2322.8,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹2,323 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "total_equity_fy22": {
+      "value": 82407.66,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹82,408 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "total_debt_fy22": {
+      "value": 125508.08,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹1,25,508 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "cash_fy22": {
+      "value": 18953.17,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹18,953 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "investments_fy22": {
+      "value": 39395.18,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹39,395 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy22": {
+      "value": 140.5,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "140.50 cr shares",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "revenue_fy23": {
+      "value": 183340.7,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹1,83,341 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "ebitda_fy23": {
+      "value": 27166.02,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹27,166 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "net_profit_fy23": {
+      "value": 10470.72,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹10,471 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy23": {
+      "value": 22776.96,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹22,777 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "capex_fy23": {
+      "value": 5014.26,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹5,014 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "total_equity_fy23": {
+      "value": 89325.95,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹89,326 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "total_debt_fy23": {
+      "value": 120650.44,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹1,20,650 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "cash_fy23": {
+      "value": 22519.6,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹22,520 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "investments_fy23": {
+      "value": 44798.31,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹44,798 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy23": {
+      "value": 140.55,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "140.55 cr shares",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "revenue_fy24": {
+      "value": 221112.91,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹2,21,113 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "ebitda_fy24": {
+      "value": 28758.12,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹28,758 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "net_profit_fy24": {
+      "value": 13059.11,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹13,059 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy24": {
+      "value": 18266.28,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹18,266 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "capex_fy24": {
+      "value": 3984.59,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹3,985 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "total_equity_fy24": {
+      "value": 86359.24,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹86,359 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "total_debt_fy24": {
+      "value": 116322.22,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹1,16,322 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "cash_fy24": {
+      "value": 15358.39,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹15,358 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "investments_fy24": {
+      "value": 45647.82,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹45,648 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "minority_interest_fy24": {
+      "value": 16190.0,
+      "unit": "Rs cr",
+      "label": "Minority interest",
+      "display": "₹16,190 cr",
+      "period": "FY24",
+      "source": "L&T Annual Report FY24, consolidated balance sheet: non-controlling interests"
+    },
+    "shares_outstanding_fy24": {
+      "value": 137.47,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "137.47 cr shares",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "revenue_fy25": {
+      "value": 255734.45,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹2,55,734 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "ebitda_fy25": {
+      "value": 34551.05,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹34,551 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "net_profit_fy25": {
+      "value": 15037.11,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹15,037 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy25": {
+      "value": 9151.35,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹9,151 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "capex_fy25": {
+      "value": 4756.48,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹4,756 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "total_equity_fy25": {
+      "value": 97655.6,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹97,656 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "total_debt_fy25": {
+      "value": 132408.92,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹1,32,409 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "cash_fy25": {
+      "value": 22965.34,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹22,965 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "investments_fy25": {
+      "value": 54805.27,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹54,805 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "minority_interest_fy25": {
+      "value": 17748.0,
+      "unit": "Rs cr",
+      "label": "Minority interest",
+      "display": "₹17,748 cr",
+      "period": "FY25",
+      "source": "L&T Annual Report FY25, consolidated balance sheet: non-controlling interests"
+    },
+    "shares_outstanding_fy25": {
+      "value": 137.52,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "137.52 cr shares",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "revenue_fy26": {
+      "value": 285874.36,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹2,85,874 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "ebitda_fy26": {
+      "value": 36344.78,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹36,345 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "net_profit_fy26": {
+      "value": 16083.99,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹16,084 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy26": {
+      "value": 16740.97,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹16,741 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "capex_fy26": {
+      "value": -8101.52,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "-₹8,102 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "total_equity_fy26": {
+      "value": 109289.8,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹1,09,290 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "total_debt_fy26": {
+      "value": 125496.59,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹1,25,497 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "cash_fy26": {
+      "value": 20847.67,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹20,848 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "investments_fy26": {
+      "value": 68376.79,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹68,377 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "minority_interest_fy26": {
+      "value": 19241.0,
+      "unit": "Rs cr",
+      "label": "Minority interest",
+      "display": "₹19,241 cr",
+      "period": "FY26",
+      "source": "L&T Annual Report FY26, consolidated balance sheet: non-controlling interests"
+    },
+    "exceptional_items_fy26": {
+      "value": -1154.0,
+      "unit": "Rs cr",
+      "label": "Exceptional items",
+      "display": "-₹1,154 cr",
+      "period": "FY26",
+      "source": "L&T Annual Report FY26: PAT attributable to owners of Rs 16,084 cr reported, against Rs 17,238 cr excluding exceptional items"
+    },
+    "shares_outstanding_fy26": {
+      "value": 137.56,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "137.56 cr shares",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "beta_raw": {
+      "value": 1.142575,
+      "unit": "x",
+      "label": "Beta (raw)",
+      "display": "1.14x",
+      "period": "3y weekly returns",
+      "source": "weekly returns over 3 years against Nifty 50 (^NSEI); company prices via cache, index via cache",
+      "formula": "covariance(company returns, index returns) / variance(index returns)"
+    },
+    "beta_adjusted": {
+      "value": 1.095525,
+      "unit": "x",
+      "label": "Beta (Blume adjusted)",
+      "display": "1.10x",
+      "period": "3y weekly returns",
+      "source": "weekly returns over 3 years against Nifty 50 (^NSEI); company prices via cache, index via cache",
+      "formula": "0.67 x raw beta + 0.33 (Blume adjustment towards 1)"
+    },
+    "revenue_cagr_full": {
+      "value": 11.273902,
+      "unit": "%",
+      "label": "Revenue CAGR 9y (full file)",
+      "display": "11.3%",
+      "period": "FY17-FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY17, downloaded 2026-12-08; Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY17) ^ (1/9.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_full": {
+      "value": 11.495064,
+      "unit": "%",
+      "label": "Net profit CAGR 9y (full file)",
+      "display": "11.5%",
+      "period": "FY17-FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY17, downloaded 2026-12-08; Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY17) ^ (1/9.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_cagr_3y": {
+      "value": 15.955345,
+      "unit": "%",
+      "label": "Revenue CAGR 3y",
+      "display": "16.0%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_3y": {
+      "value": 15.378505,
+      "unit": "%",
+      "label": "Net profit CAGR 3y",
+      "display": "15.4%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "eps_cagr_3y": {
+      "value": 16.208285,
+      "unit": "%",
+      "label": "EPS CAGR 3y",
+      "display": "16.2%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_cagr_5y": {
+      "value": 16.024442,
+      "unit": "%",
+      "label": "Revenue CAGR 5y",
+      "display": "16.0%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_5y": {
+      "value": 6.787145,
+      "unit": "%",
+      "label": "Net profit CAGR 5y",
+      "display": "6.8%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "eps_cagr_5y": {
+      "value": 7.233708,
+      "unit": "%",
+      "label": "EPS CAGR 5y",
+      "display": "7.2%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_growth_1y": {
+      "value": 11.785628,
+      "unit": "%",
+      "label": "Revenue growth, last year",
+      "display": "11.8%",
+      "period": "FY25-FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08; Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(Revenue this year - Revenue last year) / Revenue last year x 100, both annualised"
+    },
+    "ebitda_margin_fy22": {
+      "value": 15.533925,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "15.5%",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy22": {
+      "value": 5.538757,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "5.5%",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy22": {
+      "value": 10.954686,
+      "unit": "%",
+      "label": "ROE",
+      "display": "11.0%",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY21 and FY22 equity)"
+    },
+    "roce_fy22": {
+      "value": 10.276249,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "10.3%",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100",
+      "note": "overstated: this company shares profit with minorities but no balance sheet minority interest has been supplied, so capital employed is too small"
+    },
+    "debt_to_equity_fy22": {
+      "value": 1.523015,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "1.52x",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy22": {
+      "value": 2.313588,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "2.31x",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy22": {
+      "value": 106554.91,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "₹1,06,555 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank"
+    },
+    "cash_conversion_fy22": {
+      "value": 2.210503,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "2.21x",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy22": {
+      "value": 16840.78,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹16,841 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy22": {
+      "value": 107.594681,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "108 days",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy22": {
+      "value": 61.703416,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹61.70",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy22": {
+      "value": 28.647522,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "28.6x",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy22": {
+      "value": 28.647522,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "28.6x",
+      "period": "FY22",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy23": {
+      "value": 14.817234,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "14.8%",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy23": {
+      "value": 5.711072,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "5.7%",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy23": {
+      "value": 12.194142,
+      "unit": "%",
+      "label": "ROE",
+      "display": "12.2%",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY22 and FY23 equity)"
+    },
+    "roce_fy23": {
+      "value": 11.269729,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "11.3%",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100",
+      "note": "overstated: this company shares profit with minorities but no balance sheet minority interest has been supplied, so capital employed is too small"
+    },
+    "debt_to_equity_fy23": {
+      "value": 1.350676,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "1.35x",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy23": {
+      "value": 2.505312,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "2.51x",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy23": {
+      "value": 98130.84,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "₹98,131 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank"
+    },
+    "cash_conversion_fy23": {
+      "value": 2.1753,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "2.18x",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy23": {
+      "value": 17762.7,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹17,763 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy23": {
+      "value": 89.052831,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "89 days",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy23": {
+      "value": 74.498186,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹74.50",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy23": {
+      "value": 29.050372,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "29.1x",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy23": {
+      "value": 29.050372,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "29.1x",
+      "period": "FY23",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy24": {
+      "value": 13.006079,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "13.0%",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy24": {
+      "value": 5.906082,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "5.9%",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy24": {
+      "value": 14.866489,
+      "unit": "%",
+      "label": "ROE",
+      "display": "14.9%",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY23 and FY24 equity)"
+    },
+    "roce_fy24": {
+      "value": 11.456857,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "11.5%",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08; minority interest: L&T Annual Report FY24, consolidated balance sheet: non-controlling interests",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy24": {
+      "value": 1.346957,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "1.35x",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy24": {
+      "value": 2.63618,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "2.64x",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy24": {
+      "value": 100963.83,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "₹1,00,964 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank"
+    },
+    "cash_conversion_fy24": {
+      "value": 1.398739,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.40x",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy24": {
+      "value": 14281.69,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹14,282 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy24": {
+      "value": 80.508175,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "81 days",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy24": {
+      "value": 94.996072,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹95.00",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy24": {
+      "value": 39.621638,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "39.6x",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy24": {
+      "value": 39.621638,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "39.6x",
+      "period": "FY24",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy25": {
+      "value": 13.510518,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "13.5%",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy25": {
+      "value": 5.87997,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "5.9%",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy25": {
+      "value": 16.343367,
+      "unit": "%",
+      "label": "ROE",
+      "display": "16.3%",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY24 and FY25 equity)"
+    },
+    "roce_fy25": {
+      "value": 12.279392,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "12.3%",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08; minority interest: L&T Annual Report FY25, consolidated balance sheet: non-controlling interests",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy25": {
+      "value": 1.355876,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "1.36x",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy25": {
+      "value": 3.06605,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "3.07x",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy25": {
+      "value": 109443.58,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "₹1,09,444 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank"
+    },
+    "cash_conversion_fy25": {
+      "value": 0.608584,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "0.61x",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy25": {
+      "value": 4394.87,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹4,395 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy25": {
+      "value": 76.663481,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "77 days",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy25": {
+      "value": 109.344895,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹109.34",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy25": {
+      "value": 31.938391,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "31.9x",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy25": {
+      "value": 31.938391,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "31.9x",
+      "period": "FY25",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy26": {
+      "value": 12.71355,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "12.7%",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy26": {
+      "value": 5.626244,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "5.6%",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy26": {
+      "value": 15.544187,
+      "unit": "%",
+      "label": "ROE",
+      "display": "15.5%",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY25 and FY26 equity)"
+    },
+    "roce_fy26": {
+      "value": 12.589205,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "12.6%",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08; minority interest: L&T Annual Report FY26, consolidated balance sheet: non-controlling interests",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy26": {
+      "value": 1.148292,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "1.15x",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy26": {
+      "value": 3.180213,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "3.18x",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy26": {
+      "value": 104648.92,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "₹1,04,649 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank"
+    },
+    "cash_conversion_fy26": {
+      "value": 1.040847,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.04x",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy26": {
+      "value": 24842.49,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹24,842 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy26": {
+      "value": 77.19601,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "77 days",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy26": {
+      "value": 116.923452,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹116.92",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy26": {
+      "value": 29.96918,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "30.0x",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy26": {
+      "value": 27.962889,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "28.0x",
+      "period": "FY26",
+      "source": "Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)",
+      "note": "earnings exclude the FY26 exceptional charge of Rs 1,154 cr (L&T Annual Report FY26: PAT attributable to owners of Rs 16,084 cr reported, against Rs 17,238 cr excluding exceptional items)"
+    },
+    "pe": {
+      "value": 35.536926,
+      "unit": "x",
+      "label": "P/E",
+      "display": "35.5x",
+      "period": "FY26 at 2026-12-09",
+      "source": "price: market data; earnings: Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / Net Profit"
+    },
+    "pe_clean": {
+      "value": 33.157901,
+      "unit": "x",
+      "label": "P/E excl. exceptionals",
+      "display": "33.2x",
+      "period": "FY26 at 2026-12-09",
+      "source": "price: market data; earnings: Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / (Net Profit - Exceptional Items)",
+      "note": "earnings exclude the FY26 exceptional charge of Rs 1,154 cr (L&T Annual Report FY26: PAT attributable to owners of Rs 16,084 cr reported, against Rs 17,238 cr excluding exceptional items)"
+    },
+    "ev_ebitda": {
+      "value": 19.135224,
+      "unit": "x",
+      "label": "EV / EBITDA",
+      "display": "19.1x",
+      "period": "FY26 at 2026-12-09",
+      "source": "price: market data; financials: Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08; minority interest: L&T Annual Report FY26, consolidated balance sheet: non-controlling interests",
+      "formula": "(Market Cap + Debt - Cash + Minority Interest) / EBITDA"
+    },
+    "pb": {
+      "value": 5.229908,
+      "unit": "x",
+      "label": "P/B",
+      "display": "5.2x",
+      "period": "FY26 at 2026-12-09",
+      "source": "price: market data; book value: Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / Shareholders' Equity"
+    },
+    "dividend_yield": {
+      "value": 0.914572,
+      "unit": "%",
+      "label": "Dividend yield",
+      "display": "0.9%",
+      "period": "FY26 at 2026-12-09",
+      "source": "price: market data; dividend: Screener.in export 'Larsen & Toubro.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Dividend Amount / Market Cap x 100"
+    },
+    "fair_value_bear": {
+      "value": 423.36338,
+      "unit": "Rs",
+      "label": "Fair value per share, bear case",
+      "display": "₹423.36",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "fair_value_base": {
+      "value": 1193.99515,
+      "unit": "Rs",
+      "label": "Fair value per share, base case",
+      "display": "₹1,194.00",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "fair_value_bull": {
+      "value": 2324.544817,
+      "unit": "Rs",
+      "label": "Fair value per share, bull case",
+      "display": "₹2,324.54",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "upside_base": {
+      "value": -71.264347,
+      "unit": "%",
+      "label": "Upside to base-case fair value",
+      "display": "-71%",
+      "source": "Step 4 DCF (valuation.json)",
+      "formula": "Base fair value / price - 1"
+    },
+    "discount_rate": {
+      "value": 13.186319,
+      "unit": "%",
+      "label": "Cost of equity (base case)",
+      "display": "13.2%",
+      "source": "beta of 1.10 from 3y weekly returns, 0.67 x raw beta + 0.33 (Blume adjustment towards 1)",
+      "formula": "(bond yield - default spread) + beta x ERP"
+    },
+    "riskless_rate": {
+      "value": 5.43,
+      "unit": "%",
+      "label": "Riskless rupee rate",
+      "display": "5.4%",
+      "formula": "bond yield - default spread"
+    },
+    "government_bond_yield": {
+      "value": 7.3,
+      "unit": "%",
+      "label": "10-year G-sec yield",
+      "display": "7.3%",
+      "period": "2026-12",
+      "source": "India 10-year G-sec benchmark yield: 7.289% on 27 Nov 2026, around 7.38% after the RBI decision of 4 Dec 2026"
+    },
+    "country_default_spread": {
+      "value": 1.87,
+      "unit": "%",
+      "label": "India default spread",
+      "display": "1.9%",
+      "period": "2026-01",
+      "source": "Damodaran, India sovereign default spread (rating based)"
+    },
+    "equity_risk_premium": {
+      "value": 7.08,
+      "unit": "%",
+      "label": "Equity risk premium",
+      "display": "7.1%",
+      "period": "2026-01",
+      "source": "Damodaran, total equity risk premium for India - includes the country risk premium, which is why the default spread is removed from the bond yield above rather than added here",
+      "note": "July 2026 update not applied: likely small reduction in ERP; confirm from Damodaran's July country-risk spreadsheet"
+    },
+    "terminal_growth": {
+      "value": 5.5,
+      "unit": "%",
+      "label": "Terminal growth",
+      "display": "5.5%"
+    },
+    "dcf_start_growth": {
+      "value": 16.024442,
+      "unit": "%",
+      "label": "Revenue growth, first projected year",
+      "display": "16.0%"
+    },
+    "dcf_fade_to_growth": {
+      "value": 10.0,
+      "unit": "%",
+      "label": "Industry growth the projection fades to",
+      "display": "10.0%"
+    },
+    "fcf_margin": {
+      "value": 7.156328,
+      "unit": "%",
+      "label": "FCF margin (base)",
+      "display": "7.2%"
+    },
+    "ebit_margin": {
+      "value": 12.196794,
+      "unit": "%",
+      "label": "EBIT margin (base)",
+      "display": "12.2%"
+    },
+    "tax_rate": {
+      "value": 26.110561,
+      "unit": "%",
+      "label": "Tax rate (base)",
+      "display": "26.1%"
+    },
+    "ronic": {
+      "value": 11.574286,
+      "unit": "%",
+      "label": "Return on new invested capital",
+      "display": "11.6%",
+      "source": "RONIC = average ROCE over 5 years, 11.6%, capped at 25%"
+    },
+    "terminal_value_share": {
+      "value": 48.875224,
+      "unit": "%",
+      "label": "Share of value in the terminal value",
+      "display": "48.9%"
+    },
+    "enterprise_value": {
+      "value": 288135.892807,
+      "unit": "Rs cr",
+      "label": "Enterprise value (base)",
+      "display": "₹2,88,136 cr"
+    },
+    "dcf_net_debt": {
+      "value": 104648.92,
+      "unit": "Rs cr",
+      "label": "Net debt used in the DCF (negative = net cash)",
+      "display": "₹1,04,649 cr"
+    },
+    "equity_value": {
+      "value": 164245.972807,
+      "unit": "Rs cr",
+      "label": "Equity value (base)",
+      "display": "₹1,64,246 cr"
+    },
+    "implied_discount_rate": {
+      "value": 8.650402,
+      "unit": "%",
+      "label": "Cost of equity implied by the price",
+      "display": "8.7%"
+    },
+    "implied_beta": {
+      "value": 0.454859,
+      "unit": "x",
+      "label": "Beta implied by the price",
+      "display": "0.45x"
+    },
+    "runway_recent_growth": {
+      "value": 16.024442,
+      "unit": "%",
+      "label": "Growth pace, recent pace (5y CAGR), FY21-FY26",
+      "display": "16.0%"
+    },
+    "runway_recent_years": {
+      "value": 16.36219,
+      "unit": "years",
+      "label": "Years of growth the price needs, recent pace (5y CAGR), FY21-FY26",
+      "display": "16.4 years"
+    },
+    "runway_long_run_growth": {
+      "value": 11.273902,
+      "unit": "%",
+      "label": "Growth pace, long-run pace (full-file CAGR), FY17-FY26",
+      "display": "11.3%"
+    },
+    "own_average_pe": {
+      "value": 31.444162,
+      "unit": "x",
+      "label": "Own 5-year average P/E, excluding exceptional items",
+      "display": "31.4x"
+    },
+    "score_overall": {
+      "value": 7.7,
+      "unit": "score /10",
+      "label": "Overall score",
+      "display": "7.7/10"
+    },
+    "score_growth": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Growth pillar score",
+      "display": "7/10"
+    },
+    "weight_growth": {
+      "value": 20.0,
+      "unit": "%",
+      "label": "Growth pillar weight",
+      "display": "20%"
+    },
+    "score_item_revenue_cagr_5y": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Revenue CAGR 5y (FY21-FY26)",
+      "display": "10/10",
+      "note": "16.0% is at least 15.0% -> 10"
+    },
+    "score_item_profit_cagr_5y": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Score: Net profit CAGR 5y (FY21-FY26)",
+      "display": "4/10",
+      "note": "6.8% is at least 5.0% -> 4"
+    },
+    "score_quality": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Quality pillar score",
+      "display": "10/10",
+      "note": "scored on the core (standalone, ex-investments) figures, not consolidated"
+    },
+    "weight_quality": {
+      "value": 25.0,
+      "unit": "%",
+      "label": "Quality pillar weight",
+      "display": "25%"
+    },
+    "score_item_roe_average": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: ROE, window average",
+      "display": "10/10",
+      "note": "30.6% is at least 20.0% -> 10"
+    },
+    "score_item_roce_average": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: ROCE, window average",
+      "display": "10/10",
+      "note": "25.0% is at least 20.0% -> 10"
+    },
+    "score_item_margin_stability": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: EBITDA margin stability (std dev)",
+      "display": "10/10",
+      "note": "0.6 is at most 1.5 -> 10 (margins 7.8%-9.3% over 5 years)"
+    },
+    "score_balance_sheet": {
+      "value": 9.0,
+      "unit": "score /10",
+      "label": "Balance sheet pillar score",
+      "display": "9/10",
+      "note": "scored on the core (standalone, ex-investments) figures, not consolidated"
+    },
+    "weight_balance_sheet": {
+      "value": 20.0,
+      "unit": "%",
+      "label": "Balance sheet pillar weight",
+      "display": "20%"
+    },
+    "score_item_debt_to_equity": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Debt / equity, FY26",
+      "display": "10/10",
+      "note": "-1.42 is at most 0.30 -> 10"
+    },
+    "score_item_interest_coverage": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: Interest coverage, FY26",
+      "display": "7/10",
+      "note": "6.1 is at least 5.0 -> 7"
+    },
+    "score_item_cash_conversion_average": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Cash conversion, window average",
+      "display": "10/10",
+      "note": "1.45 is at least 1.00 -> 10"
+    },
+    "score_valuation": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Valuation pillar score",
+      "display": "4/10",
+      "note": "3 of 4 signals scored; each counts for 1/3 of the pillar"
+    },
+    "weight_valuation": {
+      "value": 25.0,
+      "unit": "%",
+      "label": "Valuation pillar weight",
+      "display": "25%"
+    },
+    "score_item_dcf_gap": {
+      "value": 1.0,
+      "unit": "score /10",
+      "label": "Score: DCF gap (upside to base fair value)",
+      "display": "1/10",
+      "note": "-49% is below -15% -> 1 (sum of the parts, base case at the 20% holding discount (ASSUMPTION): 2,106 a share)"
+    },
+    "score_item_implied_growth": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Score: Implied growth (value driver) vs achieved",
+      "display": "4/10",
+      "note": "g_implied = (P/E x r - 1) / (P/E - 1/ROE) = 13.0% from P/E 33.2x excl. exceptionals (reported 35.5x), r 13.2%, ROE 14.0% (5-year average); achieved 11.3% over FY17-FY26: gap +1.7 is at most +3.0 -> 4"
+    },
+    "score_item_pe_vs_own_history": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: P/E vs own window average",
+      "display": "7/10",
+      "note": "P/E 33.2x excl. exceptionals (reported 35.5x) against a 5-year average of 31.4x: +5% is at most +10% -> 7"
+    },
+    "score_red_flags": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Red flags pillar score",
+      "display": "10/10",
+      "note": "scored on the core (standalone, ex-investments) figures, not consolidated; starts at 10; not evaluated (no penalty, no credit): Expensive vs peers"
+    },
+    "weight_red_flags": {
+      "value": 10.0,
+      "unit": "%",
+      "label": "Red flags pillar weight",
+      "display": "10%"
+    },
+    "roe_average_value": {
+      "value": 30.560465,
+      "unit": "%",
+      "label": "ROE, 5-year average",
+      "display": "30.6%"
+    },
+    "roce_average_value": {
+      "value": 25.04068,
+      "unit": "%",
+      "label": "ROCE, 5-year average",
+      "display": "25.0%"
+    },
+    "margin_stability_value": {
+      "value": 0.583485,
+      "unit": "pts",
+      "label": "EBITDA margin std dev, 5 years",
+      "display": "0.6 pts"
+    },
+    "cash_conversion_average_value": {
+      "value": 1.446459,
+      "unit": "x",
+      "label": "Cash conversion, 5-year average",
+      "display": "1.45x"
+    },
+    "debt_to_equity_value": {
+      "value": -1.419986,
+      "unit": "x",
+      "label": "Debt / equity, as scored",
+      "display": "-1.42x"
+    },
+    "interest_coverage_value": {
+      "value": 6.065073,
+      "unit": "x",
+      "label": "Interest coverage, as scored",
+      "display": "6.1x"
+    },
+    "pe_vs_own_history_value": {
+      "value": 5.450102,
+      "unit": "%",
+      "label": "P/E premium to own 5-year average",
+      "display": "5%",
+      "note": "P/E 33.2x excl. exceptionals (reported 35.5x) against a 5-year average of 31.4x: +5% is at most +10% -> 7"
+    },
+    "dcf_gap_value": {
+      "value": -49.324411,
+      "unit": "%",
+      "label": "Sum-of-the-parts upside used in the valuation pillar",
+      "display": "-49%",
+      "note": "-49% is below -15% -> 1 (sum of the parts, base case at the 20% holding discount (ASSUMPTION): 2,106 a share)"
+    },
+    "g_implied": {
+      "value": 12.967856,
+      "unit": "%",
+      "label": "Growth implied by the P/E (value driver)",
+      "display": "13.0%",
+      "formula": "(P/E x r - 1) / (P/E - 1/ROE)",
+      "note": "g_implied = (P/E x r - 1) / (P/E - 1/ROE) = 13.0% from P/E 33.2x excl. exceptionals (reported 35.5x), r 13.2%, ROE 14.0% (5-year average); achieved 11.3% over FY17-FY26: gap +1.7 is at most +3.0 -> 4"
+    },
+    "g_implied_gap": {
+      "value": 1.693954,
+      "unit": "pts",
+      "label": "g_implied minus achieved long-run revenue CAGR",
+      "display": "1.7 pts"
+    },
+    "g_implied_roe_used": {
+      "value": 13.980574,
+      "unit": "%",
+      "label": "ROE used for g_implied (5-year average, capped)",
+      "display": "14.0%"
+    },
+    "pe_reported": {
+      "value": 35.536926,
+      "unit": "x",
+      "label": "P/E as reported",
+      "display": "35.5x"
+    },
+    "pe_excl_exceptionals": {
+      "value": 33.157901,
+      "unit": "x",
+      "label": "P/E excluding exceptional items",
+      "display": "33.2x"
+    },
+    "flag_profit_without_cash_fy24": {
+      "value": 0.89,
+      "unit": "x",
+      "label": "Profit without cash: cash conversion FY24",
+      "display": "0.89x"
+    },
+    "flag_profit_without_cash_fy25": {
+      "value": 1.17,
+      "unit": "x",
+      "label": "Profit without cash: cash conversion FY25",
+      "display": "1.17x"
+    },
+    "flag_profit_without_cash_fy26": {
+      "value": 3.49,
+      "unit": "x",
+      "label": "Profit without cash: cash conversion FY26",
+      "display": "3.49x"
+    },
+    "flag_profit_without_cash_ocf_sum": {
+      "value": 42928.47,
+      "unit": "Rs cr",
+      "label": "Profit without cash: ocf sum",
+      "display": "₹42,928 cr"
+    },
+    "flag_profit_without_cash_net_profit_sum": {
+      "value": 26489.26,
+      "unit": "Rs cr",
+      "label": "Profit without cash: net profit sum",
+      "display": "₹26,489 cr"
+    },
+    "flag_profit_without_cash_pooled_conversion": {
+      "value": 1.621,
+      "unit": "x",
+      "label": "Profit without cash: pooled conversion",
+      "display": "1.62x"
+    },
+    "flag_rising_debt_debt_to_equity_fy26": {
+      "value": -1.42,
+      "unit": "x",
+      "label": "Rising debt: debt to equity FY26",
+      "display": "-1.42x"
+    },
+    "flag_rising_debt_debt_to_equity_fy24": {
+      "value": 1.058,
+      "unit": "x",
+      "label": "Rising debt: debt to equity FY24",
+      "display": "1.06x"
+    },
+    "flag_rising_debt_debt_to_equity_fy26_same_basis": {
+      "value": 0.285,
+      "unit": "x",
+      "label": "Rising debt: debt to equity FY26 same basis",
+      "display": "0.29x"
+    },
+    "flag_rising_debt_rise": {
+      "value": -73.0,
+      "unit": "%",
+      "label": "Rising debt: rise",
+      "display": "-73%"
+    },
+    "flag_weak_interest_cover_interest_coverage_fy26": {
+      "value": 6.07,
+      "unit": "x",
+      "label": "Weak interest cover: interest coverage FY26",
+      "display": "6.1x"
+    },
+    "flag_shrinking_margins_ebitda_margin_fy23": {
+      "value": 9.03,
+      "unit": "%",
+      "label": "Shrinking margins: ebitda margin FY23",
+      "display": "9.0%"
+    },
+    "flag_shrinking_margins_ebitda_margin_fy26": {
+      "value": 8.23,
+      "unit": "%",
+      "label": "Shrinking margins: ebitda margin FY26",
+      "display": "8.2%"
+    },
+    "flag_shrinking_margins_decline_points": {
+      "value": 0.8,
+      "unit": "pts",
+      "label": "Shrinking margins: decline points",
+      "display": "0.8 pts"
+    },
+    "flag_growth_slowing_revenue_growth_1y": {
+      "value": 7.84,
+      "unit": "%",
+      "label": "Growth slowing: revenue growth 1y",
+      "display": "7.8%"
+    },
+    "flag_growth_slowing_revenue_cagr_5y": {
+      "value": 11.99,
+      "unit": "%",
+      "label": "Growth slowing: revenue cagr 5y",
+      "display": "12.0%"
+    },
+    "flag_growth_slowing_threshold": {
+      "value": 5.99,
+      "unit": "%",
+      "label": "Growth slowing: threshold",
+      "display": "6.0%"
+    },
+    "flag_receivables_piling_up_debtor_days_fy24": {
+      "value": 106.9,
+      "unit": "days",
+      "label": "Receivables piling up: debtor days FY24",
+      "display": "107 days"
+    },
+    "flag_receivables_piling_up_debtor_days_fy26": {
+      "value": 107.7,
+      "unit": "days",
+      "label": "Receivables piling up: debtor days FY26",
+      "display": "108 days"
+    },
+    "flag_receivables_piling_up_rise_days": {
+      "value": 0.8,
+      "unit": "days",
+      "label": "Receivables piling up: rise days",
+      "display": "1 days"
+    },
+    "flag_low_return_on_capital_roce_fy26": {
+      "value": 34.86,
+      "unit": "%",
+      "label": "Low return on capital: roce FY26",
+      "display": "34.9%"
+    },
+    "sotp_value_base": {
+      "value": 2105.621461,
+      "unit": "Rs",
+      "label": "Sum-of-the-parts value per share, base case (20% holding-company discount)",
+      "display": "₹2,105.62"
+    },
+    "sotp_upside": {
+      "value": -49.324411,
+      "unit": "%",
+      "label": "Upside to the sum-of-the-parts value, base case",
+      "display": "-49%",
+      "formula": "sotp_value_base / price - 1"
+    }
+  },
+  "numbers": {
+    "price": 4155.100098,
+    "market_cap": 571575.569434,
+    "week52_high": 4418.100098,
+    "week52_low": 3342.399902,
+    "revenue_fy22": 156521.23,
+    "ebitda_fy22": 24313.89,
+    "net_profit_fy22": 8669.33,
+    "operating_cash_flow_fy22": 19163.58,
+    "capex_fy22": 2322.8,
+    "total_equity_fy22": 82407.66,
+    "total_debt_fy22": 125508.08,
+    "cash_fy22": 18953.17,
+    "investments_fy22": 39395.18,
+    "shares_outstanding_fy22": 140.5,
+    "revenue_fy23": 183340.7,
+    "ebitda_fy23": 27166.02,
+    "net_profit_fy23": 10470.72,
+    "operating_cash_flow_fy23": 22776.96,
+    "capex_fy23": 5014.26,
+    "total_equity_fy23": 89325.95,
+    "total_debt_fy23": 120650.44,
+    "cash_fy23": 22519.6,
+    "investments_fy23": 44798.31,
+    "shares_outstanding_fy23": 140.55,
+    "revenue_fy24": 221112.91,
+    "ebitda_fy24": 28758.12,
+    "net_profit_fy24": 13059.11,
+    "operating_cash_flow_fy24": 18266.28,
+    "capex_fy24": 3984.59,
+    "total_equity_fy24": 86359.24,
+    "total_debt_fy24": 116322.22,
+    "cash_fy24": 15358.39,
+    "investments_fy24": 45647.82,
+    "minority_interest_fy24": 16190.0,
+    "shares_outstanding_fy24": 137.47,
+    "revenue_fy25": 255734.45,
+    "ebitda_fy25": 34551.05,
+    "net_profit_fy25": 15037.11,
+    "operating_cash_flow_fy25": 9151.35,
+    "capex_fy25": 4756.48,
+    "total_equity_fy25": 97655.6,
+    "total_debt_fy25": 132408.92,
+    "cash_fy25": 22965.34,
+    "investments_fy25": 54805.27,
+    "minority_interest_fy25": 17748.0,
+    "shares_outstanding_fy25": 137.52,
+    "revenue_fy26": 285874.36,
+    "ebitda_fy26": 36344.78,
+    "net_profit_fy26": 16083.99,
+    "operating_cash_flow_fy26": 16740.97,
+    "capex_fy26": -8101.52,
+    "total_equity_fy26": 109289.8,
+    "total_debt_fy26": 125496.59,
+    "cash_fy26": 20847.67,
+    "investments_fy26": 68376.79,
+    "minority_interest_fy26": 19241.0,
+    "exceptional_items_fy26": -1154.0,
+    "shares_outstanding_fy26": 137.56,
+    "beta_raw": 1.142575,
+    "beta_adjusted": 1.095525,
+    "revenue_cagr_full": 11.273902,
+    "profit_cagr_full": 11.495064,
+    "revenue_cagr_3y": 15.955345,
+    "profit_cagr_3y": 15.378505,
+    "eps_cagr_3y": 16.208285,
+    "revenue_cagr_5y": 16.024442,
+    "profit_cagr_5y": 6.787145,
+    "eps_cagr_5y": 7.233708,
+    "revenue_growth_1y": 11.785628,
+    "ebitda_margin_fy22": 15.533925,
+    "net_margin_fy22": 5.538757,
+    "roe_fy22": 10.954686,
+    "roce_fy22": 10.276249,
+    "debt_to_equity_fy22": 1.523015,
+    "interest_coverage_fy22": 2.313588,
+    "net_debt_fy22": 106554.91,
+    "cash_conversion_fy22": 2.210503,
+    "free_cash_flow_fy22": 16840.78,
+    "debtor_days_fy22": 107.594681,
+    "eps_fy22": 61.703416,
+    "historical_pe_fy22": 28.647522,
+    "historical_pe_clean_fy22": 28.647522,
+    "ebitda_margin_fy23": 14.817234,
+    "net_margin_fy23": 5.711072,
+    "roe_fy23": 12.194142,
+    "roce_fy23": 11.269729,
+    "debt_to_equity_fy23": 1.350676,
+    "interest_coverage_fy23": 2.505312,
+    "net_debt_fy23": 98130.84,
+    "cash_conversion_fy23": 2.1753,
+    "free_cash_flow_fy23": 17762.7,
+    "debtor_days_fy23": 89.052831,
+    "eps_fy23": 74.498186,
+    "historical_pe_fy23": 29.050372,
+    "historical_pe_clean_fy23": 29.050372,
+    "ebitda_margin_fy24": 13.006079,
+    "net_margin_fy24": 5.906082,
+    "roe_fy24": 14.866489,
+    "roce_fy24": 11.456857,
+    "debt_to_equity_fy24": 1.346957,
+    "interest_coverage_fy24": 2.63618,
+    "net_debt_fy24": 100963.83,
+    "cash_conversion_fy24": 1.398739,
+    "free_cash_flow_fy24": 14281.69,
+    "debtor_days_fy24": 80.508175,
+    "eps_fy24": 94.996072,
+    "historical_pe_fy24": 39.621638,
+    "historical_pe_clean_fy24": 39.621638,
+    "ebitda_margin_fy25": 13.510518,
+    "net_margin_fy25": 5.87997,
+    "roe_fy25": 16.343367,
+    "roce_fy25": 12.279392,
+    "debt_to_equity_fy25": 1.355876,
+    "interest_coverage_fy25": 3.06605,
+    "net_debt_fy25": 109443.58,
+    "cash_conversion_fy25": 0.608584,
+    "free_cash_flow_fy25": 4394.87,
+    "debtor_days_fy25": 76.663481,
+    "eps_fy25": 109.344895,
+    "historical_pe_fy25": 31.938391,
+    "historical_pe_clean_fy25": 31.938391,
+    "ebitda_margin_fy26": 12.71355,
+    "net_margin_fy26": 5.626244,
+    "roe_fy26": 15.544187,
+    "roce_fy26": 12.589205,
+    "debt_to_equity_fy26": 1.148292,
+    "interest_coverage_fy26": 3.180213,
+    "net_debt_fy26": 104648.92,
+    "cash_conversion_fy26": 1.040847,
+    "free_cash_flow_fy26": 24842.49,
+    "debtor_days_fy26": 77.19601,
+    "eps_fy26": 116.923452,
+    "historical_pe_fy26": 29.96918,
+    "historical_pe_clean_fy26": 27.962889,
+    "pe": 35.536926,
+    "pe_clean": 33.157901,
+    "ev_ebitda": 19.135224,
+    "pb": 5.229908,
+    "dividend_yield": 0.914572,
+    "fair_value_bear": 423.36338,
+    "fair_value_base": 1193.99515,
+    "fair_value_bull": 2324.544817,
+    "upside_base": -71.264347,
+    "discount_rate": 13.186319,
+    "riskless_rate": 5.43,
+    "government_bond_yield": 7.3,
+    "country_default_spread": 1.87,
+    "equity_risk_premium": 7.08,
+    "terminal_growth": 5.5,
+    "dcf_start_growth": 16.024442,
+    "dcf_fade_to_growth": 10.0,
+    "fcf_margin": 7.156328,
+    "ebit_margin": 12.196794,
+    "tax_rate": 26.110561,
+    "ronic": 11.574286,
+    "terminal_value_share": 48.875224,
+    "enterprise_value": 288135.892807,
+    "dcf_net_debt": 104648.92,
+    "equity_value": 164245.972807,
+    "implied_discount_rate": 8.650402,
+    "implied_beta": 0.454859,
+    "runway_recent_growth": 16.024442,
+    "runway_recent_years": 16.36219,
+    "runway_long_run_growth": 11.273902,
+    "own_average_pe": 31.444162,
+    "score_overall": 7.7,
+    "score_growth": 7.0,
+    "weight_growth": 20.0,
+    "score_item_revenue_cagr_5y": 10.0,
+    "score_item_profit_cagr_5y": 4.0,
+    "score_quality": 10.0,
+    "weight_quality": 25.0,
+    "score_item_roe_average": 10.0,
+    "score_item_roce_average": 10.0,
+    "score_item_margin_stability": 10.0,
+    "score_balance_sheet": 9.0,
+    "weight_balance_sheet": 20.0,
+    "score_item_debt_to_equity": 10.0,
+    "score_item_interest_coverage": 7.0,
+    "score_item_cash_conversion_average": 10.0,
+    "score_valuation": 4.0,
+    "weight_valuation": 25.0,
+    "score_item_dcf_gap": 1.0,
+    "score_item_implied_growth": 4.0,
+    "score_item_pe_vs_own_history": 7.0,
+    "score_red_flags": 10.0,
+    "weight_red_flags": 10.0,
+    "roe_average_value": 30.560465,
+    "roce_average_value": 25.04068,
+    "margin_stability_value": 0.583485,
+    "cash_conversion_average_value": 1.446459,
+    "debt_to_equity_value": -1.419986,
+    "interest_coverage_value": 6.065073,
+    "pe_vs_own_history_value": 5.450102,
+    "dcf_gap_value": -49.324411,
+    "g_implied": 12.967856,
+    "g_implied_gap": 1.693954,
+    "g_implied_roe_used": 13.980574,
+    "pe_reported": 35.536926,
+    "pe_excl_exceptionals": 33.157901,
+    "flag_profit_without_cash_fy24": 0.89,
+    "flag_profit_without_cash_fy25": 1.17,
+    "flag_profit_without_cash_fy26": 3.49,
+    "flag_profit_without_cash_ocf_sum": 42928.47,
+    "flag_profit_without_cash_net_profit_sum": 26489.26,
+    "flag_profit_without_cash_pooled_conversion": 1.621,
+    "flag_rising_debt_debt_to_equity_fy26": -1.42,
+    "flag_rising_debt_debt_to_equity_fy24": 1.058,
+    "flag_rising_debt_debt_to_equity_fy26_same_basis": 0.285,
+    "flag_rising_debt_rise": -73.0,
+    "flag_weak_interest_cover_interest_coverage_fy26": 6.07,
+    "flag_shrinking_margins_ebitda_margin_fy23": 9.03,
+    "flag_shrinking_margins_ebitda_margin_fy26": 8.23,
+    "flag_shrinking_margins_decline_points": 0.8,
+    "flag_growth_slowing_revenue_growth_1y": 7.84,
+    "flag_growth_slowing_revenue_cagr_5y": 11.99,
+    "flag_growth_slowing_threshold": 5.99,
+    "flag_receivables_piling_up_debtor_days_fy24": 106.9,
+    "flag_receivables_piling_up_debtor_days_fy26": 107.7,
+    "flag_receivables_piling_up_rise_days": 0.8,
+    "flag_low_return_on_capital_roce_fy26": 34.86,
+    "sotp_value_base": 2105.621461,
+    "sotp_upside": -49.324411
+  },
+  "text": {
+    "implied_growth_start_nm": "Starting growth implied by the price (DCF): n/m - even starting from 60% growth the projection is worth less than 4,155, so no growth rate in range explains the price. Note that every projected year is capped at 20% by growth_cap, so raising the starting figure past that changes nothing: the gap is in the cash flow margin or the balance sheet, not in growth",
+    "runway_long_run_years_nm": "Years of growth the price needs, long-run pace (full-file CAGR), FY17-FY26: n/m - no runway reaches 4,155: 11.3% growth is below the 13.2% discount rate, so each further year adds less than the one before and the value converges to a ceiling of about 4,054 a share. The gap is in the cash flow margin or the balance sheet, not the length of the runway",
+    "peers_used": "none",
+    "peers_unavailable": "SIEMENS: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for SIEMENS inside.; ABB: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for ABB inside.; BHEL: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for BHEL inside.",
+    "score_item_pe_vs_peers_nm": "Score: P/E vs peer median: n/m - dropped: no peer median P/E (fewer than the minimum number of peers with data)",
+    "flag_profit_without_cash": "Profit without cash [clear, medium]: Operating cash flow of Rs 42,928 cr against net profit of Rs 26,489 cr over FY24-FY26, 1.62x (by year: 0.89x (FY24), 1.17x (FY25), 3.49x (FY26)); the limit is 0.70x.",
+    "flag_rising_debt": "Rising debt [clear, medium]: Debt / equity went from 1.06x in FY24 to 0.29x in FY26 (-73%) (both years net of cash only, so they compare like for like; FY26 net of treasury as well is -1.42x); the limit is a 50% rise in 2 years.",
+    "flag_weak_interest_cover": "Weak interest cover [clear, high]: EBIT covers interest 6.1x in FY26; the limit is 3.0x.",
+    "flag_shrinking_margins": "Shrinking margins [clear, medium]: EBITDA margin went from 9.0% in FY23 to 8.2% in FY26 (-0.8 points); the limit is a fall of 3.0 points.",
+    "flag_growth_slowing": "Growth slowing [clear, medium]: Revenue grew 7.8% in FY25-FY26, against its 5-year CAGR (FY21-FY26) of 12.0%; the limit is 50% of it, 6.0%.",
+    "flag_expensive_vs_peers": "Expensive vs peers [not_evaluated, medium]: Not evaluated: no peer median P/E (fewer than 2 peers with usable data).",
+    "flag_receivables_piling_up": "Receivables piling up [clear, medium]: Debtor days went from 107 in FY24 to 108 in FY26 (+1); the limit is a rise of 20 days in 2 years.",
+    "flag_low_return_on_capital": "Low return on capital [clear, medium]: ROCE of 34.9% in FY26 against a discount rate of 13.2% (pre-tax ROCE against a cost of equity, so this test is lenient).",
+    "company_name": "Larsen & Toubro Ltd",
+    "sector": "capital_goods",
+    "peer_group_configured": "SIEMENS, ABB, BHEL",
+    "data_source": "Larsen & Toubro.xlsx (Screener.in export, downloaded 2026-12-08)",
+    "upside_source": "sum of the parts, base case at the 20% holding discount (ASSUMPTION): 2,106 a share",
+    "caveat_1": "SIEMENS",
+    "valuation_note_1": "Years left out of the free cash flow margin: FY26 (negative, so the asset base shrank (disposals or a demerger))",
+    "valuation_note_2": "Growth fades from 16.0% (its own FY21-FY26 CAGR) to 10.0% (the capital_goods industry figure) over 5 years, then to 5.5% over the following 5",
+    "valuation_note_3": "Return on new capital fades from 12.6% to 11.6% across the fade stage (RONIC = average ROCE over 5 years, 11.6%, capped at 25%)",
+    "valuation_note_4": "Rs 68,377 cr of investments (12% of market cap) are not split into treasury and strategic, so none is netted off debt. Fair value is understated by whatever part of that is liquid; add it to manual_figures.yaml as treasury_investments with the annual report note.",
+    "data_warning_derived_capex_is_plausible": "Derived capex does not look like capital spending in FY20 (5.8x depreciation), FY26 (negative, so the asset base shrank (disposals or a demerger)). The asset base moved for an accounting reason (leases arriving on the balance sheet, a revaluation, an acquisition, a disposal) rather than cash being spent, so free cash flow for those years should not be averaged into a projection.",
+    "data_warning_exceptional_items_are_flagged": "Reported profit includes exceptional items in FY26 (-7.2% of net profit). Growth rates and margins through those years are not comparable, and the memo must say so.",
+    "data_warning_minority_interest_supplied": "Minorities take more than 1% of net profit in FY22, FY23, FY24, FY25, FY26, but the balance sheet minority interest is missing for FY22, FY23. Until it is added to config/manual_figures.yaml from the annual report, ROCE is overstated and EV understated for those years.",
+    "business_snapshot": "Larsen & Toubro is India's largest engineering and construction company, building infrastructure, energy, defence, hydrocarbon and industrial projects in India and the Middle East. It also owns majority stakes in three listed companies - LTIMindtree (IT services), L&T Technology Services (engineering services) and L&T Finance (lending) - and is exiting concession assets such as Hyderabad Metro and Nabha Power.",
+    "business_risk_1": "Execution and working capital - large fixed-price projects can see cost overruns and delayed payments.",
+    "business_risk_2": "Dependence on government and Middle East spending - order inflows depend on public capital expenditure and Gulf investment cycles.",
+    "business_risk_3": "Conglomerate structure - much of the value sits in listed subsidiaries, which the market may value at a discount.",
+    "verdict_reason": "Hold: no Avoid test is met; not a Buy because the valuation pillar 4/10 is below 6, held back by sum-of-the-parts upside (-49% to the base-case value; 1/10), implied growth vs achieved (the P/E implies 13.0% growth against 11.3% achieved; 4/10)."
+  }
+}

@@ -615,6 +615,32 @@ def upside_label(upside_display, upside_source):
 # ---------------------------------------------------------------------------
 
 
+# When the locked upside comes from the sum of the parts (LT), the prose needs
+# that value as facts, not only the DCF's:
+#   sotp_value_base = the SOTP per-share value, base case, at the configured
+#                     holding-company discount
+#   sotp_upside     = sotp_value_base / price - 1 (the locked upside)
+# and dcf_gap_value, which then holds the same SOTP upside, is relabelled.
+def is_sotp_source(upside_source):
+    return bool(upside_source) and "sum of the parts" in upside_source
+
+
+def add_sotp(sheet, card, sotp_result):
+    if not is_sotp_source(card.upside_source) or card.upside is None:
+        return
+    if sotp_result is not None and sotp_result.per_share:
+        key = f"{sotp_result.holding_company_discount:.0%}"
+        sheet.add("sotp_value_base", sotp_result.per_share["base"][key], "Rs",
+                  f"Sum-of-the-parts value per share, base case ({key} "
+                  f"holding-company discount)")
+    sheet.add("sotp_upside", pct(card.upside), "%",
+              "Upside to the sum-of-the-parts value, base case",
+              formula="sotp_value_base / price - 1")
+    if "dcf_gap_value" in sheet.facts:
+        sheet.facts["dcf_gap_value"]["label"] = (
+            "Sum-of-the-parts upside used in the valuation pillar")
+
+
 # Builds the facts file for one company from the output of cli.analyse().
 # `bundle` is {data, metrics, valuation, scorecard, sotp, core, assumptions}.
 def build_facts(bundle, generated_on=None):
@@ -632,6 +658,7 @@ def build_facts(bundle, generated_on=None):
     add_metrics(sheet, metric_set)
     add_valuation(sheet, valued, assumptions["valuation"])
     add_scorecard(sheet, card)
+    add_sotp(sheet, card, bundle.get("sotp"))
 
     # Text: what the narrative may say in words, each with an id too.
     sheet.add_text("company_name", table.company_name)

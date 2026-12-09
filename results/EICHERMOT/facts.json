@@ -1,0 +1,1962 @@
+{
+  "ticker": "EICHERMOT",
+  "company_name": "Eicher Motors Ltd",
+  "generated_on": "2026-12-09",
+  "units_note": "Values are in the unit given with each fact. Ratios held as fractions elsewhere are stored here as percentages (unit '%'), as the memo prints them.",
+  "locked": {
+    "company_name": "Eicher Motors Ltd",
+    "ticker": "EICHERMOT",
+    "price": 8246.0,
+    "price_as_of": "2026-12-08",
+    "fair_value_bear": 1506.15,
+    "fair_value_base": 2161.54,
+    "fair_value_bull": 3055.63,
+    "upside": -73.79,
+    "upside_source": "consolidated DCF, base case",
+    "upside_label": "-74% on our conservative DCF (one of four valuation signals)",
+    "overall_score": 7.2,
+    "verdict": "Hold",
+    "verdict_rule": "neither Buy nor Avoid",
+    "verdict_reason": "Hold: no Avoid test is met; not a Buy because the overall score 7.2/10 is below 7.5, pulled down by growth pillar 7/10; and the valuation pillar 4/10 is below 6, held back by DCF upside (-74% to the base-case value; 1/10), P/E vs own history (41.0x against its 5-year average of 31.8x; 4/10).",
+    "display": {
+      "price": "₹8,246.00",
+      "fair_value_bear": "₹1,506.15",
+      "fair_value_base": "₹2,161.54",
+      "fair_value_bull": "₹3,055.63",
+      "overall_score": "7.2/10"
+    }
+  },
+  "must_mention": [],
+  "flags": [
+    {
+      "rule": "profit_without_cash",
+      "name": "Profit without cash",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Operating cash flow of Rs 12,508 cr against net profit of Rs 14,251 cr over FY24-FY26, 0.88x (by year: 0.93x (FY24), 0.84x (FY25), 0.87x (FY26)); the limit is 0.70x.",
+      "facts": {
+        "FY24": "cash_conversion_fy24",
+        "FY25": "cash_conversion_fy25",
+        "FY26": "cash_conversion_fy26",
+        "ocf_sum": "flag_profit_without_cash_ocf_sum",
+        "net_profit_sum": "flag_profit_without_cash_net_profit_sum",
+        "pooled_conversion": "flag_profit_without_cash_pooled_conversion"
+      }
+    },
+    {
+      "rule": "rising_debt",
+      "name": "Rising debt",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Debt / equity is 0.02x in FY26, from 0.02x in FY24; below the 0.25x level at which a rise is worth flagging.",
+      "facts": {
+        "debt_to_equity_FY26": "debt_to_equity_fy26",
+        "debt_to_equity_FY24": "debt_to_equity_fy24"
+      }
+    },
+    {
+      "rule": "weak_interest_cover",
+      "name": "Weak interest cover",
+      "status": "clear",
+      "severity": "high",
+      "reason": "EBIT covers interest 69.2x in FY26; the limit is 3.0x.",
+      "facts": {
+        "interest_coverage_FY26": "interest_coverage_fy26"
+      }
+    },
+    {
+      "rule": "shrinking_margins",
+      "name": "Shrinking margins",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "EBITDA margin went from 23.9% in FY23 to 24.7% in FY26 (+0.9 points); the limit is a fall of 3.0 points.",
+      "facts": {
+        "ebitda_margin_FY23": "ebitda_margin_fy23",
+        "ebitda_margin_FY26": "ebitda_margin_fy26",
+        "decline_points": "flag_shrinking_margins_decline_points"
+      }
+    },
+    {
+      "rule": "growth_slowing",
+      "name": "Growth slowing",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Revenue grew 24.0% in FY25-FY26, against its 3-year CAGR (FY23-FY26) of 17.5%, used instead of the 5-year one because that window starts in an abnormal year; the limit is 50% of it, 8.7%.",
+      "facts": {
+        "revenue_growth_1y": "revenue_growth_1y",
+        "revenue_cagr_3y": "revenue_cagr_3y",
+        "threshold": "flag_growth_slowing_threshold"
+      }
+    },
+    {
+      "rule": "expensive_vs_peers",
+      "name": "Expensive vs peers",
+      "status": "not_evaluated",
+      "severity": "medium",
+      "reason": "Not evaluated: no peer median P/E (fewer than 2 peers with usable data).",
+      "facts": {}
+    },
+    {
+      "rule": "receivables_piling_up",
+      "name": "Receivables piling up",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Debtor days went from 8 in FY24 to 6 in FY26 (-3); the limit is a rise of 20 days in 2 years.",
+      "facts": {
+        "debtor_days_FY24": "debtor_days_fy24",
+        "debtor_days_FY26": "debtor_days_fy26",
+        "rise_days": "flag_receivables_piling_up_rise_days"
+      }
+    },
+    {
+      "rule": "low_return_on_capital",
+      "name": "Low return on capital",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "ROCE of 19.3% in FY26 against a discount rate of 13.1% (pre-tax ROCE against a cost of equity, so this test is lenient).",
+      "facts": {
+        "roce_FY26": "roce_fy26",
+        "discount_rate": "discount_rate"
+      }
+    }
+  ],
+  "facts": {
+    "price": {
+      "value": 8246.0,
+      "unit": "Rs",
+      "label": "Share price",
+      "display": "₹8,246.00",
+      "period": "2026-12-08",
+      "source": "Yahoo Finance via cache, symbol EICHERMOT.NS"
+    },
+    "market_cap": {
+      "value": 226187.78,
+      "unit": "Rs cr",
+      "label": "Market cap",
+      "display": "₹2,26,188 cr",
+      "period": "2026-12-08",
+      "source": "Yahoo Finance via cache, symbol EICHERMOT.NS"
+    },
+    "week52_high": {
+      "value": 8336.0,
+      "unit": "Rs",
+      "label": "52-week high",
+      "display": "₹8,336.00",
+      "source": "Yahoo Finance via cache, symbol EICHERMOT.NS"
+    },
+    "week52_low": {
+      "value": 6586.0,
+      "unit": "Rs",
+      "label": "52-week low",
+      "display": "₹6,586.00",
+      "source": "Yahoo Finance via cache, symbol EICHERMOT.NS"
+    },
+    "revenue_fy22": {
+      "value": 10297.83,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹10,298 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "ebitda_fy22": {
+      "value": 2177.57,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹2,178 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "net_profit_fy22": {
+      "value": 1676.6,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹1,677 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy22": {
+      "value": 1527.04,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹1,527 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "capex_fy22": {
+      "value": 633.4,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹633 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "total_equity_fy22": {
+      "value": 12608.0,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹12,608 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "total_debt_fy22": {
+      "value": 107.71,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹108 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "cash_fy22": {
+      "value": 2722.47,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹2,722 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "investments_fy22": {
+      "value": 7720.58,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹7,721 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy22": {
+      "value": 27.34,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "27.34 cr shares",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "revenue_fy23": {
+      "value": 14442.18,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹14,442 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "ebitda_fy23": {
+      "value": 3445.72,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹3,446 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "net_profit_fy23": {
+      "value": 2913.94,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹2,914 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy23": {
+      "value": 2822.66,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹2,823 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "capex_fy23": {
+      "value": 759.21,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹759 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "total_equity_fy23": {
+      "value": 14990.28,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹14,990 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "total_debt_fy23": {
+      "value": 288.41,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹288 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "cash_fy23": {
+      "value": 765.58,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹766 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "investments_fy23": {
+      "value": 12320.66,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹12,321 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy23": {
+      "value": 27.35,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "27.35 cr shares",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "revenue_fy24": {
+      "value": 16535.78,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹16,536 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "ebitda_fy24": {
+      "value": 4329.37,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹4,329 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "net_profit_fy24": {
+      "value": 4001.01,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹4,001 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy24": {
+      "value": 3723.71,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹3,724 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "capex_fy24": {
+      "value": 905.02,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹905 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "total_equity_fy24": {
+      "value": 18045.53,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹18,046 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "total_debt_fy24": {
+      "value": 419.44,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹419 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "cash_fy24": {
+      "value": 146.31,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹146 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "investments_fy24": {
+      "value": 13526.96,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹13,527 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy24": {
+      "value": 27.38,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "27.38 cr shares",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "revenue_fy25": {
+      "value": 18870.35,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹18,870 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "ebitda_fy25": {
+      "value": 4722.57,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹4,723 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "net_profit_fy25": {
+      "value": 4734.44,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹4,734 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy25": {
+      "value": 3979.92,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹3,980 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "capex_fy25": {
+      "value": 1224.79,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹1,225 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "total_equity_fy25": {
+      "value": 21296.49,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹21,296 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "total_debt_fy25": {
+      "value": 458.13,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹458 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "cash_fy25": {
+      "value": 263.01,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹263 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "investments_fy25": {
+      "value": 14790.9,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹14,791 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy25": {
+      "value": 27.42,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "27.42 cr shares",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "revenue_fy26": {
+      "value": 23407.56,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹23,408 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "ebitda_fy26": {
+      "value": 5789.21,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹5,789 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "net_profit_fy26": {
+      "value": 5515.23,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹5,515 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy26": {
+      "value": 4804.84,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹4,805 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "capex_fy26": {
+      "value": 1463.43,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹1,463 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "total_equity_fy26": {
+      "value": 25100.15,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹25,100 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "total_debt_fy26": {
+      "value": 513.95,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹514 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "cash_fy26": {
+      "value": 256.04,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹256 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "investments_fy26": {
+      "value": 17495.94,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹17,496 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy26": {
+      "value": 27.43,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "27.43 cr shares",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "beta_raw": {
+      "value": 1.114812,
+      "unit": "x",
+      "label": "Beta (raw)",
+      "display": "1.11x",
+      "period": "3y weekly returns",
+      "source": "weekly returns over 3 years against Nifty 50 (^NSEI); company prices via cache, index via cache",
+      "formula": "covariance(company returns, index returns) / variance(index returns)"
+    },
+    "beta_adjusted": {
+      "value": 1.076924,
+      "unit": "x",
+      "label": "Beta (Blume adjusted)",
+      "display": "1.08x",
+      "period": "3y weekly returns",
+      "source": "weekly returns over 3 years against Nifty 50 (^NSEI); company prices via cache, index via cache",
+      "formula": "0.67 x raw beta + 0.33 (Blume adjustment towards 1)"
+    },
+    "revenue_cagr_full": {
+      "value": 14.294647,
+      "unit": "%",
+      "label": "Revenue CAGR 9y (full file)",
+      "display": "14.3%",
+      "period": "FY17-FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY17, downloaded 2026-12-08; Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY17) ^ (1/9.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_full": {
+      "value": 14.219045,
+      "unit": "%",
+      "label": "Net profit CAGR 9y (full file)",
+      "display": "14.2%",
+      "period": "FY17-FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY17, downloaded 2026-12-08; Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY17) ^ (1/9.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_cagr_3y": {
+      "value": 17.460502,
+      "unit": "%",
+      "label": "Revenue CAGR 3y",
+      "display": "17.5%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_3y": {
+      "value": 23.691524,
+      "unit": "%",
+      "label": "Net profit CAGR 3y",
+      "display": "23.7%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "eps_cagr_3y": {
+      "value": 23.571185,
+      "unit": "%",
+      "label": "EPS CAGR 3y",
+      "display": "23.6%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_cagr_5y": {
+      "value": 21.836156,
+      "unit": "%",
+      "label": "Revenue CAGR 5y",
+      "display": "21.8%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_5y": {
+      "value": 32.575436,
+      "unit": "%",
+      "label": "Net profit CAGR 5y",
+      "display": "32.6%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "eps_cagr_5y": {
+      "value": 32.478617,
+      "unit": "%",
+      "label": "EPS CAGR 5y",
+      "display": "32.5%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_growth_1y": {
+      "value": 24.044122,
+      "unit": "%",
+      "label": "Revenue growth, last year",
+      "display": "24.0%",
+      "period": "FY25-FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08; Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(Revenue this year - Revenue last year) / Revenue last year x 100, both annualised"
+    },
+    "ebitda_margin_fy22": {
+      "value": 21.145911,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "21.1%",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy22": {
+      "value": 16.2811,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "16.3%",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy22": {
+      "value": 13.944892,
+      "unit": "%",
+      "label": "ROE",
+      "display": "13.9%",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY21 and FY22 equity)"
+    },
+    "roce_fy22": {
+      "value": 13.570929,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "13.6%",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy22": {
+      "value": 0.008543,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.01x",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy22": {
+      "value": 91.887114,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "91.9x",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy22": {
+      "value": -2614.76,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹2,615 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 2,615 cr rather than net debt"
+    },
+    "cash_conversion_fy22": {
+      "value": 0.910796,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "0.91x",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy22": {
+      "value": 893.64,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹894 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy22": {
+      "value": 10.705615,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "11 days",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy22": {
+      "value": 61.324067,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹61.32",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy22": {
+      "value": 40.068282,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "40.1x",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy22": {
+      "value": 40.068282,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "40.1x",
+      "period": "FY22",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy23": {
+      "value": 23.858725,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "23.9%",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy23": {
+      "value": 20.176594,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "20.2%",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy23": {
+      "value": 21.116823,
+      "unit": "%",
+      "label": "ROE",
+      "display": "21.1%",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY22 and FY23 equity)"
+    },
+    "roce_fy23": {
+      "value": 19.108379,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "19.1%",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy23": {
+      "value": 0.01924,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.02x",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy23": {
+      "value": 104.19379,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "104.2x",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy23": {
+      "value": -477.17,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹477 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 477 cr rather than net debt"
+    },
+    "cash_conversion_fy23": {
+      "value": 0.968675,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "0.97x",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy23": {
+      "value": 2063.45,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹2,063 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy23": {
+      "value": 9.323786,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "9 days",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy23": {
+      "value": 106.542596,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹106.54",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy23": {
+      "value": 27.677662,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "27.7x",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy23": {
+      "value": 27.677662,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "27.7x",
+      "period": "FY23",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy24": {
+      "value": 26.181831,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "26.2%",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy24": {
+      "value": 24.196077,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "24.2%",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy24": {
+      "value": 24.222261,
+      "unit": "%",
+      "label": "ROE",
+      "display": "24.2%",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY23 and FY24 equity)"
+    },
+    "roce_fy24": {
+      "value": 20.209998,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "20.2%",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy24": {
+      "value": 0.023243,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.02x",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy24": {
+      "value": 73.344536,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "73.3x",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy24": {
+      "value": 273.13,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "₹273 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank"
+    },
+    "cash_conversion_fy24": {
+      "value": 0.930693,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "0.93x",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy24": {
+      "value": 2818.69,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹2,819 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy24": {
+      "value": 8.250575,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "8 days",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy24": {
+      "value": 146.128926,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹146.13",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy24": {
+      "value": 27.505163,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "27.5x",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy24": {
+      "value": 27.505163,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "27.5x",
+      "period": "FY24",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy25": {
+      "value": 25.026404,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "25.0%",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy25": {
+      "value": 25.089307,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "25.1%",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy25": {
+      "value": 24.068108,
+      "unit": "%",
+      "label": "ROE",
+      "display": "24.1%",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY24 and FY25 equity)"
+    },
+    "roce_fy25": {
+      "value": 18.355825,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "18.4%",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy25": {
+      "value": 0.021512,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.02x",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy25": {
+      "value": 73.486198,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "73.5x",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy25": {
+      "value": 195.12,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "₹195 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank"
+    },
+    "cash_conversion_fy25": {
+      "value": 0.840632,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "0.84x",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy25": {
+      "value": 2755.13,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹2,755 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy25": {
+      "value": 10.631419,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "11 days",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy25": {
+      "value": 172.663749,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹172.66",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy25": {
+      "value": 30.971759,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "31.0x",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy25": {
+      "value": 30.971759,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "31.0x",
+      "period": "FY25",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy26": {
+      "value": 24.732223,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "24.7%",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy26": {
+      "value": 23.561747,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "23.6%",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy26": {
+      "value": 23.774265,
+      "unit": "%",
+      "label": "ROE",
+      "display": "23.8%",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY25 and FY26 equity)"
+    },
+    "roce_fy26": {
+      "value": 19.320765,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "19.3%",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy26": {
+      "value": 0.020476,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.02x",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy26": {
+      "value": 69.185517,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "69.2x",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy26": {
+      "value": 257.91,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "₹258 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank"
+    },
+    "cash_conversion_fy26": {
+      "value": 0.871195,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "0.87x",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy26": {
+      "value": 3341.41,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹3,341 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy26": {
+      "value": 5.512371,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "6 days",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy26": {
+      "value": 201.065622,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹201.07",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy26": {
+      "value": 32.755475,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "32.8x",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy26": {
+      "value": 32.755475,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "32.8x",
+      "period": "FY26",
+      "source": "Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "pe": {
+      "value": 41.011486,
+      "unit": "x",
+      "label": "P/E",
+      "display": "41.0x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; earnings: Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / Net Profit"
+    },
+    "pe_clean": {
+      "value": 41.011486,
+      "unit": "x",
+      "label": "P/E excl. exceptionals",
+      "display": "41.0x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; earnings: Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / (Net Profit - Exceptional Items)",
+      "note": "no exceptional items flagged, so the same as reported P/E"
+    },
+    "ev_ebitda": {
+      "value": 39.115128,
+      "unit": "x",
+      "label": "EV / EBITDA",
+      "display": "39.1x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; financials: Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(Market Cap + Debt - Cash + Minority Interest) / EBITDA"
+    },
+    "pb": {
+      "value": 9.011411,
+      "unit": "x",
+      "label": "P/B",
+      "display": "9.0x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; book value: Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / Shareholders' Equity"
+    },
+    "dividend_yield": {
+      "value": 0.994422,
+      "unit": "%",
+      "label": "Dividend yield",
+      "display": "1.0%",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; dividend: Screener.in export 'Eicher Motors.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Dividend Amount / Market Cap x 100"
+    },
+    "fair_value_bear": {
+      "value": 1506.153205,
+      "unit": "Rs",
+      "label": "Fair value per share, bear case",
+      "display": "₹1,506.15",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "fair_value_base": {
+      "value": 2161.544237,
+      "unit": "Rs",
+      "label": "Fair value per share, base case",
+      "display": "₹2,161.54",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "fair_value_bull": {
+      "value": 3055.625475,
+      "unit": "Rs",
+      "label": "Fair value per share, bull case",
+      "display": "₹3,055.63",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "upside_base": {
+      "value": -73.786754,
+      "unit": "%",
+      "label": "Upside to base-case fair value",
+      "display": "-74%",
+      "source": "Step 4 DCF (valuation.json)",
+      "formula": "Base fair value / price - 1"
+    },
+    "discount_rate": {
+      "value": 13.054622,
+      "unit": "%",
+      "label": "Cost of equity (base case)",
+      "display": "13.1%",
+      "source": "beta of 1.08 from 3y weekly returns, 0.67 x raw beta + 0.33 (Blume adjustment towards 1)",
+      "formula": "(bond yield - default spread) + beta x ERP"
+    },
+    "riskless_rate": {
+      "value": 5.43,
+      "unit": "%",
+      "label": "Riskless rupee rate",
+      "display": "5.4%",
+      "formula": "bond yield - default spread"
+    },
+    "government_bond_yield": {
+      "value": 7.3,
+      "unit": "%",
+      "label": "10-year G-sec yield",
+      "display": "7.3%",
+      "period": "2026-12",
+      "source": "India 10-year G-sec benchmark yield: 7.289% on 27 Nov 2026, around 7.38% after the RBI decision of 4 Dec 2026"
+    },
+    "country_default_spread": {
+      "value": 1.87,
+      "unit": "%",
+      "label": "India default spread",
+      "display": "1.9%",
+      "period": "2026-01",
+      "source": "Damodaran, India sovereign default spread (rating based)"
+    },
+    "equity_risk_premium": {
+      "value": 7.08,
+      "unit": "%",
+      "label": "Equity risk premium",
+      "display": "7.1%",
+      "period": "2026-01",
+      "source": "Damodaran, total equity risk premium for India - includes the country risk premium, which is why the default spread is removed from the bond yield above rather than added here",
+      "note": "July 2026 update not applied: likely small reduction in ERP; confirm from Damodaran's July country-risk spreadsheet"
+    },
+    "terminal_growth": {
+      "value": 5.5,
+      "unit": "%",
+      "label": "Terminal growth",
+      "display": "5.5%"
+    },
+    "dcf_start_growth": {
+      "value": 20.0,
+      "unit": "%",
+      "label": "Revenue growth, first projected year",
+      "display": "20.0%"
+    },
+    "dcf_fade_to_growth": {
+      "value": 10.0,
+      "unit": "%",
+      "label": "Industry growth the projection fades to",
+      "display": "10.0%"
+    },
+    "fcf_margin": {
+      "value": 13.777369,
+      "unit": "%",
+      "label": "FCF margin (base)",
+      "display": "13.8%"
+    },
+    "ebit_margin": {
+      "value": 20.368768,
+      "unit": "%",
+      "label": "EBIT margin (base)",
+      "display": "20.4%"
+    },
+    "tax_rate": {
+      "value": 22.56416,
+      "unit": "%",
+      "label": "Tax rate (base)",
+      "display": "22.6%"
+    },
+    "ronic": {
+      "value": 18.113179,
+      "unit": "%",
+      "label": "Return on new invested capital",
+      "display": "18.1%",
+      "source": "RONIC = average ROCE over 5 years, 18.1%, capped at 25%"
+    },
+    "terminal_value_share": {
+      "value": 51.637413,
+      "unit": "%",
+      "label": "Share of value in the terminal value",
+      "display": "51.6%"
+    },
+    "enterprise_value": {
+      "value": 59549.068434,
+      "unit": "Rs cr",
+      "label": "Enterprise value (base)",
+      "display": "₹59,549 cr"
+    },
+    "dcf_net_debt": {
+      "value": 257.91,
+      "unit": "Rs cr",
+      "label": "Net debt used in the DCF (negative = net cash)",
+      "display": "₹258 cr"
+    },
+    "equity_value": {
+      "value": 59291.158434,
+      "unit": "Rs cr",
+      "label": "Equity value (base)",
+      "display": "₹59,291 cr"
+    },
+    "implied_discount_rate": {
+      "value": 7.526476,
+      "unit": "%",
+      "label": "Cost of equity implied by the price",
+      "display": "7.5%"
+    },
+    "implied_beta": {
+      "value": 0.296112,
+      "unit": "x",
+      "label": "Beta implied by the price",
+      "display": "0.30x"
+    },
+    "runway_recent_growth": {
+      "value": 21.836156,
+      "unit": "%",
+      "label": "Growth pace, recent pace (5y CAGR), FY21-FY26",
+      "display": "21.8%"
+    },
+    "runway_recent_years": {
+      "value": 18.081835,
+      "unit": "years",
+      "label": "Years of growth the price needs, recent pace (5y CAGR), FY21-FY26",
+      "display": "18.1 years",
+      "note": "the 21.8% pace is capped at 20.0% by growth_cap, so this is the run needed at the capped rate"
+    },
+    "runway_long_run_growth": {
+      "value": 14.294647,
+      "unit": "%",
+      "label": "Growth pace, long-run pace (full-file CAGR), FY17-FY26",
+      "display": "14.3%"
+    },
+    "own_average_pe": {
+      "value": 31.795668,
+      "unit": "x",
+      "label": "Own 5-year average P/E, excluding exceptional items",
+      "display": "31.8x"
+    },
+    "score_overall": {
+      "value": 7.2,
+      "unit": "score /10",
+      "label": "Overall score",
+      "display": "7.2/10"
+    },
+    "score_growth": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Growth pillar score",
+      "display": "7/10",
+      "note": "full-file CAGRs used: the 5-year window starts in an abnormal year (growth_base_year_is_normal warned)"
+    },
+    "weight_growth": {
+      "value": 20.0,
+      "unit": "%",
+      "label": "Growth pillar weight",
+      "display": "20%"
+    },
+    "score_item_revenue_cagr_full": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: Revenue CAGR, full file (FY17-FY26)",
+      "display": "7/10",
+      "note": "14.3% is at least 10.0% -> 7"
+    },
+    "score_item_profit_cagr_full": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: Net profit CAGR, full file (FY17-FY26)",
+      "display": "7/10",
+      "note": "14.2% is at least 10.0% -> 7"
+    },
+    "score_quality": {
+      "value": 8.0,
+      "unit": "score /10",
+      "label": "Quality pillar score",
+      "display": "8/10"
+    },
+    "weight_quality": {
+      "value": 25.0,
+      "unit": "%",
+      "label": "Quality pillar weight",
+      "display": "25%"
+    },
+    "score_item_roe_average": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: ROE, window average",
+      "display": "10/10",
+      "note": "21.4% is at least 20.0% -> 10"
+    },
+    "score_item_roce_average": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: ROCE, window average",
+      "display": "7/10",
+      "note": "18.1% is at least 15.0% -> 7"
+    },
+    "score_item_margin_stability": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: EBITDA margin stability (std dev)",
+      "display": "7/10",
+      "note": "1.7 is at most 3.0 -> 7 (margins 21.1%-26.2% over 5 years)"
+    },
+    "score_balance_sheet": {
+      "value": 9.0,
+      "unit": "score /10",
+      "label": "Balance sheet pillar score",
+      "display": "9/10"
+    },
+    "weight_balance_sheet": {
+      "value": 20.0,
+      "unit": "%",
+      "label": "Balance sheet pillar weight",
+      "display": "20%"
+    },
+    "score_item_debt_to_equity": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Debt / equity, FY26",
+      "display": "10/10",
+      "note": "0.02 is at most 0.30 -> 10"
+    },
+    "score_item_interest_coverage": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Interest coverage, FY26",
+      "display": "10/10",
+      "note": "69.2 is at least 10.0 -> 10"
+    },
+    "score_item_cash_conversion_average": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: Cash conversion, window average",
+      "display": "7/10",
+      "note": "0.90 is at least 0.80 -> 7"
+    },
+    "score_valuation": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Valuation pillar score",
+      "display": "4/10",
+      "note": "3 of 4 signals scored; each counts for 1/3 of the pillar"
+    },
+    "weight_valuation": {
+      "value": 25.0,
+      "unit": "%",
+      "label": "Valuation pillar weight",
+      "display": "25%"
+    },
+    "score_item_dcf_gap": {
+      "value": 1.0,
+      "unit": "score /10",
+      "label": "Score: DCF gap (upside to base fair value)",
+      "display": "1/10",
+      "note": "-74% is below -15% -> 1 (consolidated DCF, base case)"
+    },
+    "score_item_implied_growth": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: Implied growth (value driver) vs achieved",
+      "display": "7/10",
+      "note": "g_implied = (P/E x r - 1) / (P/E - 1/ROE) = 12.0% from P/E 41.0x, r 13.1%, ROE 21.4% (5-year average); achieved 14.3% over FY17-FY26: gap -2.3 is at most +0.0 -> 7"
+    },
+    "score_item_pe_vs_own_history": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Score: P/E vs own window average",
+      "display": "4/10",
+      "note": "P/E 41.0x against a 5-year average of 31.8x: +29% is at most +30% -> 4"
+    },
+    "score_red_flags": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Red flags pillar score",
+      "display": "10/10",
+      "note": "starts at 10; not evaluated (no penalty, no credit): Expensive vs peers"
+    },
+    "weight_red_flags": {
+      "value": 10.0,
+      "unit": "%",
+      "label": "Red flags pillar weight",
+      "display": "10%"
+    },
+    "roe_average_value": {
+      "value": 21.42527,
+      "unit": "%",
+      "label": "ROE, 5-year average",
+      "display": "21.4%"
+    },
+    "roce_average_value": {
+      "value": 18.113179,
+      "unit": "%",
+      "label": "ROCE, 5-year average",
+      "display": "18.1%"
+    },
+    "margin_stability_value": {
+      "value": 1.693351,
+      "unit": "pts",
+      "label": "EBITDA margin std dev, 5 years",
+      "display": "1.7 pts"
+    },
+    "cash_conversion_average_value": {
+      "value": 0.904398,
+      "unit": "x",
+      "label": "Cash conversion, 5-year average",
+      "display": "0.90x"
+    },
+    "debt_to_equity_value": {
+      "value": 0.020476,
+      "unit": "x",
+      "label": "Debt / equity, as scored",
+      "display": "0.02x"
+    },
+    "interest_coverage_value": {
+      "value": 69.185517,
+      "unit": "x",
+      "label": "Interest coverage, as scored",
+      "display": "69.2x"
+    },
+    "pe_vs_own_history_value": {
+      "value": 28.984508,
+      "unit": "%",
+      "label": "P/E premium to own 5-year average",
+      "display": "29%",
+      "note": "P/E 41.0x against a 5-year average of 31.8x: +29% is at most +30% -> 4"
+    },
+    "dcf_gap_value": {
+      "value": -73.786754,
+      "unit": "%",
+      "label": "DCF gap used in the valuation pillar",
+      "display": "-74%",
+      "note": "-74% is below -15% -> 1 (consolidated DCF, base case)"
+    },
+    "g_implied": {
+      "value": 11.979646,
+      "unit": "%",
+      "label": "Growth implied by the P/E (value driver)",
+      "display": "12.0%",
+      "formula": "(P/E x r - 1) / (P/E - 1/ROE)",
+      "note": "g_implied = (P/E x r - 1) / (P/E - 1/ROE) = 12.0% from P/E 41.0x, r 13.1%, ROE 21.4% (5-year average); achieved 14.3% over FY17-FY26: gap -2.3 is at most +0.0 -> 7"
+    },
+    "g_implied_gap": {
+      "value": -2.315001,
+      "unit": "pts",
+      "label": "g_implied minus achieved long-run revenue CAGR",
+      "display": "-2.3 pts"
+    },
+    "g_implied_roe_used": {
+      "value": 21.42527,
+      "unit": "%",
+      "label": "ROE used for g_implied (5-year average, capped)",
+      "display": "21.4%"
+    },
+    "pe_reported": {
+      "value": 41.011486,
+      "unit": "x",
+      "label": "P/E as reported",
+      "display": "41.0x"
+    },
+    "pe_excl_exceptionals": {
+      "value": 41.011486,
+      "unit": "x",
+      "label": "P/E excluding exceptional items",
+      "display": "41.0x"
+    },
+    "flag_profit_without_cash_ocf_sum": {
+      "value": 12508.47,
+      "unit": "Rs cr",
+      "label": "Profit without cash: ocf sum",
+      "display": "₹12,508 cr"
+    },
+    "flag_profit_without_cash_net_profit_sum": {
+      "value": 14250.68,
+      "unit": "Rs cr",
+      "label": "Profit without cash: net profit sum",
+      "display": "₹14,251 cr"
+    },
+    "flag_profit_without_cash_pooled_conversion": {
+      "value": 0.878,
+      "unit": "x",
+      "label": "Profit without cash: pooled conversion",
+      "display": "0.88x"
+    },
+    "flag_shrinking_margins_decline_points": {
+      "value": -0.87,
+      "unit": "pts",
+      "label": "Shrinking margins: decline points",
+      "display": "-0.9 pts"
+    },
+    "flag_growth_slowing_threshold": {
+      "value": 8.73,
+      "unit": "%",
+      "label": "Growth slowing: threshold",
+      "display": "8.7%"
+    },
+    "flag_receivables_piling_up_rise_days": {
+      "value": -2.7,
+      "unit": "days",
+      "label": "Receivables piling up: rise days",
+      "display": "-3 days"
+    }
+  },
+  "numbers": {
+    "price": 8246.0,
+    "market_cap": 226187.78,
+    "week52_high": 8336.0,
+    "week52_low": 6586.0,
+    "revenue_fy22": 10297.83,
+    "ebitda_fy22": 2177.57,
+    "net_profit_fy22": 1676.6,
+    "operating_cash_flow_fy22": 1527.04,
+    "capex_fy22": 633.4,
+    "total_equity_fy22": 12608.0,
+    "total_debt_fy22": 107.71,
+    "cash_fy22": 2722.47,
+    "investments_fy22": 7720.58,
+    "shares_outstanding_fy22": 27.34,
+    "revenue_fy23": 14442.18,
+    "ebitda_fy23": 3445.72,
+    "net_profit_fy23": 2913.94,
+    "operating_cash_flow_fy23": 2822.66,
+    "capex_fy23": 759.21,
+    "total_equity_fy23": 14990.28,
+    "total_debt_fy23": 288.41,
+    "cash_fy23": 765.58,
+    "investments_fy23": 12320.66,
+    "shares_outstanding_fy23": 27.35,
+    "revenue_fy24": 16535.78,
+    "ebitda_fy24": 4329.37,
+    "net_profit_fy24": 4001.01,
+    "operating_cash_flow_fy24": 3723.71,
+    "capex_fy24": 905.02,
+    "total_equity_fy24": 18045.53,
+    "total_debt_fy24": 419.44,
+    "cash_fy24": 146.31,
+    "investments_fy24": 13526.96,
+    "shares_outstanding_fy24": 27.38,
+    "revenue_fy25": 18870.35,
+    "ebitda_fy25": 4722.57,
+    "net_profit_fy25": 4734.44,
+    "operating_cash_flow_fy25": 3979.92,
+    "capex_fy25": 1224.79,
+    "total_equity_fy25": 21296.49,
+    "total_debt_fy25": 458.13,
+    "cash_fy25": 263.01,
+    "investments_fy25": 14790.9,
+    "shares_outstanding_fy25": 27.42,
+    "revenue_fy26": 23407.56,
+    "ebitda_fy26": 5789.21,
+    "net_profit_fy26": 5515.23,
+    "operating_cash_flow_fy26": 4804.84,
+    "capex_fy26": 1463.43,
+    "total_equity_fy26": 25100.15,
+    "total_debt_fy26": 513.95,
+    "cash_fy26": 256.04,
+    "investments_fy26": 17495.94,
+    "shares_outstanding_fy26": 27.43,
+    "beta_raw": 1.114812,
+    "beta_adjusted": 1.076924,
+    "revenue_cagr_full": 14.294647,
+    "profit_cagr_full": 14.219045,
+    "revenue_cagr_3y": 17.460502,
+    "profit_cagr_3y": 23.691524,
+    "eps_cagr_3y": 23.571185,
+    "revenue_cagr_5y": 21.836156,
+    "profit_cagr_5y": 32.575436,
+    "eps_cagr_5y": 32.478617,
+    "revenue_growth_1y": 24.044122,
+    "ebitda_margin_fy22": 21.145911,
+    "net_margin_fy22": 16.2811,
+    "roe_fy22": 13.944892,
+    "roce_fy22": 13.570929,
+    "debt_to_equity_fy22": 0.008543,
+    "interest_coverage_fy22": 91.887114,
+    "net_debt_fy22": -2614.76,
+    "cash_conversion_fy22": 0.910796,
+    "free_cash_flow_fy22": 893.64,
+    "debtor_days_fy22": 10.705615,
+    "eps_fy22": 61.324067,
+    "historical_pe_fy22": 40.068282,
+    "historical_pe_clean_fy22": 40.068282,
+    "ebitda_margin_fy23": 23.858725,
+    "net_margin_fy23": 20.176594,
+    "roe_fy23": 21.116823,
+    "roce_fy23": 19.108379,
+    "debt_to_equity_fy23": 0.01924,
+    "interest_coverage_fy23": 104.19379,
+    "net_debt_fy23": -477.17,
+    "cash_conversion_fy23": 0.968675,
+    "free_cash_flow_fy23": 2063.45,
+    "debtor_days_fy23": 9.323786,
+    "eps_fy23": 106.542596,
+    "historical_pe_fy23": 27.677662,
+    "historical_pe_clean_fy23": 27.677662,
+    "ebitda_margin_fy24": 26.181831,
+    "net_margin_fy24": 24.196077,
+    "roe_fy24": 24.222261,
+    "roce_fy24": 20.209998,
+    "debt_to_equity_fy24": 0.023243,
+    "interest_coverage_fy24": 73.344536,
+    "net_debt_fy24": 273.13,
+    "cash_conversion_fy24": 0.930693,
+    "free_cash_flow_fy24": 2818.69,
+    "debtor_days_fy24": 8.250575,
+    "eps_fy24": 146.128926,
+    "historical_pe_fy24": 27.505163,
+    "historical_pe_clean_fy24": 27.505163,
+    "ebitda_margin_fy25": 25.026404,
+    "net_margin_fy25": 25.089307,
+    "roe_fy25": 24.068108,
+    "roce_fy25": 18.355825,
+    "debt_to_equity_fy25": 0.021512,
+    "interest_coverage_fy25": 73.486198,
+    "net_debt_fy25": 195.12,
+    "cash_conversion_fy25": 0.840632,
+    "free_cash_flow_fy25": 2755.13,
+    "debtor_days_fy25": 10.631419,
+    "eps_fy25": 172.663749,
+    "historical_pe_fy25": 30.971759,
+    "historical_pe_clean_fy25": 30.971759,
+    "ebitda_margin_fy26": 24.732223,
+    "net_margin_fy26": 23.561747,
+    "roe_fy26": 23.774265,
+    "roce_fy26": 19.320765,
+    "debt_to_equity_fy26": 0.020476,
+    "interest_coverage_fy26": 69.185517,
+    "net_debt_fy26": 257.91,
+    "cash_conversion_fy26": 0.871195,
+    "free_cash_flow_fy26": 3341.41,
+    "debtor_days_fy26": 5.512371,
+    "eps_fy26": 201.065622,
+    "historical_pe_fy26": 32.755475,
+    "historical_pe_clean_fy26": 32.755475,
+    "pe": 41.011486,
+    "pe_clean": 41.011486,
+    "ev_ebitda": 39.115128,
+    "pb": 9.011411,
+    "dividend_yield": 0.994422,
+    "fair_value_bear": 1506.153205,
+    "fair_value_base": 2161.544237,
+    "fair_value_bull": 3055.625475,
+    "upside_base": -73.786754,
+    "discount_rate": 13.054622,
+    "riskless_rate": 5.43,
+    "government_bond_yield": 7.3,
+    "country_default_spread": 1.87,
+    "equity_risk_premium": 7.08,
+    "terminal_growth": 5.5,
+    "dcf_start_growth": 20.0,
+    "dcf_fade_to_growth": 10.0,
+    "fcf_margin": 13.777369,
+    "ebit_margin": 20.368768,
+    "tax_rate": 22.56416,
+    "ronic": 18.113179,
+    "terminal_value_share": 51.637413,
+    "enterprise_value": 59549.068434,
+    "dcf_net_debt": 257.91,
+    "equity_value": 59291.158434,
+    "implied_discount_rate": 7.526476,
+    "implied_beta": 0.296112,
+    "runway_recent_growth": 21.836156,
+    "runway_recent_years": 18.081835,
+    "runway_long_run_growth": 14.294647,
+    "own_average_pe": 31.795668,
+    "score_overall": 7.2,
+    "score_growth": 7.0,
+    "weight_growth": 20.0,
+    "score_item_revenue_cagr_full": 7.0,
+    "score_item_profit_cagr_full": 7.0,
+    "score_quality": 8.0,
+    "weight_quality": 25.0,
+    "score_item_roe_average": 10.0,
+    "score_item_roce_average": 7.0,
+    "score_item_margin_stability": 7.0,
+    "score_balance_sheet": 9.0,
+    "weight_balance_sheet": 20.0,
+    "score_item_debt_to_equity": 10.0,
+    "score_item_interest_coverage": 10.0,
+    "score_item_cash_conversion_average": 7.0,
+    "score_valuation": 4.0,
+    "weight_valuation": 25.0,
+    "score_item_dcf_gap": 1.0,
+    "score_item_implied_growth": 7.0,
+    "score_item_pe_vs_own_history": 4.0,
+    "score_red_flags": 10.0,
+    "weight_red_flags": 10.0,
+    "roe_average_value": 21.42527,
+    "roce_average_value": 18.113179,
+    "margin_stability_value": 1.693351,
+    "cash_conversion_average_value": 0.904398,
+    "debt_to_equity_value": 0.020476,
+    "interest_coverage_value": 69.185517,
+    "pe_vs_own_history_value": 28.984508,
+    "dcf_gap_value": -73.786754,
+    "g_implied": 11.979646,
+    "g_implied_gap": -2.315001,
+    "g_implied_roe_used": 21.42527,
+    "pe_reported": 41.011486,
+    "pe_excl_exceptionals": 41.011486,
+    "flag_profit_without_cash_ocf_sum": 12508.47,
+    "flag_profit_without_cash_net_profit_sum": 14250.68,
+    "flag_profit_without_cash_pooled_conversion": 0.878,
+    "flag_shrinking_margins_decline_points": -0.87,
+    "flag_growth_slowing_threshold": 8.73,
+    "flag_receivables_piling_up_rise_days": -2.7
+  },
+  "text": {
+    "implied_growth_start_nm": "Starting growth implied by the price (DCF): n/m - even starting from 60% growth the projection is worth less than 8,246, so no growth rate in range explains the price. Note that every projected year is capped at 20% by growth_cap, so raising the starting figure past that changes nothing: the gap is in the cash flow margin or the balance sheet, not in growth",
+    "runway_long_run_years_nm": "Years of growth the price needs, long-run pace (full-file CAGR), FY17-FY26: n/m - even 40 years of 14.3% growth and a 19.3% return on capital only reach 8,097 a share against a price of 8,246",
+    "peers_used": "none",
+    "peers_unavailable": "BAJAJ-AUTO: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for BAJAJ-AUTO inside.; HEROMOTOCO: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for HEROMOTOCO inside.; TVSMOTOR: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for TVSMOTOR inside.",
+    "score_item_pe_vs_peers_nm": "Score: P/E vs peer median: n/m - dropped: no peer median P/E (fewer than the minimum number of peers with data)",
+    "flag_profit_without_cash": "Profit without cash [clear, medium]: Operating cash flow of Rs 12,508 cr against net profit of Rs 14,251 cr over FY24-FY26, 0.88x (by year: 0.93x (FY24), 0.84x (FY25), 0.87x (FY26)); the limit is 0.70x.",
+    "flag_rising_debt": "Rising debt [clear, medium]: Debt / equity is 0.02x in FY26, from 0.02x in FY24; below the 0.25x level at which a rise is worth flagging.",
+    "flag_weak_interest_cover": "Weak interest cover [clear, high]: EBIT covers interest 69.2x in FY26; the limit is 3.0x.",
+    "flag_shrinking_margins": "Shrinking margins [clear, medium]: EBITDA margin went from 23.9% in FY23 to 24.7% in FY26 (+0.9 points); the limit is a fall of 3.0 points.",
+    "flag_growth_slowing": "Growth slowing [clear, medium]: Revenue grew 24.0% in FY25-FY26, against its 3-year CAGR (FY23-FY26) of 17.5%, used instead of the 5-year one because that window starts in an abnormal year; the limit is 50% of it, 8.7%.",
+    "flag_expensive_vs_peers": "Expensive vs peers [not_evaluated, medium]: Not evaluated: no peer median P/E (fewer than 2 peers with usable data).",
+    "flag_receivables_piling_up": "Receivables piling up [clear, medium]: Debtor days went from 8 in FY24 to 6 in FY26 (-3); the limit is a rise of 20 days in 2 years.",
+    "flag_low_return_on_capital": "Low return on capital [clear, medium]: ROCE of 19.3% in FY26 against a discount rate of 13.1% (pre-tax ROCE against a cost of equity, so this test is lenient).",
+    "company_name": "Eicher Motors Ltd",
+    "sector": "auto",
+    "peer_group_configured": "BAJAJ-AUTO, HEROMOTOCO, TVSMOTOR",
+    "data_source": "Eicher Motors.xlsx (Screener.in export, downloaded 2026-12-08)",
+    "upside_source": "consolidated DCF, base case",
+    "valuation_note_1": "Growth fades from 21.8% (its own FY21-FY26 CAGR) to 10.0% (the auto industry figure) over 5 years, then to 5.5% over the following 5",
+    "valuation_note_2": "Return on new capital fades from 19.3% to 18.1% across the fade stage (RONIC = average ROCE over 5 years, 18.1%, capped at 25%)",
+    "data_warning_derived_capex_is_plausible": "Derived capex does not look like capital spending in FY18 (3.6x depreciation). The asset base moved for an accounting reason (leases arriving on the balance sheet, a revaluation, an acquisition, a disposal) rather than cash being spent, so free cash flow for those years should not be averaged into a projection.",
+    "data_warning_growth_base_year_is_normal": "The 5-year CAGR is measured from FY21, and the 5-year CAGR of 21.8% is 7.5 points above the 14.3% measured over the whole file. Growth rates from that window are flattered; the long-run figures are the safer basis.",
+    "business_snapshot": "Eicher Motors owns Royal Enfield, the leading maker of mid-sized motorcycles in India, which also sells in many international markets. It also has a commercial vehicles joint venture with Volvo Group (VE Commercial Vehicles) making trucks and buses. Royal Enfield's strong brand gives it pricing power in its segment.",
+    "business_risk_1": "Competition - global and Indian rivals have launched competing motorcycles in Royal Enfield's mid-size segment.",
+    "business_risk_2": "Discretionary demand - premium motorcycles are a lifestyle purchase that slows when consumers feel squeezed.",
+    "business_risk_3": "Electric transition - the shift to electric two-wheelers could challenge a brand built around engine character.",
+    "verdict_reason": "Hold: no Avoid test is met; not a Buy because the overall score 7.2/10 is below 7.5, pulled down by growth pillar 7/10; and the valuation pillar 4/10 is below 6, held back by DCF upside (-74% to the base-case value; 1/10), P/E vs own history (41.0x against its 5-year average of 31.8x; 4/10)."
+  }
+}

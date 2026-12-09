@@ -1,0 +1,72 @@
+[
+  {
+    "section": "thesis",
+    "source": "ai",
+    "attempts": 1,
+    "problems_by_attempt": [
+      []
+    ],
+    "numbers_checked": 7,
+    "unverified_numbers": 0
+  },
+  {
+    "section": "business",
+    "source": "ai",
+    "attempts": 1,
+    "problems_by_attempt": [
+      []
+    ],
+    "numbers_checked": 0,
+    "unverified_numbers": 0
+  },
+  {
+    "section": "growth",
+    "source": "ai",
+    "attempts": 1,
+    "problems_by_attempt": [
+      []
+    ],
+    "numbers_checked": 11,
+    "unverified_numbers": 0
+  },
+  {
+    "section": "quality",
+    "source": "ai",
+    "attempts": 1,
+    "problems_by_attempt": [
+      []
+    ],
+    "numbers_checked": 9,
+    "unverified_numbers": 0
+  },
+  {
+    "section": "balance_sheet",
+    "source": "ai",
+    "attempts": 1,
+    "problems_by_attempt": [
+      []
+    ],
+    "numbers_checked": 11,
+    "unverified_numbers": 0
+  },
+  {
+    "section": "valuation",
+    "source": "ai",
+    "attempts": 1,
+    "problems_by_attempt": [
+      []
+    ],
+    "numbers_checked": 11,
+    "unverified_numbers": 0
+  },
+  {
+    "section": "risks",
+    "source": "ai",
+    "attempts": 1,
+    "problems_by_attempt": [
+      []
+    ],
+    "numbers_checked": 3,
+    "unverified_numbers": 0
+  }
+]

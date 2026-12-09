@@ -1,0 +1,5 @@
+The price assumes faster growth than the business has delivered over the long run. At 40.1x [pe_excl_exceptionals] earnings, the P/E implies growth of 9.6% [g_implied] a year. Revenue grew 7.1% [revenue_cagr_full] a year over FY17-FY26.
+
+The multiple is close to its own history and above its one peer. The 5-year average P/E was 42.1x [own_average_pe]. Cipla, the one peer with data, trades on 31.2x [peer_pe_cipla], so there is no peer median.
+
+The conservative DCF, one of four valuation signals, sits well below the price. Its base-case value is ₹905.78 [fair_value_base] a share against ₹1,920.00 [price]. Its range runs from ₹608.38 [fair_value_bear] to ₹1,417.36 [fair_value_bull].

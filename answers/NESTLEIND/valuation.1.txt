@@ -1,0 +1,5 @@
+The price assumes growth close to what the business has achieved. At 71.0x [pe_excl_exceptionals] earnings, the P/E implies growth of 10.9% [g_implied] a year. Revenue grew 10.6% [revenue_cagr_full] a year over FY17-FY26.
+
+The multiple is a little below its own history. The 5-year average P/E was 75.7x [own_average_pe], a premium today of -6% [pe_vs_own_history_value]. Hindustan Unilever, the one peer with data, trades on 48.1x [peer_pe_hindunilvr], so there is no peer median.
+
+The conservative DCF, one of four valuation signals, sits well below the price. Its base-case value is ₹321.78 [fair_value_base] a share against ₹1,306.00 [price]. Its range runs from ₹212.83 [fair_value_bear] to ₹495.73 [fair_value_bull].

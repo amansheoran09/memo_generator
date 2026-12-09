@@ -1,0 +1,7 @@
+One red-flag test fired: Growth slowing. Revenue grew 4.6% [revenue_growth_1y] in FY26, against a 5-year CAGR of 10.2% [revenue_cagr_5y]. That is below the test's limit of 5.1% [flag_growth_slowing_threshold].
+
+The business risks point the same way. Large clients have been cautious about new technology spending, and that shows up first in revenue growth.
+
+Automation is a second risk. AI tools can shrink the volume of traditional services work, so TCS has to win AI-led projects to make up for it.
+
+Scale is the third. At its size high growth is harder to sustain, and competition for large deals puts pressure on pricing.

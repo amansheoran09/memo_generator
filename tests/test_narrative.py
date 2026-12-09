@@ -575,3 +575,30 @@ def test_the_cli_exits_non_zero_on_a_fatal_error(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "STOPPED" in out and "401" in out and "unchanged" in out
     assert (tmp_path / "narrative" / "memo.md").read_text(encoding="utf-8") == "kept"
+
+
+# ---- LT: the locked upside comes from the sum of the parts -----------------
+
+def test_add_sotp_adds_value_and_upside_and_relabels_gap():
+    from types import SimpleNamespace
+    from src.facts import FactSheet, add_sotp
+    sheet = FactSheet()
+    sheet.add("dcf_gap_value", -49.3, "%", "DCF gap used in the valuation pillar")
+    card = SimpleNamespace(upside=-0.4932, upside_source=
+                           "sum of the parts, base case at the 20% holding "
+                           "discount (ASSUMPTION): 2,106 a share")
+    result = SimpleNamespace(holding_company_discount=0.20,
+                             per_share={"base": {"20%": 2106.0}})
+    add_sotp(sheet, card, result)
+    assert sheet.facts["sotp_value_base"]["display"] == "₹2,106.00"
+    assert sheet.facts["sotp_upside"]["display"] == "-49%"
+    assert "Sum-of-the-parts" in sheet.facts["dcf_gap_value"]["label"]
+
+
+def test_add_sotp_does_nothing_for_a_dcf_company():
+    from types import SimpleNamespace
+    from src.facts import FactSheet, add_sotp
+    sheet = FactSheet()
+    add_sotp(sheet, SimpleNamespace(upside=-0.09, upside_source="DCF base case"),
+             None)
+    assert "sotp_upside" not in sheet.facts

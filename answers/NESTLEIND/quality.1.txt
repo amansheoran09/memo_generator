@@ -1,0 +1,3 @@
+Returns on capital are extremely high. Return on equity averaged 97.6% [roe_average_value] over five years and was 75.2% [roe_fy26] in FY26. Return on capital employed averaged 107.8% [roce_average_value] and was 80.1% [roce_fy26] in the latest year. Part of this comes from a small equity base, since most profit is paid out.
+
+Margins have been stable. The EBITDA margin was 22.9% [ebitda_margin_fy26] in FY26, against 23.6% [ebitda_margin_fy25] a year earlier. Its five-year standard deviation was 0.8 pts [margin_stability_value]. The net margin eased to 15.3% [net_margin_fy26] from 16.4% [net_margin_fy25].

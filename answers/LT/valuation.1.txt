@@ -1,0 +1,5 @@
+The headline gap is to the sum-of-the-parts value. That value is ₹2,105.62 [sotp_value_base] a share in the base case, against a price of ₹4,155.10 [price]. The conservative DCF is a separate signal, with a base-case value of ₹1,194.00 [fair_value_base]. Its range runs from ₹423.36 [fair_value_bear] to ₹2,324.54 [fair_value_bull].
+
+The price assumes faster growth than the business has achieved. At 33.2x [pe_excl_exceptionals] earnings excluding exceptional items, the P/E implies growth of 13.0% [g_implied] a year. Revenue grew 11.3% [revenue_cagr_full] a year over FY17-FY26.
+
+The multiple is close to its own history. The 5-year average P/E was 31.4x [own_average_pe], a premium today of 5% [pe_vs_own_history_value]. No listed peer in the file has data.

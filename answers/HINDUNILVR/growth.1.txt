@@ -1,0 +1,3 @@
+Revenue growth has been slow, while profit has grown much faster. Revenue rose 5.1% [revenue_growth_1y] in the latest year to ₹64,468 cr [revenue_fy26] in FY26. The 3-year revenue CAGR was only 2.1% [revenue_cagr_3y], against 6.5% [revenue_cagr_5y] over five years. Over the full file since FY17 revenue grew 7.7% [revenue_cagr_full] a year.
+
+Net profit jumped in FY26. It reached ₹15,040 cr [net_profit_fy26], up from ₹10,649 cr [net_profit_fy25] a year earlier. Profit grew 13.5% [profit_cagr_5y] a year over five years. Earnings per share rose to ₹64.01 [eps_fy26] from ₹45.32 [eps_fy25], a jump that the gap between reported and underlying earnings suggests was helped by one-off items.

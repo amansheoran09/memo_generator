@@ -1,0 +1,5 @@
+The price assumes faster growth than the business has delivered. At 48.1x [pe_excl_exceptionals] earnings excluding exceptional items, the P/E implies growth of 9.7% [g_implied] a year. Revenue grew 7.7% [revenue_cagr_full] a year over FY17-FY26.
+
+The multiple is close to its own history. The 5-year average P/E was 50.0x [own_average_pe], and the reported P/E of 35.2x [pe_reported] is lower only because of exceptional items. Nestle India, the one peer with data, trades on 71.0x [peer_pe_nestleind], so there is no peer median.
+
+The conservative DCF, one of four valuation signals, sits well below the price. Its base-case value is ₹815.77 [fair_value_base] a share against ₹2,253.30 [price]. Its range runs from ₹536.49 [fair_value_bear] to ₹1,281.55 [fair_value_bull].

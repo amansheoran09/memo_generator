@@ -1,0 +1,1977 @@
+{
+  "ticker": "MARUTI",
+  "company_name": "Maruti Suzuki India Ltd",
+  "generated_on": "2026-12-09",
+  "units_note": "Values are in the unit given with each fact. Ratios held as fractions elsewhere are stored here as percentages (unit '%'), as the memo prints them.",
+  "locked": {
+    "company_name": "Maruti Suzuki India Ltd",
+    "ticker": "MARUTI",
+    "price": 13625.0,
+    "price_as_of": "2026-12-08",
+    "fair_value_bear": 3834.8,
+    "fair_value_base": 5809.05,
+    "fair_value_bull": 8568.23,
+    "upside": -57.36,
+    "upside_source": "consolidated DCF, base case",
+    "upside_label": "-57% on our conservative DCF (one of four valuation signals)",
+    "overall_score": 6.6,
+    "verdict": "Hold",
+    "verdict_rule": "neither Buy nor Avoid",
+    "verdict_reason": "Hold: no Avoid test is met; not a Buy because the overall score 6.6/10 is below 7.5, pulled down by quality pillar 5/10 (ROE (13.4% 5-year average; 4/10), ROCE (12.2% 5-year average; 4/10)); growth pillar 5.5/10 (profit growth (7.7% full-file CAGR; 4/10)); and the valuation pillar 5/10 is below 6, held back by DCF upside (-57% to the base-case value; 1/10), implied growth vs achieved (the P/E implies 13.0% growth against 11.6% achieved; 4/10). In its favour: P/E vs own history (29.2x against its 5-year average of 34.0x; 10/10).",
+    "display": {
+      "price": "₹13,625.00",
+      "fair_value_bear": "₹3,834.80",
+      "fair_value_base": "₹5,809.05",
+      "fair_value_bull": "₹8,568.23",
+      "overall_score": "6.6/10"
+    }
+  },
+  "must_mention": [],
+  "flags": [
+    {
+      "rule": "profit_without_cash",
+      "name": "Profit without cash",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Operating cash flow of Rs 52,081 cr against net profit of Rs 42,668 cr over FY24-FY26, 1.22x (by year: 1.25x (FY24), 1.12x (FY25), 1.30x (FY26)); the limit is 0.70x.",
+      "facts": {
+        "FY24": "cash_conversion_fy24",
+        "FY25": "cash_conversion_fy25",
+        "FY26": "cash_conversion_fy26",
+        "ocf_sum": "flag_profit_without_cash_ocf_sum",
+        "net_profit_sum": "flag_profit_without_cash_net_profit_sum",
+        "pooled_conversion": "flag_profit_without_cash_pooled_conversion"
+      }
+    },
+    {
+      "rule": "rising_debt",
+      "name": "Rising debt",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Debt / equity is 0.00x in FY26, from 0.00x in FY24; below the 0.25x level at which a rise is worth flagging.",
+      "facts": {
+        "debt_to_equity_FY26": "debt_to_equity_fy26",
+        "debt_to_equity_FY24": "debt_to_equity_fy24"
+      }
+    },
+    {
+      "rule": "weak_interest_cover",
+      "name": "Weak interest cover",
+      "status": "clear",
+      "severity": "high",
+      "reason": "EBIT covers interest 62.0x in FY26; the limit is 3.0x.",
+      "facts": {
+        "interest_coverage_FY26": "interest_coverage_fy26"
+      }
+    },
+    {
+      "rule": "shrinking_margins",
+      "name": "Shrinking margins",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "EBITDA margin went from 11.1% in FY23 to 11.7% in FY26 (+0.7 points); the limit is a fall of 3.0 points.",
+      "facts": {
+        "ebitda_margin_FY23": "ebitda_margin_fy23",
+        "ebitda_margin_FY26": "ebitda_margin_fy26",
+        "decline_points": "flag_shrinking_margins_decline_points"
+      }
+    },
+    {
+      "rule": "growth_slowing",
+      "name": "Growth slowing",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Revenue grew 19.9% in FY25-FY26, against its 3-year CAGR (FY23-FY26) of 15.7%, used instead of the 5-year one because that window starts in an abnormal year; the limit is 50% of it, 7.8%.",
+      "facts": {
+        "revenue_growth_1y": "revenue_growth_1y",
+        "revenue_cagr_3y": "revenue_cagr_3y",
+        "threshold": "flag_growth_slowing_threshold"
+      }
+    },
+    {
+      "rule": "expensive_vs_peers",
+      "name": "Expensive vs peers",
+      "status": "not_evaluated",
+      "severity": "medium",
+      "reason": "Not evaluated: no peer median P/E (fewer than 2 peers with usable data).",
+      "facts": {}
+    },
+    {
+      "rule": "receivables_piling_up",
+      "name": "Receivables piling up",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Debtor days went from 12 in FY24 to 11 in FY26 (-1); the limit is a rise of 20 days in 2 years.",
+      "facts": {
+        "debtor_days_FY24": "debtor_days_fy24",
+        "debtor_days_FY26": "debtor_days_fy26",
+        "rise_days": "flag_receivables_piling_up_rise_days"
+      }
+    },
+    {
+      "rule": "low_return_on_capital",
+      "name": "Low return on capital",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "ROCE of 13.8% in FY26 against a discount rate of 13.1% (pre-tax ROCE against a cost of equity, so this test is lenient).",
+      "facts": {
+        "roce_FY26": "roce_fy26",
+        "discount_rate": "discount_rate"
+      }
+    }
+  ],
+  "facts": {
+    "price": {
+      "value": 13625.0,
+      "unit": "Rs",
+      "label": "Share price",
+      "display": "₹13,625.00",
+      "period": "2026-12-08",
+      "source": "Yahoo Finance via cache, symbol MARUTI.NS"
+    },
+    "market_cap": {
+      "value": 428370.0,
+      "unit": "Rs cr",
+      "label": "Market cap",
+      "display": "₹4,28,370 cr",
+      "period": "2026-12-08",
+      "source": "Yahoo Finance via cache, symbol MARUTI.NS"
+    },
+    "week52_high": {
+      "value": 17292.0,
+      "unit": "Rs",
+      "label": "52-week high",
+      "display": "₹17,292.00",
+      "source": "Yahoo Finance via cache, symbol MARUTI.NS"
+    },
+    "week52_low": {
+      "value": 11170.0,
+      "unit": "Rs",
+      "label": "52-week low",
+      "display": "₹11,170.00",
+      "source": "Yahoo Finance via cache, symbol MARUTI.NS"
+    },
+    "revenue_fy22": {
+      "value": 88329.8,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹88,330 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "ebitda_fy22": {
+      "value": 5752.0,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹5,752 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "net_profit_fy22": {
+      "value": 3879.5,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹3,880 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy22": {
+      "value": 1840.5,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹1,841 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "capex_fy22": {
+      "value": 2987.2,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹2,987 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "total_equity_fy22": {
+      "value": 55333.5,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹55,334 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "total_debt_fy22": {
+      "value": 425.5,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹426 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "cash_fy22": {
+      "value": 3042.2,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹3,042 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "investments_fy22": {
+      "value": 42034.7,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹42,035 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy22": {
+      "value": 30.21,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "30.21 cr shares",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "revenue_fy23": {
+      "value": 118409.9,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹1,18,410 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "ebitda_fy23": {
+      "value": 13121.5,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹13,122 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "net_profit_fy23": {
+      "value": 8263.7,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹8,264 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy23": {
+      "value": 10814.6,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹10,815 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "capex_fy23": {
+      "value": 20246.7,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹20,247 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "total_equity_fy23": {
+      "value": 74600.2,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹74,600 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "total_debt_fy23": {
+      "value": 1247.6,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹1,248 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "cash_fy23": {
+      "value": 2748.5,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹2,749 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "investments_fy23": {
+      "value": 49184.3,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹49,184 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy23": {
+      "value": 30.21,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "30.21 cr shares",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "revenue_fy24": {
+      "value": 141858.2,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹1,41,858 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "ebitda_fy24": {
+      "value": 18626.3,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹18,626 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "net_profit_fy24": {
+      "value": 13488.2,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹13,488 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy24": {
+      "value": 16801.1,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹16,801 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "capex_fy24": {
+      "value": 8771.0,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹8,771 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "total_equity_fy24": {
+      "value": 85636.0,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹85,636 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "total_debt_fy24": {
+      "value": 118.6,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹119 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "cash_fy24": {
+      "value": 2827.4,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹2,827 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "investments_fy24": {
+      "value": 57296.0,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹57,296 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy24": {
+      "value": 31.44,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "31.44 cr shares",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "revenue_fy25": {
+      "value": 152913.0,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹1,52,913 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "ebitda_fy25": {
+      "value": 20223.6,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹20,224 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "net_profit_fy25": {
+      "value": 14500.2,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹14,500 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy25": {
+      "value": 16180.0,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹16,180 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "capex_fy25": {
+      "value": 10920.3,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹10,920 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "total_equity_fy25": {
+      "value": 96239.9,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹96,240 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "total_debt_fy25": {
+      "value": 87.0,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹87 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "cash_fy25": {
+      "value": 552.9,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹553 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "investments_fy25": {
+      "value": 66265.4,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹66,265 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy25": {
+      "value": 31.44,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "31.44 cr shares",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "revenue_fy26": {
+      "value": 183316.0,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹1,83,316 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "ebitda_fy26": {
+      "value": 21530.1,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹21,530 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "net_profit_fy26": {
+      "value": 14679.5,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹14,680 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy26": {
+      "value": 19099.9,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹19,100 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "capex_fy26": {
+      "value": 10191.6,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹10,192 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "total_equity_fy26": {
+      "value": 107156.3,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹1,07,156 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "total_debt_fy26": {
+      "value": 102.5,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹103 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "cash_fy26": {
+      "value": 1580.0,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹1,580 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "investments_fy26": {
+      "value": 76838.5,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹76,839 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "treasury_investments_fy26": {
+      "value": 59001.0,
+      "unit": "Rs cr",
+      "label": "Treasury investments",
+      "display": "₹59,001 cr",
+      "period": "FY26",
+      "source": "PROVISIONAL - Cash and investments of Rs 59,001 cr in ICICI Direct's Q4 FY26 results report (FY26 provisional), against Screener's total Investments of Rs 76,838 cr; the remaining ~Rs 17,837 cr treated as strategic and excluded. To be confirmed against the FY26 annual report investment note"
+    },
+    "shares_outstanding_fy26": {
+      "value": 31.44,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "31.44 cr shares",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "beta_raw": {
+      "value": 1.130032,
+      "unit": "x",
+      "label": "Beta (raw)",
+      "display": "1.13x",
+      "period": "3y weekly returns",
+      "source": "weekly returns over 3 years against Nifty 50 (^NSEI); company prices via cache, index via cache",
+      "formula": "covariance(company returns, index returns) / variance(index returns)"
+    },
+    "beta_adjusted": {
+      "value": 1.087122,
+      "unit": "x",
+      "label": "Beta (Blume adjusted)",
+      "display": "1.09x",
+      "period": "3y weekly returns",
+      "source": "weekly returns over 3 years against Nifty 50 (^NSEI); company prices via cache, index via cache",
+      "formula": "0.67 x raw beta + 0.33 (Blume adjustment towards 1)"
+    },
+    "revenue_cagr_full": {
+      "value": 11.634379,
+      "unit": "%",
+      "label": "Revenue CAGR 9y (full file)",
+      "display": "11.6%",
+      "period": "FY17-FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY17, downloaded 2026-12-08; Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY17) ^ (1/9.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_full": {
+      "value": 7.73191,
+      "unit": "%",
+      "label": "Net profit CAGR 9y (full file)",
+      "display": "7.7%",
+      "period": "FY17-FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY17, downloaded 2026-12-08; Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY17) ^ (1/9.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_cagr_3y": {
+      "value": 15.679487,
+      "unit": "%",
+      "label": "Revenue CAGR 3y",
+      "display": "15.7%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_3y": {
+      "value": 21.104403,
+      "unit": "%",
+      "label": "Net profit CAGR 3y",
+      "display": "21.1%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "eps_cagr_3y": {
+      "value": 19.504423,
+      "unit": "%",
+      "label": "EPS CAGR 3y",
+      "display": "19.5%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_cagr_5y": {
+      "value": 21.107623,
+      "unit": "%",
+      "label": "Revenue CAGR 5y",
+      "display": "21.1%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_5y": {
+      "value": 27.315569,
+      "unit": "%",
+      "label": "Net profit CAGR 5y",
+      "display": "27.3%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "eps_cagr_5y": {
+      "value": 26.303294,
+      "unit": "%",
+      "label": "EPS CAGR 5y",
+      "display": "26.3%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_growth_1y": {
+      "value": 19.882548,
+      "unit": "%",
+      "label": "Revenue growth, last year",
+      "display": "19.9%",
+      "period": "FY25-FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08; Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(Revenue this year - Revenue last year) / Revenue last year x 100, both annualised"
+    },
+    "ebitda_margin_fy22": {
+      "value": 6.511959,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "6.5%",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy22": {
+      "value": 4.392062,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "4.4%",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy22": {
+      "value": 7.195312,
+      "unit": "%",
+      "label": "ROE",
+      "display": "7.2%",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY21 and FY22 equity)"
+    },
+    "roce_fy22": {
+      "value": 5.31394,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "5.3%",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy22": {
+      "value": 0.00769,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.01x",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy22": {
+      "value": 23.404423,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "23.4x",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy22": {
+      "value": -2616.7,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹2,617 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 2,617 cr rather than net debt"
+    },
+    "cash_conversion_fy22": {
+      "value": 0.474417,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "0.47x",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy22": {
+      "value": -1146.7,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "-₹1,147 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy22": {
+      "value": 8.407044,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "8 days",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy22": {
+      "value": 128.417742,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹128.42",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy22": {
+      "value": 58.880493,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "58.9x",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy22": {
+      "value": 58.880493,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "58.9x",
+      "period": "FY22",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy23": {
+      "value": 11.081421,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "11.1%",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy23": {
+      "value": 6.978893,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "7.0%",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy23": {
+      "value": 12.719872,
+      "unit": "%",
+      "label": "ROE",
+      "display": "12.7%",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY22 and FY23 equity)"
+    },
+    "roce_fy23": {
+      "value": 10.910666,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "10.9%",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy23": {
+      "value": 0.016724,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.02x",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy23": {
+      "value": 32.800238,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "32.8x",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy23": {
+      "value": -1500.9,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹1,501 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 1,501 cr rather than net debt"
+    },
+    "cash_conversion_fy23": {
+      "value": 1.308687,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.31x",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy23": {
+      "value": -9432.1,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "-₹9,432 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy23": {
+      "value": 10.125437,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "10 days",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy23": {
+      "value": 273.541874,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹273.54",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy23": {
+      "value": 30.314006,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "30.3x",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy23": {
+      "value": 30.314006,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "30.3x",
+      "period": "FY23",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy24": {
+      "value": 13.130224,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "13.1%",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy24": {
+      "value": 9.508227,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "9.5%",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy24": {
+      "value": 16.835397,
+      "unit": "%",
+      "label": "ROE",
+      "display": "16.8%",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY23 and FY24 equity)"
+    },
+    "roce_fy24": {
+      "value": 15.591583,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "15.6%",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy24": {
+      "value": 0.001385,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.00x",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy24": {
+      "value": 69.0625,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "69.1x",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy24": {
+      "value": -2708.8,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹2,709 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 2,709 cr rather than net debt"
+    },
+    "cash_conversion_fy24": {
+      "value": 1.245615,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.25x",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy24": {
+      "value": 8030.1,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹8,030 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy24": {
+      "value": 11.827529,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "12 days",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy24": {
+      "value": 429.013995,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹429.01",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy24": {
+      "value": 29.370487,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "29.4x",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy24": {
+      "value": 29.370487,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "29.4x",
+      "period": "FY24",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy25": {
+      "value": 13.22556,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "13.2%",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy25": {
+      "value": 9.482647,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "9.5%",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy25": {
+      "value": 15.945158,
+      "unit": "%",
+      "label": "ROE",
+      "display": "15.9%",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY24 and FY25 equity)"
+    },
+    "roce_fy25": {
+      "value": 15.172709,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "15.2%",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy25": {
+      "value": 0.000904,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.00x",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy25": {
+      "value": 75.259526,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "75.3x",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy25": {
+      "value": -465.9,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹466 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 466 cr rather than net debt"
+    },
+    "cash_conversion_fy25": {
+      "value": 1.115847,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.12x",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy25": {
+      "value": 5259.7,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹5,260 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy25": {
+      "value": 15.610121,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "16 days",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy25": {
+      "value": 461.20229,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹461.20",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy25": {
+      "value": 24.982855,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "25.0x",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy25": {
+      "value": 24.982855,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "25.0x",
+      "period": "FY25",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy26": {
+      "value": 11.744801,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "11.7%",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy26": {
+      "value": 8.007757,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "8.0%",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy26": {
+      "value": 14.43439,
+      "unit": "%",
+      "label": "ROE",
+      "display": "14.4%",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY25 and FY26 equity)"
+    },
+    "roce_fy26": {
+      "value": 13.787587,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "13.8%",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy26": {
+      "value": 0.000957,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.00x",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy26": {
+      "value": 61.953917,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "62.0x",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy26": {
+      "value": -1477.5,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹1,478 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 1,478 cr rather than net debt"
+    },
+    "cash_conversion_fy26": {
+      "value": 1.301127,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.30x",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy26": {
+      "value": 8908.3,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹8,908 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy26": {
+      "value": 10.636442,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "11 days",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy26": {
+      "value": 466.905216,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹466.91",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy26": {
+      "value": 26.356527,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "26.4x",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy26": {
+      "value": 26.356527,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "26.4x",
+      "period": "FY26",
+      "source": "Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "pe": {
+      "value": 29.181512,
+      "unit": "x",
+      "label": "P/E",
+      "display": "29.2x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; earnings: Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / Net Profit"
+    },
+    "pe_clean": {
+      "value": 29.181512,
+      "unit": "x",
+      "label": "P/E excl. exceptionals",
+      "display": "29.2x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; earnings: Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / (Net Profit - Exceptional Items)",
+      "note": "no exceptional items flagged, so the same as reported P/E"
+    },
+    "ev_ebitda": {
+      "value": 19.827706,
+      "unit": "x",
+      "label": "EV / EBITDA",
+      "display": "19.8x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; financials: Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(Market Cap + Debt - Cash + Minority Interest) / EBITDA"
+    },
+    "pb": {
+      "value": 3.997618,
+      "unit": "x",
+      "label": "P/B",
+      "display": "4.00x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; book value: Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / Shareholders' Equity"
+    },
+    "dividend_yield": {
+      "value": 1.027523,
+      "unit": "%",
+      "label": "Dividend yield",
+      "display": "1.0%",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; dividend: Screener.in export 'Maruti Suzuki.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Dividend Amount / Market Cap x 100"
+    },
+    "fair_value_bear": {
+      "value": 3834.797452,
+      "unit": "Rs",
+      "label": "Fair value per share, bear case",
+      "display": "₹3,834.80",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "fair_value_base": {
+      "value": 5809.048017,
+      "unit": "Rs",
+      "label": "Fair value per share, base case",
+      "display": "₹5,809.05",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "fair_value_bull": {
+      "value": 8568.230879,
+      "unit": "Rs",
+      "label": "Fair value per share, bull case",
+      "display": "₹8,568.23",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "upside_base": {
+      "value": -57.364785,
+      "unit": "%",
+      "label": "Upside to base-case fair value",
+      "display": "-57%",
+      "source": "Step 4 DCF (valuation.json)",
+      "formula": "Base fair value / price - 1"
+    },
+    "discount_rate": {
+      "value": 13.126822,
+      "unit": "%",
+      "label": "Cost of equity (base case)",
+      "display": "13.1%",
+      "source": "beta of 1.09 from 3y weekly returns, 0.67 x raw beta + 0.33 (Blume adjustment towards 1)",
+      "formula": "(bond yield - default spread) + beta x ERP"
+    },
+    "riskless_rate": {
+      "value": 5.43,
+      "unit": "%",
+      "label": "Riskless rupee rate",
+      "display": "5.4%",
+      "formula": "bond yield - default spread"
+    },
+    "government_bond_yield": {
+      "value": 7.3,
+      "unit": "%",
+      "label": "10-year G-sec yield",
+      "display": "7.3%",
+      "period": "2026-12",
+      "source": "India 10-year G-sec benchmark yield: 7.289% on 27 Nov 2026, around 7.38% after the RBI decision of 4 Dec 2026"
+    },
+    "country_default_spread": {
+      "value": 1.87,
+      "unit": "%",
+      "label": "India default spread",
+      "display": "1.9%",
+      "period": "2026-01",
+      "source": "Damodaran, India sovereign default spread (rating based)"
+    },
+    "equity_risk_premium": {
+      "value": 7.08,
+      "unit": "%",
+      "label": "Equity risk premium",
+      "display": "7.1%",
+      "period": "2026-01",
+      "source": "Damodaran, total equity risk premium for India - includes the country risk premium, which is why the default spread is removed from the bond yield above rather than added here",
+      "note": "July 2026 update not applied: likely small reduction in ERP; confirm from Damodaran's July country-risk spreadsheet"
+    },
+    "terminal_growth": {
+      "value": 5.5,
+      "unit": "%",
+      "label": "Terminal growth",
+      "display": "5.5%"
+    },
+    "dcf_start_growth": {
+      "value": 20.0,
+      "unit": "%",
+      "label": "Revenue growth, first projected year",
+      "display": "20.0%"
+    },
+    "dcf_fade_to_growth": {
+      "value": 10.0,
+      "unit": "%",
+      "label": "Industry growth the projection fades to",
+      "display": "10.0%"
+    },
+    "fcf_margin": {
+      "value": 3.165413,
+      "unit": "%",
+      "label": "FCF margin (base)",
+      "display": "3.2%"
+    },
+    "ebit_margin": {
+      "value": 7.478747,
+      "unit": "%",
+      "label": "EBIT margin (base)",
+      "display": "7.5%"
+    },
+    "tax_rate": {
+      "value": 22.028827,
+      "unit": "%",
+      "label": "Tax rate (base)",
+      "display": "22.0%"
+    },
+    "ronic": {
+      "value": 12.155297,
+      "unit": "%",
+      "label": "Return on new invested capital",
+      "display": "12.2%",
+      "source": "RONIC = average ROCE over 5 years, 12.2%, capped at 25%"
+    },
+    "terminal_value_share": {
+      "value": 55.875066,
+      "unit": "%",
+      "label": "Share of value in the terminal value",
+      "display": "55.9%"
+    },
+    "enterprise_value": {
+      "value": 122157.969642,
+      "unit": "Rs cr",
+      "label": "Enterprise value (base)",
+      "display": "₹1,22,158 cr"
+    },
+    "dcf_net_debt": {
+      "value": -60478.5,
+      "unit": "Rs cr",
+      "label": "Net debt used in the DCF (negative = net cash)",
+      "display": "-₹60,479 cr"
+    },
+    "equity_value": {
+      "value": 182636.469642,
+      "unit": "Rs cr",
+      "label": "Equity value (base)",
+      "display": "₹1,82,636 cr"
+    },
+    "implied_discount_rate": {
+      "value": 8.208762,
+      "unit": "%",
+      "label": "Cost of equity implied by the price",
+      "display": "8.2%"
+    },
+    "implied_beta": {
+      "value": 0.39248,
+      "unit": "x",
+      "label": "Beta implied by the price",
+      "display": "0.39x"
+    },
+    "runway_recent_growth": {
+      "value": 21.107623,
+      "unit": "%",
+      "label": "Growth pace, recent pace (5y CAGR), FY21-FY26",
+      "display": "21.1%"
+    },
+    "runway_recent_years": {
+      "value": 15.635447,
+      "unit": "years",
+      "label": "Years of growth the price needs, recent pace (5y CAGR), FY21-FY26",
+      "display": "15.6 years",
+      "note": "the 21.1% pace is capped at 20.0% by growth_cap, so this is the run needed at the capped rate"
+    },
+    "runway_long_run_growth": {
+      "value": 11.634379,
+      "unit": "%",
+      "label": "Growth pace, long-run pace (full-file CAGR), FY17-FY26",
+      "display": "11.6%"
+    },
+    "own_average_pe": {
+      "value": 33.980874,
+      "unit": "x",
+      "label": "Own 5-year average P/E, excluding exceptional items",
+      "display": "34.0x"
+    },
+    "score_overall": {
+      "value": 6.6,
+      "unit": "score /10",
+      "label": "Overall score",
+      "display": "6.6/10"
+    },
+    "score_growth": {
+      "value": 5.5,
+      "unit": "score /10",
+      "label": "Growth pillar score",
+      "display": "5.5/10",
+      "note": "full-file CAGRs used: the 5-year window starts in an abnormal year (growth_base_year_is_normal warned)"
+    },
+    "weight_growth": {
+      "value": 20.0,
+      "unit": "%",
+      "label": "Growth pillar weight",
+      "display": "20%"
+    },
+    "score_item_revenue_cagr_full": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: Revenue CAGR, full file (FY17-FY26)",
+      "display": "7/10",
+      "note": "11.6% is at least 10.0% -> 7"
+    },
+    "score_item_profit_cagr_full": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Score: Net profit CAGR, full file (FY17-FY26)",
+      "display": "4/10",
+      "note": "7.7% is at least 5.0% -> 4"
+    },
+    "score_quality": {
+      "value": 5.0,
+      "unit": "score /10",
+      "label": "Quality pillar score",
+      "display": "5/10"
+    },
+    "weight_quality": {
+      "value": 25.0,
+      "unit": "%",
+      "label": "Quality pillar weight",
+      "display": "25%"
+    },
+    "score_item_roe_average": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Score: ROE, window average",
+      "display": "4/10",
+      "note": "13.4% is at least 10.0% -> 4"
+    },
+    "score_item_roce_average": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Score: ROCE, window average",
+      "display": "4/10",
+      "note": "12.2% is at least 10.0% -> 4"
+    },
+    "score_item_margin_stability": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: EBITDA margin stability (std dev)",
+      "display": "7/10",
+      "note": "2.5 is at most 3.0 -> 7 (margins 6.5%-13.2% over 5 years)"
+    },
+    "score_balance_sheet": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Balance sheet pillar score",
+      "display": "10/10"
+    },
+    "weight_balance_sheet": {
+      "value": 20.0,
+      "unit": "%",
+      "label": "Balance sheet pillar weight",
+      "display": "20%"
+    },
+    "score_item_debt_to_equity": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Debt / equity, FY26",
+      "display": "10/10",
+      "note": "0.00 is at most 0.30 -> 10"
+    },
+    "score_item_interest_coverage": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Interest coverage, FY26",
+      "display": "10/10",
+      "note": "62.0 is at least 10.0 -> 10"
+    },
+    "score_item_cash_conversion_average": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Cash conversion, window average",
+      "display": "10/10",
+      "note": "1.09 is at least 1.00 -> 10"
+    },
+    "score_valuation": {
+      "value": 5.0,
+      "unit": "score /10",
+      "label": "Valuation pillar score",
+      "display": "5/10",
+      "note": "3 of 4 signals scored; each counts for 1/3 of the pillar"
+    },
+    "weight_valuation": {
+      "value": 25.0,
+      "unit": "%",
+      "label": "Valuation pillar weight",
+      "display": "25%"
+    },
+    "score_item_dcf_gap": {
+      "value": 1.0,
+      "unit": "score /10",
+      "label": "Score: DCF gap (upside to base fair value)",
+      "display": "1/10",
+      "note": "-57% is below -15% -> 1 (consolidated DCF, base case)"
+    },
+    "score_item_implied_growth": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Score: Implied growth (value driver) vs achieved",
+      "display": "4/10",
+      "note": "g_implied = (P/E x r - 1) / (P/E - 1/ROE) = 13.0% from P/E 29.2x, r 13.1%, ROE 13.4% (5-year average); achieved 11.6% over FY17-FY26: gap +1.4 is at most +3.0 -> 4"
+    },
+    "score_item_pe_vs_own_history": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: P/E vs own window average",
+      "display": "10/10",
+      "note": "P/E 29.2x against a 5-year average of 34.0x: -14% is at most -10% -> 10"
+    },
+    "score_red_flags": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Red flags pillar score",
+      "display": "10/10",
+      "note": "starts at 10; not evaluated (no penalty, no credit): Expensive vs peers"
+    },
+    "weight_red_flags": {
+      "value": 10.0,
+      "unit": "%",
+      "label": "Red flags pillar weight",
+      "display": "10%"
+    },
+    "roe_average_value": {
+      "value": 13.426026,
+      "unit": "%",
+      "label": "ROE, 5-year average",
+      "display": "13.4%"
+    },
+    "roce_average_value": {
+      "value": 12.155297,
+      "unit": "%",
+      "label": "ROCE, 5-year average",
+      "display": "12.2%"
+    },
+    "margin_stability_value": {
+      "value": 2.453509,
+      "unit": "pts",
+      "label": "EBITDA margin std dev, 5 years",
+      "display": "2.5 pts"
+    },
+    "cash_conversion_average_value": {
+      "value": 1.089139,
+      "unit": "x",
+      "label": "Cash conversion, 5-year average",
+      "display": "1.09x"
+    },
+    "debt_to_equity_value": {
+      "value": 0.000957,
+      "unit": "x",
+      "label": "Debt / equity, as scored",
+      "display": "0.00x"
+    },
+    "interest_coverage_value": {
+      "value": 61.953917,
+      "unit": "x",
+      "label": "Interest coverage, as scored",
+      "display": "62.0x"
+    },
+    "pe_vs_own_history_value": {
+      "value": -14.123716,
+      "unit": "%",
+      "label": "P/E premium to own 5-year average",
+      "display": "-14%",
+      "note": "P/E 29.2x against a 5-year average of 34.0x: -14% is at most -10% -> 10"
+    },
+    "dcf_gap_value": {
+      "value": -57.364785,
+      "unit": "%",
+      "label": "DCF gap used in the valuation pillar",
+      "display": "-57%",
+      "note": "-57% is below -15% -> 1 (consolidated DCF, base case)"
+    },
+    "g_implied": {
+      "value": 13.024282,
+      "unit": "%",
+      "label": "Growth implied by the P/E (value driver)",
+      "display": "13.0%",
+      "formula": "(P/E x r - 1) / (P/E - 1/ROE)",
+      "note": "g_implied = (P/E x r - 1) / (P/E - 1/ROE) = 13.0% from P/E 29.2x, r 13.1%, ROE 13.4% (5-year average); achieved 11.6% over FY17-FY26: gap +1.4 is at most +3.0 -> 4"
+    },
+    "g_implied_gap": {
+      "value": 1.389903,
+      "unit": "pts",
+      "label": "g_implied minus achieved long-run revenue CAGR",
+      "display": "1.4 pts"
+    },
+    "g_implied_roe_used": {
+      "value": 13.426026,
+      "unit": "%",
+      "label": "ROE used for g_implied (5-year average, capped)",
+      "display": "13.4%"
+    },
+    "pe_reported": {
+      "value": 29.181512,
+      "unit": "x",
+      "label": "P/E as reported",
+      "display": "29.2x"
+    },
+    "pe_excl_exceptionals": {
+      "value": 29.181512,
+      "unit": "x",
+      "label": "P/E excluding exceptional items",
+      "display": "29.2x"
+    },
+    "flag_profit_without_cash_ocf_sum": {
+      "value": 52081.0,
+      "unit": "Rs cr",
+      "label": "Profit without cash: ocf sum",
+      "display": "₹52,081 cr"
+    },
+    "flag_profit_without_cash_net_profit_sum": {
+      "value": 42667.9,
+      "unit": "Rs cr",
+      "label": "Profit without cash: net profit sum",
+      "display": "₹42,668 cr"
+    },
+    "flag_profit_without_cash_pooled_conversion": {
+      "value": 1.221,
+      "unit": "x",
+      "label": "Profit without cash: pooled conversion",
+      "display": "1.22x"
+    },
+    "flag_shrinking_margins_decline_points": {
+      "value": -0.66,
+      "unit": "pts",
+      "label": "Shrinking margins: decline points",
+      "display": "-0.7 pts"
+    },
+    "flag_growth_slowing_threshold": {
+      "value": 7.84,
+      "unit": "%",
+      "label": "Growth slowing: threshold",
+      "display": "7.8%"
+    },
+    "flag_receivables_piling_up_rise_days": {
+      "value": -1.2,
+      "unit": "days",
+      "label": "Receivables piling up: rise days",
+      "display": "-1 days"
+    }
+  },
+  "numbers": {
+    "price": 13625.0,
+    "market_cap": 428370.0,
+    "week52_high": 17292.0,
+    "week52_low": 11170.0,
+    "revenue_fy22": 88329.8,
+    "ebitda_fy22": 5752.0,
+    "net_profit_fy22": 3879.5,
+    "operating_cash_flow_fy22": 1840.5,
+    "capex_fy22": 2987.2,
+    "total_equity_fy22": 55333.5,
+    "total_debt_fy22": 425.5,
+    "cash_fy22": 3042.2,
+    "investments_fy22": 42034.7,
+    "shares_outstanding_fy22": 30.21,
+    "revenue_fy23": 118409.9,
+    "ebitda_fy23": 13121.5,
+    "net_profit_fy23": 8263.7,
+    "operating_cash_flow_fy23": 10814.6,
+    "capex_fy23": 20246.7,
+    "total_equity_fy23": 74600.2,
+    "total_debt_fy23": 1247.6,
+    "cash_fy23": 2748.5,
+    "investments_fy23": 49184.3,
+    "shares_outstanding_fy23": 30.21,
+    "revenue_fy24": 141858.2,
+    "ebitda_fy24": 18626.3,
+    "net_profit_fy24": 13488.2,
+    "operating_cash_flow_fy24": 16801.1,
+    "capex_fy24": 8771.0,
+    "total_equity_fy24": 85636.0,
+    "total_debt_fy24": 118.6,
+    "cash_fy24": 2827.4,
+    "investments_fy24": 57296.0,
+    "shares_outstanding_fy24": 31.44,
+    "revenue_fy25": 152913.0,
+    "ebitda_fy25": 20223.6,
+    "net_profit_fy25": 14500.2,
+    "operating_cash_flow_fy25": 16180.0,
+    "capex_fy25": 10920.3,
+    "total_equity_fy25": 96239.9,
+    "total_debt_fy25": 87.0,
+    "cash_fy25": 552.9,
+    "investments_fy25": 66265.4,
+    "shares_outstanding_fy25": 31.44,
+    "revenue_fy26": 183316.0,
+    "ebitda_fy26": 21530.1,
+    "net_profit_fy26": 14679.5,
+    "operating_cash_flow_fy26": 19099.9,
+    "capex_fy26": 10191.6,
+    "total_equity_fy26": 107156.3,
+    "total_debt_fy26": 102.5,
+    "cash_fy26": 1580.0,
+    "investments_fy26": 76838.5,
+    "treasury_investments_fy26": 59001.0,
+    "shares_outstanding_fy26": 31.44,
+    "beta_raw": 1.130032,
+    "beta_adjusted": 1.087122,
+    "revenue_cagr_full": 11.634379,
+    "profit_cagr_full": 7.73191,
+    "revenue_cagr_3y": 15.679487,
+    "profit_cagr_3y": 21.104403,
+    "eps_cagr_3y": 19.504423,
+    "revenue_cagr_5y": 21.107623,
+    "profit_cagr_5y": 27.315569,
+    "eps_cagr_5y": 26.303294,
+    "revenue_growth_1y": 19.882548,
+    "ebitda_margin_fy22": 6.511959,
+    "net_margin_fy22": 4.392062,
+    "roe_fy22": 7.195312,
+    "roce_fy22": 5.31394,
+    "debt_to_equity_fy22": 0.00769,
+    "interest_coverage_fy22": 23.404423,
+    "net_debt_fy22": -2616.7,
+    "cash_conversion_fy22": 0.474417,
+    "free_cash_flow_fy22": -1146.7,
+    "debtor_days_fy22": 8.407044,
+    "eps_fy22": 128.417742,
+    "historical_pe_fy22": 58.880493,
+    "historical_pe_clean_fy22": 58.880493,
+    "ebitda_margin_fy23": 11.081421,
+    "net_margin_fy23": 6.978893,
+    "roe_fy23": 12.719872,
+    "roce_fy23": 10.910666,
+    "debt_to_equity_fy23": 0.016724,
+    "interest_coverage_fy23": 32.800238,
+    "net_debt_fy23": -1500.9,
+    "cash_conversion_fy23": 1.308687,
+    "free_cash_flow_fy23": -9432.1,
+    "debtor_days_fy23": 10.125437,
+    "eps_fy23": 273.541874,
+    "historical_pe_fy23": 30.314006,
+    "historical_pe_clean_fy23": 30.314006,
+    "ebitda_margin_fy24": 13.130224,
+    "net_margin_fy24": 9.508227,
+    "roe_fy24": 16.835397,
+    "roce_fy24": 15.591583,
+    "debt_to_equity_fy24": 0.001385,
+    "interest_coverage_fy24": 69.0625,
+    "net_debt_fy24": -2708.8,
+    "cash_conversion_fy24": 1.245615,
+    "free_cash_flow_fy24": 8030.1,
+    "debtor_days_fy24": 11.827529,
+    "eps_fy24": 429.013995,
+    "historical_pe_fy24": 29.370487,
+    "historical_pe_clean_fy24": 29.370487,
+    "ebitda_margin_fy25": 13.22556,
+    "net_margin_fy25": 9.482647,
+    "roe_fy25": 15.945158,
+    "roce_fy25": 15.172709,
+    "debt_to_equity_fy25": 0.000904,
+    "interest_coverage_fy25": 75.259526,
+    "net_debt_fy25": -465.9,
+    "cash_conversion_fy25": 1.115847,
+    "free_cash_flow_fy25": 5259.7,
+    "debtor_days_fy25": 15.610121,
+    "eps_fy25": 461.20229,
+    "historical_pe_fy25": 24.982855,
+    "historical_pe_clean_fy25": 24.982855,
+    "ebitda_margin_fy26": 11.744801,
+    "net_margin_fy26": 8.007757,
+    "roe_fy26": 14.43439,
+    "roce_fy26": 13.787587,
+    "debt_to_equity_fy26": 0.000957,
+    "interest_coverage_fy26": 61.953917,
+    "net_debt_fy26": -1477.5,
+    "cash_conversion_fy26": 1.301127,
+    "free_cash_flow_fy26": 8908.3,
+    "debtor_days_fy26": 10.636442,
+    "eps_fy26": 466.905216,
+    "historical_pe_fy26": 26.356527,
+    "historical_pe_clean_fy26": 26.356527,
+    "pe": 29.181512,
+    "pe_clean": 29.181512,
+    "ev_ebitda": 19.827706,
+    "pb": 3.997618,
+    "dividend_yield": 1.027523,
+    "fair_value_bear": 3834.797452,
+    "fair_value_base": 5809.048017,
+    "fair_value_bull": 8568.230879,
+    "upside_base": -57.364785,
+    "discount_rate": 13.126822,
+    "riskless_rate": 5.43,
+    "government_bond_yield": 7.3,
+    "country_default_spread": 1.87,
+    "equity_risk_premium": 7.08,
+    "terminal_growth": 5.5,
+    "dcf_start_growth": 20.0,
+    "dcf_fade_to_growth": 10.0,
+    "fcf_margin": 3.165413,
+    "ebit_margin": 7.478747,
+    "tax_rate": 22.028827,
+    "ronic": 12.155297,
+    "terminal_value_share": 55.875066,
+    "enterprise_value": 122157.969642,
+    "dcf_net_debt": -60478.5,
+    "equity_value": 182636.469642,
+    "implied_discount_rate": 8.208762,
+    "implied_beta": 0.39248,
+    "runway_recent_growth": 21.107623,
+    "runway_recent_years": 15.635447,
+    "runway_long_run_growth": 11.634379,
+    "own_average_pe": 33.980874,
+    "score_overall": 6.6,
+    "score_growth": 5.5,
+    "weight_growth": 20.0,
+    "score_item_revenue_cagr_full": 7.0,
+    "score_item_profit_cagr_full": 4.0,
+    "score_quality": 5.0,
+    "weight_quality": 25.0,
+    "score_item_roe_average": 4.0,
+    "score_item_roce_average": 4.0,
+    "score_item_margin_stability": 7.0,
+    "score_balance_sheet": 10.0,
+    "weight_balance_sheet": 20.0,
+    "score_item_debt_to_equity": 10.0,
+    "score_item_interest_coverage": 10.0,
+    "score_item_cash_conversion_average": 10.0,
+    "score_valuation": 5.0,
+    "weight_valuation": 25.0,
+    "score_item_dcf_gap": 1.0,
+    "score_item_implied_growth": 4.0,
+    "score_item_pe_vs_own_history": 10.0,
+    "score_red_flags": 10.0,
+    "weight_red_flags": 10.0,
+    "roe_average_value": 13.426026,
+    "roce_average_value": 12.155297,
+    "margin_stability_value": 2.453509,
+    "cash_conversion_average_value": 1.089139,
+    "debt_to_equity_value": 0.000957,
+    "interest_coverage_value": 61.953917,
+    "pe_vs_own_history_value": -14.123716,
+    "dcf_gap_value": -57.364785,
+    "g_implied": 13.024282,
+    "g_implied_gap": 1.389903,
+    "g_implied_roe_used": 13.426026,
+    "pe_reported": 29.181512,
+    "pe_excl_exceptionals": 29.181512,
+    "flag_profit_without_cash_ocf_sum": 52081.0,
+    "flag_profit_without_cash_net_profit_sum": 42667.9,
+    "flag_profit_without_cash_pooled_conversion": 1.221,
+    "flag_shrinking_margins_decline_points": -0.66,
+    "flag_growth_slowing_threshold": 7.84,
+    "flag_receivables_piling_up_rise_days": -1.2
+  },
+  "text": {
+    "implied_growth_start_nm": "Starting growth implied by the price (DCF): n/m - even starting from 60% growth the projection is worth less than 13,625, so no growth rate in range explains the price. Note that every projected year is capped at 20% by growth_cap, so raising the starting figure past that changes nothing: the gap is in the cash flow margin or the balance sheet, not in growth",
+    "runway_long_run_years_nm": "Years of growth the price needs, long-run pace (full-file CAGR), FY17-FY26: n/m - no runway reaches 13,625: 11.6% growth is below the 13.1% discount rate, so each further year adds less than the one before and the value converges to a ceiling of about 9,144 a share. The gap is in the cash flow margin or the balance sheet, not the length of the runway",
+    "peers_used": "none",
+    "peers_unavailable": "M&M: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for M&M inside.; HYUNDAI: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for HYUNDAI inside.; BAJAJ-AUTO: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for BAJAJ-AUTO inside.",
+    "score_item_pe_vs_peers_nm": "Score: P/E vs peer median: n/m - dropped: no peer median P/E (fewer than the minimum number of peers with data)",
+    "flag_profit_without_cash": "Profit without cash [clear, medium]: Operating cash flow of Rs 52,081 cr against net profit of Rs 42,668 cr over FY24-FY26, 1.22x (by year: 1.25x (FY24), 1.12x (FY25), 1.30x (FY26)); the limit is 0.70x.",
+    "flag_rising_debt": "Rising debt [clear, medium]: Debt / equity is 0.00x in FY26, from 0.00x in FY24; below the 0.25x level at which a rise is worth flagging.",
+    "flag_weak_interest_cover": "Weak interest cover [clear, high]: EBIT covers interest 62.0x in FY26; the limit is 3.0x.",
+    "flag_shrinking_margins": "Shrinking margins [clear, medium]: EBITDA margin went from 11.1% in FY23 to 11.7% in FY26 (+0.7 points); the limit is a fall of 3.0 points.",
+    "flag_growth_slowing": "Growth slowing [clear, medium]: Revenue grew 19.9% in FY25-FY26, against its 3-year CAGR (FY23-FY26) of 15.7%, used instead of the 5-year one because that window starts in an abnormal year; the limit is 50% of it, 7.8%.",
+    "flag_expensive_vs_peers": "Expensive vs peers [not_evaluated, medium]: Not evaluated: no peer median P/E (fewer than 2 peers with usable data).",
+    "flag_receivables_piling_up": "Receivables piling up [clear, medium]: Debtor days went from 12 in FY24 to 11 in FY26 (-1); the limit is a rise of 20 days in 2 years.",
+    "flag_low_return_on_capital": "Low return on capital [clear, medium]: ROCE of 13.8% in FY26 against a discount rate of 13.1% (pre-tax ROCE against a cost of equity, so this test is lenient).",
+    "company_name": "Maruti Suzuki India Ltd",
+    "sector": "auto",
+    "peer_group_configured": "M&M, HYUNDAI, BAJAJ-AUTO",
+    "data_source": "Maruti Suzuki.xlsx (Screener.in export, downloaded 2026-12-08)",
+    "upside_source": "consolidated DCF, base case",
+    "caveat_1": "MARUTI",
+    "caveat_2": "HYUNDAI",
+    "valuation_note_1": "Years left out of the free cash flow margin: FY23 (4.2x depreciation)",
+    "valuation_note_2": "Growth fades from 21.1% (its own FY21-FY26 CAGR) to 10.0% (the auto industry figure) over 5 years, then to 5.5% over the following 5",
+    "valuation_note_3": "Return on new capital fades from 13.8% to 12.2% across the fade stage (RONIC = average ROCE over 5 years, 12.2%, capped at 25%)",
+    "data_warning_derived_capex_is_plausible": "Derived capex does not look like capital spending in FY23 (4.2x depreciation). The asset base moved for an accounting reason (leases arriving on the balance sheet, a revaluation, an acquisition, a disposal) rather than cash being spent, so free cash flow for those years should not be averaged into a projection.",
+    "data_warning_growth_base_year_is_normal": "The 5-year CAGR is measured from FY21, and its revenue was -18% below the FY19 peak; the 5-year CAGR of 21.1% is 9.5 points above the 11.6% measured over the whole file. Growth rates from that window are flattered; the long-run figures are the safer basis.",
+    "business_snapshot": "Maruti Suzuki is India's largest passenger car maker and a subsidiary of Suzuki Motor Corporation of Japan. It sells a wide range of small cars, sedans and SUVs through the largest dealer and service network in the country, and exports a growing share of its output. It holds a large cash and investment balance and carries almost no debt.",
+    "business_risk_1": "Competition in SUVs and EVs - rivals have taken share in SUVs and electric vehicles, segments where Maruti entered later.",
+    "business_risk_2": "Cyclical demand - car sales depend on interest rates, fuel prices and consumer confidence.",
+    "business_risk_3": "Royalty and parent dependence - it relies on Suzuki for technology and pays it royalties, which affects margins.",
+    "verdict_reason": "Hold: no Avoid test is met; not a Buy because the overall score 6.6/10 is below 7.5, pulled down by quality pillar 5/10 (ROE (13.4% 5-year average; 4/10), ROCE (12.2% 5-year average; 4/10)); growth pillar 5.5/10 (profit growth (7.7% full-file CAGR; 4/10)); and the valuation pillar 5/10 is below 6, held back by DCF upside (-57% to the base-case value; 1/10), implied growth vs achieved (the P/E implies 13.0% growth against 11.6% achieved; 4/10). In its favour: P/E vs own history (29.2x against its 5-year average of 34.0x; 10/10)."
+  }
+}

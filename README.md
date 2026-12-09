@@ -6,10 +6,10 @@ source; the AI model only writes the prose around those numbers.
 
 See `PLAN.md` for the full build plan and `NOTES.md` for the design decisions.
 
-**Status: Steps 2, 3 and 4 built** — all 10 test companies load, pass
-validation, compute every ratio, and produce a DCF fair value range with a
-sensitivity grid. Steps 5–9 to come. See the limitations below: the valuation
-assumptions still need setting.
+**Status:** memos for all 10 companies are in `results/`, with 0
+unverified numbers. Narrative drafted by Claude via the answers interface and
+verified by the same checkers; the direct API path is implemented and tested,
+and needs an API key with credit.
 
 ---
 

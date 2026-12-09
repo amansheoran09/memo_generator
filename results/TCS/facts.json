@@ -1,0 +1,2104 @@
+{
+  "ticker": "TCS",
+  "company_name": "Tata Consultancy Services Ltd",
+  "generated_on": "2026-12-09",
+  "units_note": "Values are in the unit given with each fact. Ratios held as fractions elsewhere are stored here as percentages (unit '%'), as the memo prints them.",
+  "locked": {
+    "company_name": "Tata Consultancy Services Ltd",
+    "ticker": "TCS",
+    "price": 2667.1,
+    "price_as_of": "2026-12-08",
+    "fair_value_bear": 1625.5,
+    "fair_value_base": 2440.24,
+    "fair_value_bull": 3752.7,
+    "upside": -8.51,
+    "upside_source": "consolidated DCF, base case",
+    "upside_label": "-9% on our conservative DCF (one of four valuation signals)",
+    "overall_score": 8.34,
+    "verdict": "Buy",
+    "verdict_rule": "overall >= 7.5 and valuation >= 6",
+    "verdict_reason": "Buy because the overall score is 8.34/10 (at least 7.5) and the valuation pillar 7.75/10 (at least 6). Driven by P/E vs own history (19.6x against its 5-year average of 27.7x; 10/10), P/E vs peers (19.6x against a peer median of 21.8x; 10/10). Held back by DCF upside (-9% to the base-case value; 4/10).",
+    "display": {
+      "price": "₹2,667.10",
+      "fair_value_bear": "₹1,625.50",
+      "fair_value_base": "₹2,440.24",
+      "fair_value_bull": "₹3,752.70",
+      "overall_score": "8.34/10"
+    }
+  },
+  "must_mention": [],
+  "flags": [
+    {
+      "rule": "profit_without_cash",
+      "name": "Profit without cash",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Operating cash flow of Rs 145,340 cr against net profit of Rs 143,671 cr over FY24-FY26, 1.01x (by year: 0.97x (FY24), 1.01x (FY25), 1.06x (FY26)); the limit is 0.70x.",
+      "facts": {
+        "FY24": "cash_conversion_fy24",
+        "FY25": "cash_conversion_fy25",
+        "FY26": "cash_conversion_fy26",
+        "ocf_sum": "flag_profit_without_cash_ocf_sum",
+        "net_profit_sum": "flag_profit_without_cash_net_profit_sum",
+        "pooled_conversion": "flag_profit_without_cash_pooled_conversion"
+      }
+    },
+    {
+      "rule": "rising_debt",
+      "name": "Rising debt",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Debt / equity is 0.11x in FY26, from 0.09x in FY24; below the 0.25x level at which a rise is worth flagging.",
+      "facts": {
+        "debt_to_equity_FY26": "debt_to_equity_fy26",
+        "debt_to_equity_FY24": "debt_to_equity_fy24"
+      }
+    },
+    {
+      "rule": "weak_interest_cover",
+      "name": "Weak interest cover",
+      "status": "clear",
+      "severity": "high",
+      "reason": "EBIT covers interest 54.5x in FY26; the limit is 3.0x.",
+      "facts": {
+        "interest_coverage_FY26": "interest_coverage_fy26"
+      }
+    },
+    {
+      "rule": "shrinking_margins",
+      "name": "Shrinking margins",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "EBITDA margin went from 26.3% in FY23 to 27.1% in FY26 (+0.8 points); the limit is a fall of 3.0 points.",
+      "facts": {
+        "ebitda_margin_FY23": "ebitda_margin_fy23",
+        "ebitda_margin_FY26": "ebitda_margin_fy26",
+        "decline_points": "flag_shrinking_margins_decline_points"
+      }
+    },
+    {
+      "rule": "growth_slowing",
+      "name": "Growth slowing",
+      "status": "triggered",
+      "severity": "medium",
+      "reason": "Revenue grew 4.6% in FY25-FY26, against its 5-year CAGR (FY21-FY26) of 10.2%; the limit is 50% of it, 5.1%.",
+      "facts": {
+        "revenue_growth_1y": "revenue_growth_1y",
+        "revenue_cagr_5y": "revenue_cagr_5y",
+        "threshold": "flag_growth_slowing_threshold"
+      }
+    },
+    {
+      "rule": "expensive_vs_peers",
+      "name": "Expensive vs peers",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "P/E of 19.6x is -10% against the peer median of 21.8x; the limit is +30%.",
+      "facts": {
+        "own_pe": "pe_excl_exceptionals",
+        "median_peer_pe": "peer_median_pe",
+        "premium": "premium_to_peer_pe"
+      }
+    },
+    {
+      "rule": "receivables_piling_up",
+      "name": "Receivables piling up",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Debtor days went from 81 in FY24 to 93 in FY26 (+11); the limit is a rise of 20 days in 2 years.",
+      "facts": {
+        "debtor_days_FY24": "debtor_days_fy24",
+        "debtor_days_FY26": "debtor_days_fy26",
+        "rise_days": "flag_receivables_piling_up_rise_days"
+      }
+    },
+    {
+      "rule": "low_return_on_capital",
+      "name": "Low return on capital",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "ROCE of 56.4% in FY26 against a discount rate of 11.4% (pre-tax ROCE against a cost of equity, so this test is lenient).",
+      "facts": {
+        "roce_FY26": "roce_fy26",
+        "discount_rate": "discount_rate"
+      }
+    }
+  ],
+  "facts": {
+    "price": {
+      "value": 2667.100098,
+      "unit": "Rs",
+      "label": "Share price",
+      "display": "₹2,667.10",
+      "period": "2026-12-08",
+      "source": "Yahoo Finance via cache, symbol TCS.NS"
+    },
+    "market_cap": {
+      "value": 964983.486333,
+      "unit": "Rs cr",
+      "label": "Market cap",
+      "display": "₹9,64,983 cr",
+      "period": "2026-12-08",
+      "source": "Yahoo Finance via cache, symbol TCS.NS"
+    },
+    "week52_high": {
+      "value": 3324.899902,
+      "unit": "Rs",
+      "label": "52-week high",
+      "display": "₹3,324.90",
+      "source": "Yahoo Finance via cache, symbol TCS.NS"
+    },
+    "week52_low": {
+      "value": 1982.599976,
+      "unit": "Rs",
+      "label": "52-week low",
+      "display": "₹1,982.60",
+      "source": "Yahoo Finance via cache, symbol TCS.NS"
+    },
+    "revenue_fy22": {
+      "value": 191754.0,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹1,91,754 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "ebitda_fy22": {
+      "value": 53057.0,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹53,057 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "net_profit_fy22": {
+      "value": 38327.0,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹38,327 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy22": {
+      "value": 39949.0,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹39,949 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "capex_fy22": {
+      "value": 5160.0,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹5,160 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "total_equity_fy22": {
+      "value": 89139.0,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹89,139 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "total_debt_fy22": {
+      "value": 7818.0,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹7,818 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "cash_fy22": {
+      "value": 18221.0,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹18,221 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "investments_fy22": {
+      "value": 30485.0,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹30,485 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy22": {
+      "value": 365.91,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "365.91 cr shares",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "revenue_fy23": {
+      "value": 225458.0,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹2,25,458 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "ebitda_fy23": {
+      "value": 59259.0,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹59,259 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "net_profit_fy23": {
+      "value": 42147.0,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹42,147 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy23": {
+      "value": 41965.0,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹41,965 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "capex_fy23": {
+      "value": 4268.0,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹4,268 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "total_equity_fy23": {
+      "value": 90424.0,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹90,424 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "total_debt_fy23": {
+      "value": 7688.0,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹7,688 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "cash_fy23": {
+      "value": 11032.0,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹11,032 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "investments_fy23": {
+      "value": 37163.0,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹37,163 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy23": {
+      "value": 365.91,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "365.91 cr shares",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "revenue_fy24": {
+      "value": 240893.0,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹2,40,893 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "ebitda_fy24": {
+      "value": 64296.0,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹64,296 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "net_profit_fy24": {
+      "value": 45908.0,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹45,908 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy24": {
+      "value": 44338.0,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹44,338 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "capex_fy24": {
+      "value": 4404.0,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹4,404 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "total_equity_fy24": {
+      "value": 90489.0,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹90,489 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "total_debt_fy24": {
+      "value": 8021.0,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹8,021 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "cash_fy24": {
+      "value": 13286.0,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹13,286 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "investments_fy24": {
+      "value": 31762.0,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹31,762 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy24": {
+      "value": 361.81,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "361.81 cr shares",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "revenue_fy25": {
+      "value": 255324.0,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹2,55,324 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "ebitda_fy25": {
+      "value": 67407.0,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹67,407 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "net_profit_fy25": {
+      "value": 48553.0,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹48,553 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy25": {
+      "value": 48908.0,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹48,908 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "capex_fy25": {
+      "value": 8673.0,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹8,673 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "total_equity_fy25": {
+      "value": 94756.0,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹94,756 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "total_debt_fy25": {
+      "value": 9392.0,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹9,392 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "cash_fy25": {
+      "value": 15463.0,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹15,463 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "investments_fy25": {
+      "value": 30964.0,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹30,964 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy25": {
+      "value": 361.81,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "361.81 cr shares",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "revenue_fy26": {
+      "value": 267021.0,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹2,67,021 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "ebitda_fy26": {
+      "value": 72398.0,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹72,398 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "net_profit_fy26": {
+      "value": 49210.0,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹49,210 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy26": {
+      "value": 52094.0,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹52,094 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "capex_fy26": {
+      "value": 14969.0,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹14,969 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "total_equity_fy26": {
+      "value": 107240.0,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹1,07,240 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "total_debt_fy26": {
+      "value": 11283.0,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹11,283 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "cash_fy26": {
+      "value": 12908.0,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹12,908 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "investments_fy26": {
+      "value": 33988.0,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹33,988 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy26": {
+      "value": 361.81,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "361.81 cr shares",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "beta_raw": {
+      "value": 0.774454,
+      "unit": "x",
+      "label": "Beta (raw)",
+      "display": "0.77x",
+      "period": "3y weekly returns",
+      "source": "weekly returns over 3 years against Nifty 50 (^NSEI); company prices via cache, index via cache",
+      "formula": "covariance(company returns, index returns) / variance(index returns)"
+    },
+    "beta_adjusted": {
+      "value": 0.848884,
+      "unit": "x",
+      "label": "Beta (Blume adjusted)",
+      "display": "0.85x",
+      "period": "3y weekly returns",
+      "source": "weekly returns over 3 years against Nifty 50 (^NSEI); company prices via cache, index via cache",
+      "formula": "0.67 x raw beta + 0.33 (Blume adjustment towards 1)"
+    },
+    "revenue_cagr_full": {
+      "value": 9.502479,
+      "unit": "%",
+      "label": "Revenue CAGR 9y (full file)",
+      "display": "9.5%",
+      "period": "FY17-FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY17, downloaded 2026-12-08; Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY17) ^ (1/9.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_full": {
+      "value": 7.215002,
+      "unit": "%",
+      "label": "Net profit CAGR 9y (full file)",
+      "display": "7.2%",
+      "period": "FY17-FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY17, downloaded 2026-12-08; Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY17) ^ (1/9.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_cagr_3y": {
+      "value": 5.800488,
+      "unit": "%",
+      "label": "Revenue CAGR 3y",
+      "display": "5.8%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_3y": {
+      "value": 5.298888,
+      "unit": "%",
+      "label": "Net profit CAGR 3y",
+      "display": "5.3%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "eps_cagr_3y": {
+      "value": 5.69505,
+      "unit": "%",
+      "label": "EPS CAGR 3y",
+      "display": "5.7%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_cagr_5y": {
+      "value": 10.217969,
+      "unit": "%",
+      "label": "Revenue CAGR 5y",
+      "display": "10.2%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_5y": {
+      "value": 8.699174,
+      "unit": "%",
+      "label": "Net profit CAGR 5y",
+      "display": "8.7%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "eps_cagr_5y": {
+      "value": 9.181638,
+      "unit": "%",
+      "label": "EPS CAGR 5y",
+      "display": "9.2%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_growth_1y": {
+      "value": 4.581238,
+      "unit": "%",
+      "label": "Revenue growth, last year",
+      "display": "4.6%",
+      "period": "FY25-FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08; Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(Revenue this year - Revenue last year) / Revenue last year x 100, both annualised"
+    },
+    "ebitda_margin_fy22": {
+      "value": 27.669305,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "27.7%",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy22": {
+      "value": 19.987588,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "20.0%",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy22": {
+      "value": 43.659581,
+      "unit": "%",
+      "label": "ROE",
+      "display": "43.7%",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY21 and FY22 equity)"
+    },
+    "roce_fy22": {
+      "value": 49.9737,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "50.0%",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy22": {
+      "value": 0.087706,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.09x",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy22": {
+      "value": 61.802296,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "61.8x",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy22": {
+      "value": -10403.0,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹10,403 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 10,403 cr rather than net debt"
+    },
+    "cash_conversion_fy22": {
+      "value": 1.04232,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.04x",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy22": {
+      "value": 34789.0,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹34,789 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy22": {
+      "value": 79.58452,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "80 days",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy22": {
+      "value": 104.744336,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹104.74",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy22": {
+      "value": 35.705511,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "35.7x",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy22": {
+      "value": 35.705511,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "35.7x",
+      "period": "FY22",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy23": {
+      "value": 26.283831,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "26.3%",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy23": {
+      "value": 18.693947,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "18.7%",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy23": {
+      "value": 46.94397,
+      "unit": "%",
+      "label": "ROE",
+      "display": "46.9%",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY22 and FY23 equity)"
+    },
+    "roce_fy23": {
+      "value": 55.2807,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "55.3%",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy23": {
+      "value": 0.085022,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.09x",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy23": {
+      "value": 69.623877,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "69.6x",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy23": {
+      "value": -3344.0,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹3,344 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 3,344 cr rather than net debt"
+    },
+    "cash_conversion_fy23": {
+      "value": 0.995682,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.00x",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy23": {
+      "value": 37697.0,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹37,697 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy23": {
+      "value": 80.87187,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "81 days",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy23": {
+      "value": 115.184062,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹115.18",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy23": {
+      "value": 27.832844,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "27.8x",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy23": {
+      "value": 27.832844,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "27.8x",
+      "period": "FY23",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy24": {
+      "value": 26.690688,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "26.7%",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy24": {
+      "value": 19.057424,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "19.1%",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy24": {
+      "value": 50.751466,
+      "unit": "%",
+      "label": "ROE",
+      "display": "50.8%",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY23 and FY24 equity)"
+    },
+    "roce_fy24": {
+      "value": 60.208101,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "60.2%",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy24": {
+      "value": 0.088641,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.09x",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy24": {
+      "value": 76.235219,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "76.2x",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy24": {
+      "value": -5265.0,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹5,265 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 5,265 cr rather than net debt"
+    },
+    "cash_conversion_fy24": {
+      "value": 0.965801,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "0.97x",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy24": {
+      "value": 39934.0,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹39,934 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy24": {
+      "value": 81.179632,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "81 days",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy24": {
+      "value": 126.884276,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹126.88",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy24": {
+      "value": 30.549885,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "30.5x",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy24": {
+      "value": 30.549885,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "30.5x",
+      "period": "FY24",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy25": {
+      "value": 26.400573,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "26.4%",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy25": {
+      "value": 19.01623,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "19.0%",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy25": {
+      "value": 52.420308,
+      "unit": "%",
+      "label": "ROE",
+      "display": "52.4%",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY24 and FY25 equity)"
+    },
+    "roce_fy25": {
+      "value": 59.689096,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "59.7%",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy25": {
+      "value": 0.099118,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.10x",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy25": {
+      "value": 78.096734,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "78.1x",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy25": {
+      "value": -6071.0,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹6,071 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 6,071 cr rather than net debt"
+    },
+    "cash_conversion_fy25": {
+      "value": 1.007312,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.01x",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy25": {
+      "value": 40235.0,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹40,235 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy25": {
+      "value": 84.409574,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "84 days",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy25": {
+      "value": 134.194743,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹134.19",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy25": {
+      "value": 26.872513,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "26.9x",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy25": {
+      "value": 26.872513,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "26.9x",
+      "period": "FY25",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy26": {
+      "value": 27.113223,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "27.1%",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy26": {
+      "value": 18.429262,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "18.4%",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy26": {
+      "value": 48.723737,
+      "unit": "%",
+      "label": "ROE",
+      "display": "48.7%",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY25 and FY26 equity)"
+    },
+    "roce_fy26": {
+      "value": 56.39243,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "56.4%",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy26": {
+      "value": 0.105213,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.11x",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy26": {
+      "value": 54.472698,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "54.5x",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy26": {
+      "value": -1625.0,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹1,625 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 1,625 cr rather than net debt"
+    },
+    "cash_conversion_fy26": {
+      "value": 1.058606,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.06x",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy26": {
+      "value": 37125.0,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹37,125 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy26": {
+      "value": 92.560548,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "93 days",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy26": {
+      "value": 136.010613,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹136.01",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy26": {
+      "value": 17.343499,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "17.3x",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy26": {
+      "value": 17.343499,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "17.3x",
+      "period": "FY26",
+      "source": "Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "pe": {
+      "value": 19.6095,
+      "unit": "x",
+      "label": "P/E",
+      "display": "19.6x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; earnings: Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / Net Profit"
+    },
+    "pe_clean": {
+      "value": 19.6095,
+      "unit": "x",
+      "label": "P/E excl. exceptionals",
+      "display": "19.6x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; earnings: Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / (Net Profit - Exceptional Items)",
+      "note": "no exceptional items flagged, so the same as reported P/E"
+    },
+    "ev_ebitda": {
+      "value": 13.306424,
+      "unit": "x",
+      "label": "EV / EBITDA",
+      "display": "13.3x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; financials: Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(Market Cap + Debt - Cash + Minority Interest) / EBITDA"
+    },
+    "pb": {
+      "value": 8.998354,
+      "unit": "x",
+      "label": "P/B",
+      "display": "9.0x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; book value: Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / Shareholders' Equity"
+    },
+    "dividend_yield": {
+      "value": 4.126495,
+      "unit": "%",
+      "label": "Dividend yield",
+      "display": "4.1%",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; dividend: Screener.in export 'TCS.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Dividend Amount / Market Cap x 100"
+    },
+    "fair_value_bear": {
+      "value": 1625.499443,
+      "unit": "Rs",
+      "label": "Fair value per share, bear case",
+      "display": "₹1,625.50",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "fair_value_base": {
+      "value": 2440.239322,
+      "unit": "Rs",
+      "label": "Fair value per share, base case",
+      "display": "₹2,440.24",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "fair_value_bull": {
+      "value": 3752.697376,
+      "unit": "Rs",
+      "label": "Fair value per share, bull case",
+      "display": "₹3,752.70",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "upside_base": {
+      "value": -8.505897,
+      "unit": "%",
+      "label": "Upside to base-case fair value",
+      "display": "-9%",
+      "source": "Step 4 DCF (valuation.json)",
+      "formula": "Base fair value / price - 1"
+    },
+    "discount_rate": {
+      "value": 11.440101,
+      "unit": "%",
+      "label": "Cost of equity (base case)",
+      "display": "11.4%",
+      "source": "beta of 0.85 from 3y weekly returns, 0.67 x raw beta + 0.33 (Blume adjustment towards 1)",
+      "formula": "(bond yield - default spread) + beta x ERP"
+    },
+    "riskless_rate": {
+      "value": 5.43,
+      "unit": "%",
+      "label": "Riskless rupee rate",
+      "display": "5.4%",
+      "formula": "bond yield - default spread"
+    },
+    "government_bond_yield": {
+      "value": 7.3,
+      "unit": "%",
+      "label": "10-year G-sec yield",
+      "display": "7.3%",
+      "period": "2026-12",
+      "source": "India 10-year G-sec benchmark yield: 7.289% on 27 Nov 2026, around 7.38% after the RBI decision of 4 Dec 2026"
+    },
+    "country_default_spread": {
+      "value": 1.87,
+      "unit": "%",
+      "label": "India default spread",
+      "display": "1.9%",
+      "period": "2026-01",
+      "source": "Damodaran, India sovereign default spread (rating based)"
+    },
+    "equity_risk_premium": {
+      "value": 7.08,
+      "unit": "%",
+      "label": "Equity risk premium",
+      "display": "7.1%",
+      "period": "2026-01",
+      "source": "Damodaran, total equity risk premium for India - includes the country risk premium, which is why the default spread is removed from the bond yield above rather than added here",
+      "note": "July 2026 update not applied: likely small reduction in ERP; confirm from Damodaran's July country-risk spreadsheet"
+    },
+    "terminal_growth": {
+      "value": 5.5,
+      "unit": "%",
+      "label": "Terminal growth",
+      "display": "5.5%"
+    },
+    "dcf_start_growth": {
+      "value": 10.217969,
+      "unit": "%",
+      "label": "Revenue growth, first projected year",
+      "display": "10.2%"
+    },
+    "dcf_fade_to_growth": {
+      "value": 9.0,
+      "unit": "%",
+      "label": "Industry growth the projection fades to",
+      "display": "9.0%"
+    },
+    "fcf_margin": {
+      "value": 16.2204,
+      "unit": "%",
+      "label": "FCF margin (base)",
+      "display": "16.2%"
+    },
+    "ebit_margin": {
+      "value": 24.664894,
+      "unit": "%",
+      "label": "EBIT margin (base)",
+      "display": "24.7%"
+    },
+    "tax_rate": {
+      "value": 25.341745,
+      "unit": "%",
+      "label": "Tax rate (base)",
+      "display": "25.3%"
+    },
+    "ronic": {
+      "value": 25.0,
+      "unit": "%",
+      "label": "Return on new invested capital",
+      "display": "25.0%",
+      "source": "RONIC = average ROCE over 5 years, 56.3%, capped at 25%"
+    },
+    "terminal_value_share": {
+      "value": 57.774637,
+      "unit": "%",
+      "label": "Share of value in the terminal value",
+      "display": "57.8%"
+    },
+    "enterprise_value": {
+      "value": 881277.989025,
+      "unit": "Rs cr",
+      "label": "Enterprise value (base)",
+      "display": "₹8,81,278 cr"
+    },
+    "dcf_net_debt": {
+      "value": -1625.0,
+      "unit": "Rs cr",
+      "label": "Net debt used in the DCF (negative = net cash)",
+      "display": "-₹1,625 cr"
+    },
+    "equity_value": {
+      "value": 882902.989025,
+      "unit": "Rs cr",
+      "label": "Equity value (base)",
+      "display": "₹8,82,903 cr"
+    },
+    "implied_discount_rate": {
+      "value": 10.934577,
+      "unit": "%",
+      "label": "Cost of equity implied by the price",
+      "display": "10.9%"
+    },
+    "implied_beta": {
+      "value": 0.777483,
+      "unit": "x",
+      "label": "Beta implied by the price",
+      "display": "0.78x"
+    },
+    "implied_growth_start": {
+      "value": 14.387202,
+      "unit": "%",
+      "label": "Starting growth implied by the price (DCF)",
+      "display": "14.4%"
+    },
+    "implied_growth_average": {
+      "value": 9.296801,
+      "unit": "%",
+      "label": "10-year average growth implied by the price (DCF)",
+      "display": "9.3%"
+    },
+    "runway_recent_growth": {
+      "value": 10.217969,
+      "unit": "%",
+      "label": "Growth pace, recent pace (5y CAGR), FY21-FY26",
+      "display": "10.2%"
+    },
+    "runway_recent_years": {
+      "value": 6.480472,
+      "unit": "years",
+      "label": "Years of growth the price needs, recent pace (5y CAGR), FY21-FY26",
+      "display": "6.5 years"
+    },
+    "runway_long_run_growth": {
+      "value": 9.502479,
+      "unit": "%",
+      "label": "Growth pace, long-run pace (full-file CAGR), FY17-FY26",
+      "display": "9.5%"
+    },
+    "runway_long_run_years": {
+      "value": 8.070224,
+      "unit": "years",
+      "label": "Years of growth the price needs, long-run pace (full-file CAGR), FY17-FY26",
+      "display": "8.1 years"
+    },
+    "peer_pe_infy": {
+      "value": 16.832669,
+      "unit": "x",
+      "label": "Infosys Ltd P/E",
+      "display": "16.8x",
+      "period": "FY26",
+      "source": "Infosys.xlsx; price Yahoo Finance via cache, symbol INFY.NS"
+    },
+    "peer_ev_ebitda_infy": {
+      "value": 11.412696,
+      "unit": "x",
+      "label": "Infosys Ltd EV/EBITDA",
+      "display": "11.4x",
+      "period": "FY26",
+      "source": "Infosys.xlsx; price Yahoo Finance via cache, symbol INFY.NS"
+    },
+    "peer_roe_infy": {
+      "value": 31.207929,
+      "unit": "%",
+      "label": "Infosys Ltd ROE",
+      "display": "31.2%",
+      "period": "FY26"
+    },
+    "peer_revenue_cagr_3y_infy": {
+      "value": 6.770607,
+      "unit": "%",
+      "label": "Infosys Ltd revenue CAGR 3y",
+      "display": "6.8%",
+      "period": "FY26"
+    },
+    "peer_pe_ltim": {
+      "value": 26.810322,
+      "unit": "x",
+      "label": "LTM LTD P/E",
+      "display": "26.8x",
+      "period": "FY26",
+      "source": "LTM.xlsx; price Yahoo Finance via cache, symbol LTM.NS"
+    },
+    "peer_ev_ebitda_ltim": {
+      "value": 17.740692,
+      "unit": "x",
+      "label": "LTM LTD EV/EBITDA",
+      "display": "17.7x",
+      "period": "FY26",
+      "source": "LTM.xlsx; price Yahoo Finance via cache, symbol LTM.NS"
+    },
+    "peer_roe_ltim": {
+      "value": 21.480075,
+      "unit": "%",
+      "label": "LTM LTD ROE",
+      "display": "21.5%",
+      "period": "FY26"
+    },
+    "peer_revenue_cagr_3y_ltim": {
+      "value": 8.432522,
+      "unit": "%",
+      "label": "LTM LTD revenue CAGR 3y",
+      "display": "8.4%",
+      "period": "FY26"
+    },
+    "peer_median_pe": {
+      "value": 21.821495,
+      "unit": "x",
+      "label": "Peer median P/E",
+      "display": "21.8x"
+    },
+    "peer_median_ev_ebitda": {
+      "value": 14.576694,
+      "unit": "x",
+      "label": "Peer median EV/EBITDA",
+      "display": "14.6x"
+    },
+    "own_average_pe": {
+      "value": 27.66085,
+      "unit": "x",
+      "label": "Own 5-year average P/E, excluding exceptional items",
+      "display": "27.7x"
+    },
+    "premium_to_peer_pe": {
+      "value": -10.136773,
+      "unit": "%",
+      "label": "P/E premium to the peer median (excl. exceptionals)",
+      "display": "-10%"
+    },
+    "implied_value_peer_pe": {
+      "value": 2967.954958,
+      "unit": "Rs",
+      "label": "Value per share at the peer median P/E",
+      "display": "₹2,967.95"
+    },
+    "implied_value_peer_ev_ebitda": {
+      "value": 2921.280438,
+      "unit": "Rs",
+      "label": "Value per share at the peer median EV/EBITDA",
+      "display": "₹2,921.28"
+    },
+    "score_overall": {
+      "value": 8.3375,
+      "unit": "score /10",
+      "label": "Overall score",
+      "display": "8.34/10"
+    },
+    "score_growth": {
+      "value": 5.5,
+      "unit": "score /10",
+      "label": "Growth pillar score",
+      "display": "5.5/10"
+    },
+    "weight_growth": {
+      "value": 20.0,
+      "unit": "%",
+      "label": "Growth pillar weight",
+      "display": "20%"
+    },
+    "score_item_revenue_cagr_5y": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: Revenue CAGR 5y (FY21-FY26)",
+      "display": "7/10",
+      "note": "10.2% is at least 10.0% -> 7"
+    },
+    "score_item_profit_cagr_5y": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Score: Net profit CAGR 5y (FY21-FY26)",
+      "display": "4/10",
+      "note": "8.7% is at least 5.0% -> 4"
+    },
+    "score_quality": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Quality pillar score",
+      "display": "10/10"
+    },
+    "weight_quality": {
+      "value": 25.0,
+      "unit": "%",
+      "label": "Quality pillar weight",
+      "display": "25%"
+    },
+    "score_item_roe_average": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: ROE, window average",
+      "display": "10/10",
+      "note": "48.5% is at least 20.0% -> 10"
+    },
+    "score_item_roce_average": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: ROCE, window average",
+      "display": "10/10",
+      "note": "56.3% is at least 20.0% -> 10"
+    },
+    "score_item_margin_stability": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: EBITDA margin stability (std dev)",
+      "display": "10/10",
+      "note": "0.5 is at most 1.5 -> 10 (margins 26.3%-27.7% over 5 years)"
+    },
+    "score_balance_sheet": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Balance sheet pillar score",
+      "display": "10/10"
+    },
+    "weight_balance_sheet": {
+      "value": 20.0,
+      "unit": "%",
+      "label": "Balance sheet pillar weight",
+      "display": "20%"
+    },
+    "score_item_debt_to_equity": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Debt / equity, FY26",
+      "display": "10/10",
+      "note": "0.11 is at most 0.30 -> 10"
+    },
+    "score_item_interest_coverage": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Interest coverage, FY26",
+      "display": "10/10",
+      "note": "54.5 is at least 10.0 -> 10"
+    },
+    "score_item_cash_conversion_average": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Cash conversion, window average",
+      "display": "10/10",
+      "note": "1.01 is at least 1.00 -> 10"
+    },
+    "score_valuation": {
+      "value": 7.75,
+      "unit": "score /10",
+      "label": "Valuation pillar score",
+      "display": "7.75/10",
+      "note": "4 of 4 signals scored; each counts for 1/4 of the pillar"
+    },
+    "weight_valuation": {
+      "value": 25.0,
+      "unit": "%",
+      "label": "Valuation pillar weight",
+      "display": "25%"
+    },
+    "score_item_dcf_gap": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Score: DCF gap (upside to base fair value)",
+      "display": "4/10",
+      "note": "-9% is at least -15% -> 4 (consolidated DCF, base case)"
+    },
+    "score_item_implied_growth": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: Implied growth (value driver) vs achieved",
+      "display": "7/10",
+      "note": "g_implied = (P/E x r - 1) / (P/E - 1/ROE) = 8.0% from P/E 19.6x, r 11.4%, ROE 25.0% (5-year average, capped at 25% from 48.5%); achieved 9.5% over FY17-FY26: gap -1.5 is at most +0.0 -> 7"
+    },
+    "score_item_pe_vs_own_history": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: P/E vs own window average",
+      "display": "10/10",
+      "note": "P/E 19.6x against a 5-year average of 27.7x: -29% is at most -10% -> 10"
+    },
+    "score_item_pe_vs_peers": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: P/E vs peer median",
+      "display": "10/10",
+      "note": "P/E 19.6x against a median of 21.8x (INFY, LTIM): -10% is at most -10% -> 10"
+    },
+    "score_red_flags": {
+      "value": 8.0,
+      "unit": "score /10",
+      "label": "Red flags pillar score",
+      "display": "8/10",
+      "note": "starts at 10"
+    },
+    "weight_red_flags": {
+      "value": 10.0,
+      "unit": "%",
+      "label": "Red flags pillar weight",
+      "display": "10%"
+    },
+    "penalty_growth_slowing": {
+      "value": -2.0,
+      "unit": "points",
+      "label": "Red-flag penalty: Growth slowing",
+      "display": "-2 points",
+      "note": "medium flag -> -2: Revenue grew 4.6% in FY25-FY26, against its 5-year CAGR (FY21-FY26) of 10.2%; the limit is 50% of it, 5.1%."
+    },
+    "roe_average_value": {
+      "value": 48.499812,
+      "unit": "%",
+      "label": "ROE, 5-year average",
+      "display": "48.5%"
+    },
+    "roce_average_value": {
+      "value": 56.308805,
+      "unit": "%",
+      "label": "ROCE, 5-year average",
+      "display": "56.3%"
+    },
+    "margin_stability_value": {
+      "value": 0.507297,
+      "unit": "pts",
+      "label": "EBITDA margin std dev, 5 years",
+      "display": "0.5 pts"
+    },
+    "cash_conversion_average_value": {
+      "value": 1.013944,
+      "unit": "x",
+      "label": "Cash conversion, 5-year average",
+      "display": "1.01x"
+    },
+    "debt_to_equity_value": {
+      "value": 0.105213,
+      "unit": "x",
+      "label": "Debt / equity, as scored",
+      "display": "0.11x"
+    },
+    "interest_coverage_value": {
+      "value": 54.472698,
+      "unit": "x",
+      "label": "Interest coverage, as scored",
+      "display": "54.5x"
+    },
+    "pe_vs_own_history_value": {
+      "value": -29.107386,
+      "unit": "%",
+      "label": "P/E premium to own 5-year average",
+      "display": "-29%",
+      "note": "P/E 19.6x against a 5-year average of 27.7x: -29% is at most -10% -> 10"
+    },
+    "dcf_gap_value": {
+      "value": -8.505897,
+      "unit": "%",
+      "label": "DCF gap used in the valuation pillar",
+      "display": "-9%",
+      "note": "-9% is at least -15% -> 4 (consolidated DCF, base case)"
+    },
+    "g_implied": {
+      "value": 7.96532,
+      "unit": "%",
+      "label": "Growth implied by the P/E (value driver)",
+      "display": "8.0%",
+      "formula": "(P/E x r - 1) / (P/E - 1/ROE)",
+      "note": "g_implied = (P/E x r - 1) / (P/E - 1/ROE) = 8.0% from P/E 19.6x, r 11.4%, ROE 25.0% (5-year average, capped at 25% from 48.5%); achieved 9.5% over FY17-FY26: gap -1.5 is at most +0.0 -> 7"
+    },
+    "g_implied_gap": {
+      "value": -1.537158,
+      "unit": "pts",
+      "label": "g_implied minus achieved long-run revenue CAGR",
+      "display": "-1.5 pts"
+    },
+    "g_implied_roe_used": {
+      "value": 25.0,
+      "unit": "%",
+      "label": "ROE used for g_implied (5-year average, capped)",
+      "display": "25.0%"
+    },
+    "pe_reported": {
+      "value": 19.6095,
+      "unit": "x",
+      "label": "P/E as reported",
+      "display": "19.6x"
+    },
+    "pe_excl_exceptionals": {
+      "value": 19.6095,
+      "unit": "x",
+      "label": "P/E excluding exceptional items",
+      "display": "19.6x"
+    },
+    "flag_profit_without_cash_ocf_sum": {
+      "value": 145340.0,
+      "unit": "Rs cr",
+      "label": "Profit without cash: ocf sum",
+      "display": "₹1,45,340 cr"
+    },
+    "flag_profit_without_cash_net_profit_sum": {
+      "value": 143671.0,
+      "unit": "Rs cr",
+      "label": "Profit without cash: net profit sum",
+      "display": "₹1,43,671 cr"
+    },
+    "flag_profit_without_cash_pooled_conversion": {
+      "value": 1.012,
+      "unit": "x",
+      "label": "Profit without cash: pooled conversion",
+      "display": "1.01x"
+    },
+    "flag_shrinking_margins_decline_points": {
+      "value": -0.83,
+      "unit": "pts",
+      "label": "Shrinking margins: decline points",
+      "display": "-0.8 pts"
+    },
+    "flag_growth_slowing_threshold": {
+      "value": 5.11,
+      "unit": "%",
+      "label": "Growth slowing: threshold",
+      "display": "5.1%"
+    },
+    "flag_receivables_piling_up_rise_days": {
+      "value": 11.4,
+      "unit": "days",
+      "label": "Receivables piling up: rise days",
+      "display": "11 days"
+    }
+  },
+  "numbers": {
+    "price": 2667.100098,
+    "market_cap": 964983.486333,
+    "week52_high": 3324.899902,
+    "week52_low": 1982.599976,
+    "revenue_fy22": 191754.0,
+    "ebitda_fy22": 53057.0,
+    "net_profit_fy22": 38327.0,
+    "operating_cash_flow_fy22": 39949.0,
+    "capex_fy22": 5160.0,
+    "total_equity_fy22": 89139.0,
+    "total_debt_fy22": 7818.0,
+    "cash_fy22": 18221.0,
+    "investments_fy22": 30485.0,
+    "shares_outstanding_fy22": 365.91,
+    "revenue_fy23": 225458.0,
+    "ebitda_fy23": 59259.0,
+    "net_profit_fy23": 42147.0,
+    "operating_cash_flow_fy23": 41965.0,
+    "capex_fy23": 4268.0,
+    "total_equity_fy23": 90424.0,
+    "total_debt_fy23": 7688.0,
+    "cash_fy23": 11032.0,
+    "investments_fy23": 37163.0,
+    "shares_outstanding_fy23": 365.91,
+    "revenue_fy24": 240893.0,
+    "ebitda_fy24": 64296.0,
+    "net_profit_fy24": 45908.0,
+    "operating_cash_flow_fy24": 44338.0,
+    "capex_fy24": 4404.0,
+    "total_equity_fy24": 90489.0,
+    "total_debt_fy24": 8021.0,
+    "cash_fy24": 13286.0,
+    "investments_fy24": 31762.0,
+    "shares_outstanding_fy24": 361.81,
+    "revenue_fy25": 255324.0,
+    "ebitda_fy25": 67407.0,
+    "net_profit_fy25": 48553.0,
+    "operating_cash_flow_fy25": 48908.0,
+    "capex_fy25": 8673.0,
+    "total_equity_fy25": 94756.0,
+    "total_debt_fy25": 9392.0,
+    "cash_fy25": 15463.0,
+    "investments_fy25": 30964.0,
+    "shares_outstanding_fy25": 361.81,
+    "revenue_fy26": 267021.0,
+    "ebitda_fy26": 72398.0,
+    "net_profit_fy26": 49210.0,
+    "operating_cash_flow_fy26": 52094.0,
+    "capex_fy26": 14969.0,
+    "total_equity_fy26": 107240.0,
+    "total_debt_fy26": 11283.0,
+    "cash_fy26": 12908.0,
+    "investments_fy26": 33988.0,
+    "shares_outstanding_fy26": 361.81,
+    "beta_raw": 0.774454,
+    "beta_adjusted": 0.848884,
+    "revenue_cagr_full": 9.502479,
+    "profit_cagr_full": 7.215002,
+    "revenue_cagr_3y": 5.800488,
+    "profit_cagr_3y": 5.298888,
+    "eps_cagr_3y": 5.69505,
+    "revenue_cagr_5y": 10.217969,
+    "profit_cagr_5y": 8.699174,
+    "eps_cagr_5y": 9.181638,
+    "revenue_growth_1y": 4.581238,
+    "ebitda_margin_fy22": 27.669305,
+    "net_margin_fy22": 19.987588,
+    "roe_fy22": 43.659581,
+    "roce_fy22": 49.9737,
+    "debt_to_equity_fy22": 0.087706,
+    "interest_coverage_fy22": 61.802296,
+    "net_debt_fy22": -10403.0,
+    "cash_conversion_fy22": 1.04232,
+    "free_cash_flow_fy22": 34789.0,
+    "debtor_days_fy22": 79.58452,
+    "eps_fy22": 104.744336,
+    "historical_pe_fy22": 35.705511,
+    "historical_pe_clean_fy22": 35.705511,
+    "ebitda_margin_fy23": 26.283831,
+    "net_margin_fy23": 18.693947,
+    "roe_fy23": 46.94397,
+    "roce_fy23": 55.2807,
+    "debt_to_equity_fy23": 0.085022,
+    "interest_coverage_fy23": 69.623877,
+    "net_debt_fy23": -3344.0,
+    "cash_conversion_fy23": 0.995682,
+    "free_cash_flow_fy23": 37697.0,
+    "debtor_days_fy23": 80.87187,
+    "eps_fy23": 115.184062,
+    "historical_pe_fy23": 27.832844,
+    "historical_pe_clean_fy23": 27.832844,
+    "ebitda_margin_fy24": 26.690688,
+    "net_margin_fy24": 19.057424,
+    "roe_fy24": 50.751466,
+    "roce_fy24": 60.208101,
+    "debt_to_equity_fy24": 0.088641,
+    "interest_coverage_fy24": 76.235219,
+    "net_debt_fy24": -5265.0,
+    "cash_conversion_fy24": 0.965801,
+    "free_cash_flow_fy24": 39934.0,
+    "debtor_days_fy24": 81.179632,
+    "eps_fy24": 126.884276,
+    "historical_pe_fy24": 30.549885,
+    "historical_pe_clean_fy24": 30.549885,
+    "ebitda_margin_fy25": 26.400573,
+    "net_margin_fy25": 19.01623,
+    "roe_fy25": 52.420308,
+    "roce_fy25": 59.689096,
+    "debt_to_equity_fy25": 0.099118,
+    "interest_coverage_fy25": 78.096734,
+    "net_debt_fy25": -6071.0,
+    "cash_conversion_fy25": 1.007312,
+    "free_cash_flow_fy25": 40235.0,
+    "debtor_days_fy25": 84.409574,
+    "eps_fy25": 134.194743,
+    "historical_pe_fy25": 26.872513,
+    "historical_pe_clean_fy25": 26.872513,
+    "ebitda_margin_fy26": 27.113223,
+    "net_margin_fy26": 18.429262,
+    "roe_fy26": 48.723737,
+    "roce_fy26": 56.39243,
+    "debt_to_equity_fy26": 0.105213,
+    "interest_coverage_fy26": 54.472698,
+    "net_debt_fy26": -1625.0,
+    "cash_conversion_fy26": 1.058606,
+    "free_cash_flow_fy26": 37125.0,
+    "debtor_days_fy26": 92.560548,
+    "eps_fy26": 136.010613,
+    "historical_pe_fy26": 17.343499,
+    "historical_pe_clean_fy26": 17.343499,
+    "pe": 19.6095,
+    "pe_clean": 19.6095,
+    "ev_ebitda": 13.306424,
+    "pb": 8.998354,
+    "dividend_yield": 4.126495,
+    "fair_value_bear": 1625.499443,
+    "fair_value_base": 2440.239322,
+    "fair_value_bull": 3752.697376,
+    "upside_base": -8.505897,
+    "discount_rate": 11.440101,
+    "riskless_rate": 5.43,
+    "government_bond_yield": 7.3,
+    "country_default_spread": 1.87,
+    "equity_risk_premium": 7.08,
+    "terminal_growth": 5.5,
+    "dcf_start_growth": 10.217969,
+    "dcf_fade_to_growth": 9.0,
+    "fcf_margin": 16.2204,
+    "ebit_margin": 24.664894,
+    "tax_rate": 25.341745,
+    "ronic": 25.0,
+    "terminal_value_share": 57.774637,
+    "enterprise_value": 881277.989025,
+    "dcf_net_debt": -1625.0,
+    "equity_value": 882902.989025,
+    "implied_discount_rate": 10.934577,
+    "implied_beta": 0.777483,
+    "implied_growth_start": 14.387202,
+    "implied_growth_average": 9.296801,
+    "runway_recent_growth": 10.217969,
+    "runway_recent_years": 6.480472,
+    "runway_long_run_growth": 9.502479,
+    "runway_long_run_years": 8.070224,
+    "peer_pe_infy": 16.832669,
+    "peer_ev_ebitda_infy": 11.412696,
+    "peer_roe_infy": 31.207929,
+    "peer_revenue_cagr_3y_infy": 6.770607,
+    "peer_pe_ltim": 26.810322,
+    "peer_ev_ebitda_ltim": 17.740692,
+    "peer_roe_ltim": 21.480075,
+    "peer_revenue_cagr_3y_ltim": 8.432522,
+    "peer_median_pe": 21.821495,
+    "peer_median_ev_ebitda": 14.576694,
+    "own_average_pe": 27.66085,
+    "premium_to_peer_pe": -10.136773,
+    "implied_value_peer_pe": 2967.954958,
+    "implied_value_peer_ev_ebitda": 2921.280438,
+    "score_overall": 8.3375,
+    "score_growth": 5.5,
+    "weight_growth": 20.0,
+    "score_item_revenue_cagr_5y": 7.0,
+    "score_item_profit_cagr_5y": 4.0,
+    "score_quality": 10.0,
+    "weight_quality": 25.0,
+    "score_item_roe_average": 10.0,
+    "score_item_roce_average": 10.0,
+    "score_item_margin_stability": 10.0,
+    "score_balance_sheet": 10.0,
+    "weight_balance_sheet": 20.0,
+    "score_item_debt_to_equity": 10.0,
+    "score_item_interest_coverage": 10.0,
+    "score_item_cash_conversion_average": 10.0,
+    "score_valuation": 7.75,
+    "weight_valuation": 25.0,
+    "score_item_dcf_gap": 4.0,
+    "score_item_implied_growth": 7.0,
+    "score_item_pe_vs_own_history": 10.0,
+    "score_item_pe_vs_peers": 10.0,
+    "score_red_flags": 8.0,
+    "weight_red_flags": 10.0,
+    "penalty_growth_slowing": -2.0,
+    "roe_average_value": 48.499812,
+    "roce_average_value": 56.308805,
+    "margin_stability_value": 0.507297,
+    "cash_conversion_average_value": 1.013944,
+    "debt_to_equity_value": 0.105213,
+    "interest_coverage_value": 54.472698,
+    "pe_vs_own_history_value": -29.107386,
+    "dcf_gap_value": -8.505897,
+    "g_implied": 7.96532,
+    "g_implied_gap": -1.537158,
+    "g_implied_roe_used": 25.0,
+    "pe_reported": 19.6095,
+    "pe_excl_exceptionals": 19.6095,
+    "flag_profit_without_cash_ocf_sum": 145340.0,
+    "flag_profit_without_cash_net_profit_sum": 143671.0,
+    "flag_profit_without_cash_pooled_conversion": 1.012,
+    "flag_shrinking_margins_decline_points": -0.83,
+    "flag_growth_slowing_threshold": 5.11,
+    "flag_receivables_piling_up_rise_days": 11.4
+  },
+  "text": {
+    "peers_used": "INFY, LTIM",
+    "peers_unavailable": "HCLTECH: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for HCLTECH inside.; WIPRO: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for WIPRO inside.; TECHM: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for TECHM inside.",
+    "flag_profit_without_cash": "Profit without cash [clear, medium]: Operating cash flow of Rs 145,340 cr against net profit of Rs 143,671 cr over FY24-FY26, 1.01x (by year: 0.97x (FY24), 1.01x (FY25), 1.06x (FY26)); the limit is 0.70x.",
+    "flag_rising_debt": "Rising debt [clear, medium]: Debt / equity is 0.11x in FY26, from 0.09x in FY24; below the 0.25x level at which a rise is worth flagging.",
+    "flag_weak_interest_cover": "Weak interest cover [clear, high]: EBIT covers interest 54.5x in FY26; the limit is 3.0x.",
+    "flag_shrinking_margins": "Shrinking margins [clear, medium]: EBITDA margin went from 26.3% in FY23 to 27.1% in FY26 (+0.8 points); the limit is a fall of 3.0 points.",
+    "flag_growth_slowing": "Growth slowing [triggered, medium]: Revenue grew 4.6% in FY25-FY26, against its 5-year CAGR (FY21-FY26) of 10.2%; the limit is 50% of it, 5.1%.",
+    "flag_expensive_vs_peers": "Expensive vs peers [clear, medium]: P/E of 19.6x is -10% against the peer median of 21.8x; the limit is +30%.",
+    "flag_receivables_piling_up": "Receivables piling up [clear, medium]: Debtor days went from 81 in FY24 to 93 in FY26 (+11); the limit is a rise of 20 days in 2 years.",
+    "flag_low_return_on_capital": "Low return on capital [clear, medium]: ROCE of 56.4% in FY26 against a discount rate of 11.4% (pre-tax ROCE against a cost of equity, so this test is lenient).",
+    "company_name": "Tata Consultancy Services Ltd",
+    "sector": "it",
+    "peer_group_configured": "INFY, HCLTECH, WIPRO, TECHM, LTIM",
+    "data_source": "TCS.xlsx (Screener.in export, downloaded 2026-12-08)",
+    "upside_source": "consolidated DCF, base case",
+    "valuation_note_1": "average ROCE of 56.3% capped to 25.0%: above the cap we would be assuming the advantage lasts for ever",
+    "valuation_note_2": "Growth fades from 10.2% (its own FY21-FY26 CAGR) to 9.0% (the it industry figure) over 5 years, then to 5.5% over the following 5",
+    "valuation_note_3": "Return on new capital fades from 56.4% to 25.0% across the fade stage (RONIC = average ROCE over 5 years, 56.3%, capped at 25%)",
+    "data_warning_derived_capex_is_plausible": "Derived capex does not look like capital spending in FY20 (3.4x depreciation). The asset base moved for an accounting reason (leases arriving on the balance sheet, a revaluation, an acquisition, a disposal) rather than cash being spent, so free cash flow for those years should not be averaged into a projection.",
+    "business_snapshot": "Tata Consultancy Services is India's largest IT services company and part of the Tata group. It provides consulting, software development, cloud, data and AI services, and long-term outsourcing to large global enterprises, with banking and financial services its largest vertical and North America its largest market.",
+    "business_risk_1": "Slowing demand - large clients have been cautious on new technology spending, which shows up first in revenue growth.",
+    "business_risk_2": "AI disruption - automation can reduce the volume of traditional services work, so TCS must win AI-led projects to offset it.",
+    "business_risk_3": "Size and pricing - at its scale, high growth is harder to sustain, and competition for large deals pressures pricing.",
+    "verdict_reason": "Buy because the overall score is 8.34/10 (at least 7.5) and the valuation pillar 7.75/10 (at least 6). Driven by P/E vs own history (19.6x against its 5-year average of 27.7x; 10/10), P/E vs peers (19.6x against a peer median of 21.8x; 10/10). Held back by DCF upside (-9% to the base-case value; 4/10)."
+  }
+}

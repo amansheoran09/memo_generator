@@ -1,0 +1,1992 @@
+{
+  "ticker": "HINDUNILVR",
+  "company_name": "Hindustan Unilever Ltd",
+  "generated_on": "2026-12-09",
+  "units_note": "Values are in the unit given with each fact. Ratios held as fractions elsewhere are stored here as percentages (unit '%'), as the memo prints them.",
+  "locked": {
+    "company_name": "Hindustan Unilever Ltd",
+    "ticker": "HINDUNILVR",
+    "price": 2253.3,
+    "price_as_of": "2026-12-08",
+    "fair_value_bear": 536.49,
+    "fair_value_base": 815.77,
+    "fair_value_bull": 1281.55,
+    "upside": -63.8,
+    "upside_source": "consolidated DCF, base case",
+    "upside_label": "-64% on our conservative DCF (one of four valuation signals)",
+    "overall_score": 7.6,
+    "verdict": "Hold",
+    "verdict_rule": "neither Buy nor Avoid",
+    "verdict_reason": "Hold: no Avoid test is met; not a Buy because the valuation pillar 4/10 is below 6, held back by DCF upside (-64% to the base-case value; 1/10), implied growth vs achieved (the P/E implies 9.7% growth against 7.7% achieved; 4/10).",
+    "display": {
+      "price": "₹2,253.30",
+      "fair_value_bear": "₹536.49",
+      "fair_value_base": "₹815.77",
+      "fair_value_bull": "₹1,281.55",
+      "overall_score": "7.6/10"
+    }
+  },
+  "must_mention": [],
+  "flags": [
+    {
+      "rule": "profit_without_cash",
+      "name": "Profit without cash",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Operating cash flow of Rs 38,354 cr against net profit of Rs 35,966 cr over FY24-FY26, 1.07x (by year: 1.51x (FY24), 1.12x (FY25), 0.73x (FY26)); the limit is 0.70x.",
+      "facts": {
+        "FY24": "cash_conversion_fy24",
+        "FY25": "cash_conversion_fy25",
+        "FY26": "cash_conversion_fy26",
+        "ocf_sum": "flag_profit_without_cash_ocf_sum",
+        "net_profit_sum": "flag_profit_without_cash_net_profit_sum",
+        "pooled_conversion": "flag_profit_without_cash_pooled_conversion"
+      }
+    },
+    {
+      "rule": "rising_debt",
+      "name": "Rising debt",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Debt / equity is 0.03x in FY26, from 0.03x in FY24; below the 0.25x level at which a rise is worth flagging.",
+      "facts": {
+        "debt_to_equity_FY26": "debt_to_equity_fy26",
+        "debt_to_equity_FY24": "debt_to_equity_fy24"
+      }
+    },
+    {
+      "rule": "weak_interest_cover",
+      "name": "Weak interest cover",
+      "status": "clear",
+      "severity": "high",
+      "reason": "EBIT covers interest 33.4x in FY26; the limit is 3.0x.",
+      "facts": {
+        "interest_coverage_FY26": "interest_coverage_fy26"
+      }
+    },
+    {
+      "rule": "shrinking_margins",
+      "name": "Shrinking margins",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "EBITDA margin went from 23.4% in FY23 to 23.3% in FY26 (-0.0 points); the limit is a fall of 3.0 points.",
+      "facts": {
+        "ebitda_margin_FY23": "ebitda_margin_fy23",
+        "ebitda_margin_FY26": "ebitda_margin_fy26",
+        "decline_points": "flag_shrinking_margins_decline_points"
+      }
+    },
+    {
+      "rule": "growth_slowing",
+      "name": "Growth slowing",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Revenue grew 5.1% in FY25-FY26, against its 5-year CAGR (FY21-FY26) of 6.5%; the limit is 50% of it, 3.3%.",
+      "facts": {
+        "revenue_growth_1y": "revenue_growth_1y",
+        "revenue_cagr_5y": "revenue_cagr_5y",
+        "threshold": "flag_growth_slowing_threshold"
+      }
+    },
+    {
+      "rule": "expensive_vs_peers",
+      "name": "Expensive vs peers",
+      "status": "not_evaluated",
+      "severity": "medium",
+      "reason": "Not evaluated: no peer median P/E (fewer than 2 peers with usable data).",
+      "facts": {}
+    },
+    {
+      "rule": "receivables_piling_up",
+      "name": "Receivables piling up",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Debtor days went from 18 in FY24 to 19 in FY26 (+1); the limit is a rise of 20 days in 2 years.",
+      "facts": {
+        "debtor_days_FY24": "debtor_days_fy24",
+        "debtor_days_FY26": "debtor_days_fy26",
+        "rise_days": "flag_receivables_piling_up_rise_days"
+      }
+    },
+    {
+      "rule": "low_return_on_capital",
+      "name": "Low return on capital",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "ROCE of 27.3% in FY26 against a discount rate of 10.9% (pre-tax ROCE against a cost of equity, so this test is lenient).",
+      "facts": {
+        "roce_FY26": "roce_fy26",
+        "discount_rate": "discount_rate"
+      }
+    }
+  ],
+  "facts": {
+    "price": {
+      "value": 2253.300049,
+      "unit": "Rs",
+      "label": "Share price",
+      "display": "₹2,253.30",
+      "period": "2026-12-08",
+      "source": "Yahoo Finance via cache, symbol HINDUNILVR.NS"
+    },
+    "market_cap": {
+      "value": 529435.379473,
+      "unit": "Rs cr",
+      "label": "Market cap",
+      "display": "₹5,29,435 cr",
+      "period": "2026-12-08",
+      "source": "Yahoo Finance via cache, symbol HINDUNILVR.NS"
+    },
+    "week52_high": {
+      "value": 2462.899902,
+      "unit": "Rs",
+      "label": "52-week high",
+      "display": "₹2,462.90",
+      "source": "Yahoo Finance via cache, symbol HINDUNILVR.NS"
+    },
+    "week52_low": {
+      "value": 1814.699951,
+      "unit": "Rs",
+      "label": "52-week low",
+      "display": "₹1,814.70",
+      "source": "Yahoo Finance via cache, symbol HINDUNILVR.NS"
+    },
+    "revenue_fy22": {
+      "value": 52446.0,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹52,446 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "ebitda_fy22": {
+      "value": 12857.0,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹12,857 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "net_profit_fy22": {
+      "value": 8879.0,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹8,879 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy22": {
+      "value": 9048.0,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹9,048 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "capex_fy22": {
+      "value": 1689.0,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹1,689 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "total_equity_fy22": {
+      "value": 49061.0,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹49,061 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "total_debt_fy22": {
+      "value": 1043.0,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹1,043 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "cash_fy22": {
+      "value": 3846.0,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹3,846 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "investments_fy22": {
+      "value": 3521.0,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹3,521 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy22": {
+      "value": 234.96,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "234.96 cr shares",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "revenue_fy23": {
+      "value": 60580.0,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹60,580 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "ebitda_fy23": {
+      "value": 14147.0,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹14,147 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "net_profit_fy23": {
+      "value": 10120.0,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹10,120 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy23": {
+      "value": 9991.0,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹9,991 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "capex_fy23": {
+      "value": 2161.0,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹2,161 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "total_equity_fy23": {
+      "value": 50304.0,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹50,304 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "total_debt_fy23": {
+      "value": 1219.0,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹1,219 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "cash_fy23": {
+      "value": 4678.0,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹4,678 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "investments_fy23": {
+      "value": 2882.0,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹2,882 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy23": {
+      "value": 234.96,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "234.96 cr shares",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "revenue_fy24": {
+      "value": 61896.0,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹61,896 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "ebitda_fy24": {
+      "value": 14659.0,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹14,659 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "net_profit_fy24": {
+      "value": 10277.0,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹10,277 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy24": {
+      "value": 15469.0,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹15,469 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "capex_fy24": {
+      "value": 2175.0,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹2,175 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "total_equity_fy24": {
+      "value": 51218.0,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹51,218 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "total_debt_fy24": {
+      "value": 1484.0,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹1,484 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "cash_fy24": {
+      "value": 7559.0,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹7,559 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "investments_fy24": {
+      "value": 4625.0,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹4,625 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy24": {
+      "value": 234.96,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "234.96 cr shares",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "revenue_fy25": {
+      "value": 61328.0,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹61,328 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "ebitda_fy25": {
+      "value": 14698.0,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹14,698 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "net_profit_fy25": {
+      "value": 10649.0,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹10,649 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy25": {
+      "value": 11886.0,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹11,886 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "capex_fy25": {
+      "value": 1828.0,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹1,828 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "total_equity_fy25": {
+      "value": 49402.0,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹49,402 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "total_debt_fy25": {
+      "value": 1648.0,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹1,648 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "cash_fy25": {
+      "value": 7554.0,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹7,554 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "investments_fy25": {
+      "value": 3810.0,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹3,810 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy25": {
+      "value": 234.96,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "234.96 cr shares",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "revenue_fy26": {
+      "value": 64468.0,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹64,468 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "ebitda_fy26": {
+      "value": 15039.0,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹15,039 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "net_profit_fy26": {
+      "value": 15040.0,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹15,040 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy26": {
+      "value": 10999.0,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹10,999 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "capex_fy26": {
+      "value": 4297.0,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹4,297 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "total_equity_fy26": {
+      "value": 48739.0,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹48,739 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "total_debt_fy26": {
+      "value": 1478.0,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹1,478 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "cash_fy26": {
+      "value": 3248.0,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹3,248 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "investments_fy26": {
+      "value": 4359.0,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹4,359 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "exceptional_items_fy26": {
+      "value": 4035.0,
+      "unit": "Rs cr",
+      "label": "Exceptional items",
+      "display": "₹4,035 cr",
+      "period": "FY26",
+      "source": "HUL Annual Report FY26: exceptional gain of Rs 4,611 cr on the ice cream demerger effective 1 Dec 2025 (Other Income Rs 4,923 cr against Rs 1,355 cr in FY25), less an exceptional loss of Rs 576 cr from the new Labour Codes; net +Rs 4,035 cr"
+    },
+    "shares_outstanding_fy26": {
+      "value": 234.96,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "234.96 cr shares",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "beta_raw": {
+      "value": 0.661241,
+      "unit": "x",
+      "label": "Beta (raw)",
+      "display": "0.66x",
+      "period": "3y weekly returns",
+      "source": "weekly returns over 3 years against Nifty 50 (^NSEI); company prices via cache, index via cache",
+      "formula": "covariance(company returns, index returns) / variance(index returns)"
+    },
+    "beta_adjusted": {
+      "value": 0.773031,
+      "unit": "x",
+      "label": "Beta (Blume adjusted)",
+      "display": "0.77x",
+      "period": "3y weekly returns",
+      "source": "weekly returns over 3 years against Nifty 50 (^NSEI); company prices via cache, index via cache",
+      "formula": "0.67 x raw beta + 0.33 (Blume adjustment towards 1)"
+    },
+    "revenue_cagr_full": {
+      "value": 7.666502,
+      "unit": "%",
+      "label": "Revenue CAGR 9y (full file)",
+      "display": "7.7%",
+      "period": "FY17-FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY17, downloaded 2026-12-08; Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY17) ^ (1/9.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_full": {
+      "value": 14.416496,
+      "unit": "%",
+      "label": "Net profit CAGR 9y (full file)",
+      "display": "14.4%",
+      "period": "FY17-FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY17, downloaded 2026-12-08; Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY17) ^ (1/9.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_cagr_3y": {
+      "value": 2.094635,
+      "unit": "%",
+      "label": "Revenue CAGR 3y",
+      "display": "2.1%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_3y": {
+      "value": 14.114989,
+      "unit": "%",
+      "label": "Net profit CAGR 3y",
+      "display": "14.1%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "eps_cagr_3y": {
+      "value": 14.114989,
+      "unit": "%",
+      "label": "EPS CAGR 3y",
+      "display": "14.1%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_cagr_5y": {
+      "value": 6.512674,
+      "unit": "%",
+      "label": "Revenue CAGR 5y",
+      "display": "6.5%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_5y": {
+      "value": 13.473222,
+      "unit": "%",
+      "label": "Net profit CAGR 5y",
+      "display": "13.5%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "eps_cagr_5y": {
+      "value": 13.473222,
+      "unit": "%",
+      "label": "EPS CAGR 5y",
+      "display": "13.5%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_growth_1y": {
+      "value": 5.12001,
+      "unit": "%",
+      "label": "Revenue growth, last year",
+      "display": "5.1%",
+      "period": "FY25-FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08; Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(Revenue this year - Revenue last year) / Revenue last year x 100, both annualised"
+    },
+    "ebitda_margin_fy22": {
+      "value": 24.514739,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "24.5%",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy22": {
+      "value": 16.929794,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "16.9%",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy22": {
+      "value": 18.357368,
+      "unit": "%",
+      "label": "ROE",
+      "display": "18.4%",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY21 and FY22 equity)"
+    },
+    "roce_fy22": {
+      "value": 23.483155,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "23.5%",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy22": {
+      "value": 0.021259,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.02x",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy22": {
+      "value": 111.0,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "111.0x",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy22": {
+      "value": -2803.0,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹2,803 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 2,803 cr rather than net debt"
+    },
+    "cash_conversion_fy22": {
+      "value": 1.019034,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.02x",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy22": {
+      "value": 7359.0,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹7,359 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy22": {
+      "value": 15.56153,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "16 days",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy22": {
+      "value": 37.789411,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹37.79",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy22": {
+      "value": 51.884905,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "51.9x",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy22": {
+      "value": 51.884905,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "51.9x",
+      "period": "FY22",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy23": {
+      "value": 23.352592,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "23.4%",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy23": {
+      "value": 16.705183,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "16.7%",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy23": {
+      "value": 20.369345,
+      "unit": "%",
+      "label": "ROE",
+      "display": "20.4%",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY22 and FY23 equity)"
+    },
+    "roce_fy23": {
+      "value": 25.250859,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "25.3%",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy23": {
+      "value": 0.024233,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.02x",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy23": {
+      "value": 114.122807,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "114.1x",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy23": {
+      "value": -3459.0,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹3,459 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 3,459 cr rather than net debt"
+    },
+    "cash_conversion_fy23": {
+      "value": 0.987253,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "0.99x",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy23": {
+      "value": 7830.0,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹7,830 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy23": {
+      "value": 18.551255,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "19 days",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy23": {
+      "value": 43.071161,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹43.07",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy23": {
+      "value": 56.892824,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "56.9x",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy23": {
+      "value": 56.892824,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "56.9x",
+      "period": "FY23",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy24": {
+      "value": 23.683275,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "23.7%",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy24": {
+      "value": 16.603658,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "16.6%",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy24": {
+      "value": 20.245858,
+      "unit": "%",
+      "label": "ROE",
+      "display": "20.2%",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY23 and FY24 equity)"
+    },
+    "roce_fy24": {
+      "value": 25.507571,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "25.5%",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy24": {
+      "value": 0.028974,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.03x",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy24": {
+      "value": 40.248503,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "40.2x",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy24": {
+      "value": -6075.0,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹6,075 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 6,075 cr rather than net debt"
+    },
+    "cash_conversion_fy24": {
+      "value": 1.505206,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.51x",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy24": {
+      "value": 13294.0,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹13,294 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy24": {
+      "value": 17.673275,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "18 days",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy24": {
+      "value": 43.73936,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹43.74",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy24": {
+      "value": 49.546678,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "49.5x",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy24": {
+      "value": 49.546678,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "49.5x",
+      "period": "FY24",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy25": {
+      "value": 23.966214,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "24.0%",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy25": {
+      "value": 17.36401,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "17.4%",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy25": {
+      "value": 21.166766,
+      "unit": "%",
+      "label": "ROE",
+      "display": "21.2%",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY24 and FY25 equity)"
+    },
+    "roce_fy25": {
+      "value": 26.336925,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "26.3%",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy25": {
+      "value": 0.033359,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.03x",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy25": {
+      "value": 35.288714,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "35.3x",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy25": {
+      "value": -5906.0,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹5,906 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 5,906 cr rather than net debt"
+    },
+    "cash_conversion_fy25": {
+      "value": 1.116161,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.12x",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy25": {
+      "value": 10058.0,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹10,058 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy25": {
+      "value": 22.729178,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "23 days",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy25": {
+      "value": 45.322608,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹45.32",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy25": {
+      "value": 47.699815,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "47.7x",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy25": {
+      "value": 47.699815,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "47.7x",
+      "period": "FY25",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy26": {
+      "value": 23.327853,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "23.3%",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy26": {
+      "value": 23.329404,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "23.3%",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy26": {
+      "value": 30.649779,
+      "unit": "%",
+      "label": "ROE",
+      "display": "30.6%",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY25 and FY26 equity)"
+    },
+    "roce_fy26": {
+      "value": 27.293546,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "27.3%",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy26": {
+      "value": 0.030325,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.03x",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy26": {
+      "value": 33.429268,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "33.4x",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy26": {
+      "value": -1770.0,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹1,770 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 1,770 cr rather than net debt"
+    },
+    "cash_conversion_fy26": {
+      "value": 0.731316,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "0.73x",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy26": {
+      "value": 6702.0,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹6,702 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy26": {
+      "value": 19.130964,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "19 days",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy26": {
+      "value": 64.010895,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹64.01",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy26": {
+      "value": 32.107034,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "32.1x",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy26": {
+      "value": 43.879127,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "43.9x",
+      "period": "FY26",
+      "source": "Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)",
+      "note": "earnings exclude the FY26 exceptional gain of Rs 4,035 cr (HUL Annual Report FY26: exceptional gain of Rs 4,611 cr on the ice cream demerger effective 1 Dec 2025 (Other Income Rs 4,923 cr against Rs 1,355 cr in FY25), less an exceptional loss of Rs 576 cr from the new Labour Codes; net +Rs 4,035 cr)"
+    },
+    "pe": {
+      "value": 35.20182,
+      "unit": "x",
+      "label": "P/E",
+      "display": "35.2x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; earnings: Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / Net Profit"
+    },
+    "pe_clean": {
+      "value": 48.108621,
+      "unit": "x",
+      "label": "P/E excl. exceptionals",
+      "display": "48.1x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; earnings: Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / (Net Profit - Exceptional Items)",
+      "note": "earnings exclude the FY26 exceptional gain of Rs 4,035 cr (HUL Annual Report FY26: exceptional gain of Rs 4,611 cr on the ice cream demerger effective 1 Dec 2025 (Other Income Rs 4,923 cr against Rs 1,355 cr in FY25), less an exceptional loss of Rs 576 cr from the new Labour Codes; net +Rs 4,035 cr)"
+    },
+    "ev_ebitda": {
+      "value": 35.086467,
+      "unit": "x",
+      "label": "EV / EBITDA",
+      "display": "35.1x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; financials: Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(Market Cap + Debt - Cash + Minority Interest) / EBITDA"
+    },
+    "pb": {
+      "value": 10.862664,
+      "unit": "x",
+      "label": "P/B",
+      "display": "10.9x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; book value: Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / Shareholders' Equity"
+    },
+    "dividend_yield": {
+      "value": 1.819863,
+      "unit": "%",
+      "label": "Dividend yield",
+      "display": "1.8%",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; dividend: Screener.in export 'Hind. Unilever.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Dividend Amount / Market Cap x 100"
+    },
+    "fair_value_bear": {
+      "value": 536.489892,
+      "unit": "Rs",
+      "label": "Fair value per share, bear case",
+      "display": "₹536.49",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "fair_value_base": {
+      "value": 815.76977,
+      "unit": "Rs",
+      "label": "Fair value per share, base case",
+      "display": "₹815.77",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "fair_value_bull": {
+      "value": 1281.550151,
+      "unit": "Rs",
+      "label": "Fair value per share, bull case",
+      "display": "₹1,281.55",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "upside_base": {
+      "value": -63.796665,
+      "unit": "%",
+      "label": "Upside to base-case fair value",
+      "display": "-64%",
+      "source": "Step 4 DCF (valuation.json)",
+      "formula": "Base fair value / price - 1"
+    },
+    "discount_rate": {
+      "value": 10.903063,
+      "unit": "%",
+      "label": "Cost of equity (base case)",
+      "display": "10.9%",
+      "source": "beta of 0.77 from 3y weekly returns, 0.67 x raw beta + 0.33 (Blume adjustment towards 1)",
+      "formula": "(bond yield - default spread) + beta x ERP"
+    },
+    "riskless_rate": {
+      "value": 5.43,
+      "unit": "%",
+      "label": "Riskless rupee rate",
+      "display": "5.4%",
+      "formula": "bond yield - default spread"
+    },
+    "government_bond_yield": {
+      "value": 7.3,
+      "unit": "%",
+      "label": "10-year G-sec yield",
+      "display": "7.3%",
+      "period": "2026-12",
+      "source": "India 10-year G-sec benchmark yield: 7.289% on 27 Nov 2026, around 7.38% after the RBI decision of 4 Dec 2026"
+    },
+    "country_default_spread": {
+      "value": 1.87,
+      "unit": "%",
+      "label": "India default spread",
+      "display": "1.9%",
+      "period": "2026-01",
+      "source": "Damodaran, India sovereign default spread (rating based)"
+    },
+    "equity_risk_premium": {
+      "value": 7.08,
+      "unit": "%",
+      "label": "Equity risk premium",
+      "display": "7.1%",
+      "period": "2026-01",
+      "source": "Damodaran, total equity risk premium for India - includes the country risk premium, which is why the default spread is removed from the bond yield above rather than added here",
+      "note": "July 2026 update not applied: likely small reduction in ERP; confirm from Damodaran's July country-risk spreadsheet"
+    },
+    "terminal_growth": {
+      "value": 5.5,
+      "unit": "%",
+      "label": "Terminal growth",
+      "display": "5.5%"
+    },
+    "dcf_start_growth": {
+      "value": 6.512674,
+      "unit": "%",
+      "label": "Revenue growth, first projected year",
+      "display": "6.5%"
+    },
+    "dcf_fade_to_growth": {
+      "value": 8.0,
+      "unit": "%",
+      "label": "Industry growth the projection fades to",
+      "display": "8.0%"
+    },
+    "fcf_margin": {
+      "value": 16.208734,
+      "unit": "%",
+      "label": "FCF margin (base)",
+      "display": "16.2%"
+    },
+    "ebit_margin": {
+      "value": 21.762438,
+      "unit": "%",
+      "label": "EBIT margin (base)",
+      "display": "21.8%"
+    },
+    "tax_rate": {
+      "value": 23.727683,
+      "unit": "%",
+      "label": "Tax rate (base)",
+      "display": "23.7%"
+    },
+    "ronic": {
+      "value": 25.0,
+      "unit": "%",
+      "label": "Return on new invested capital",
+      "display": "25.0%",
+      "source": "RONIC = average ROCE over 5 years, 25.6%, capped at 25%"
+    },
+    "terminal_value_share": {
+      "value": 59.285269,
+      "unit": "%",
+      "label": "Share of value in the terminal value",
+      "display": "59.3%"
+    },
+    "enterprise_value": {
+      "value": 189903.265148,
+      "unit": "Rs cr",
+      "label": "Enterprise value (base)",
+      "display": "₹1,89,903 cr"
+    },
+    "dcf_net_debt": {
+      "value": -1770.0,
+      "unit": "Rs cr",
+      "label": "Net debt used in the DCF (negative = net cash)",
+      "display": "-₹1,770 cr"
+    },
+    "equity_value": {
+      "value": 191673.265148,
+      "unit": "Rs cr",
+      "label": "Equity value (base)",
+      "display": "₹1,91,673 cr"
+    },
+    "runway_recent_growth": {
+      "value": 6.512674,
+      "unit": "%",
+      "label": "Growth pace, recent pace (5y CAGR), FY21-FY26",
+      "display": "6.5%"
+    },
+    "runway_long_run_growth": {
+      "value": 7.666502,
+      "unit": "%",
+      "label": "Growth pace, long-run pace (full-file CAGR), FY17-FY26",
+      "display": "7.7%"
+    },
+    "peer_pe_nestleind": {
+      "value": 71.047785,
+      "unit": "x",
+      "label": "Nestle India Ltd P/E",
+      "display": "71.0x",
+      "period": "FY26",
+      "source": "<data folder> India.xlsx; price Yahoo Finance via cache, symbol NESTLEIND.NS"
+    },
+    "peer_ev_ebitda_nestleind": {
+      "value": 47.284937,
+      "unit": "x",
+      "label": "Nestle India Ltd EV/EBITDA",
+      "display": "47.3x",
+      "period": "FY26",
+      "source": "<data folder> India.xlsx; price Yahoo Finance via cache, symbol NESTLEIND.NS"
+    },
+    "peer_roe_nestleind": {
+      "value": 75.205885,
+      "unit": "%",
+      "label": "Nestle India Ltd ROE",
+      "display": "75.2%",
+      "period": "FY26"
+    },
+    "peer_revenue_cagr_3y_nestleind": {
+      "value": 10.189156,
+      "unit": "%",
+      "label": "Nestle India Ltd revenue CAGR 3y",
+      "display": "10.2%",
+      "period": "FY26"
+    },
+    "own_average_pe": {
+      "value": 49.98067,
+      "unit": "x",
+      "label": "Own 5-year average P/E, excluding exceptional items",
+      "display": "50.0x"
+    },
+    "score_overall": {
+      "value": 7.6,
+      "unit": "score /10",
+      "label": "Overall score",
+      "display": "7.6/10"
+    },
+    "score_growth": {
+      "value": 5.5,
+      "unit": "score /10",
+      "label": "Growth pillar score",
+      "display": "5.5/10"
+    },
+    "weight_growth": {
+      "value": 20.0,
+      "unit": "%",
+      "label": "Growth pillar weight",
+      "display": "20%"
+    },
+    "score_item_revenue_cagr_5y": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Score: Revenue CAGR 5y (FY21-FY26)",
+      "display": "4/10",
+      "note": "6.5% is at least 5.0% -> 4"
+    },
+    "score_item_profit_cagr_5y": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: Net profit CAGR 5y (FY21-FY26)",
+      "display": "7/10",
+      "note": "13.5% is at least 10.0% -> 7"
+    },
+    "score_quality": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Quality pillar score",
+      "display": "10/10"
+    },
+    "weight_quality": {
+      "value": 25.0,
+      "unit": "%",
+      "label": "Quality pillar weight",
+      "display": "25%"
+    },
+    "score_item_roe_average": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: ROE, window average",
+      "display": "10/10",
+      "note": "22.2% is at least 20.0% -> 10"
+    },
+    "score_item_roce_average": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: ROCE, window average",
+      "display": "10/10",
+      "note": "25.6% is at least 20.0% -> 10"
+    },
+    "score_item_margin_stability": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: EBITDA margin stability (std dev)",
+      "display": "10/10",
+      "note": "0.4 is at most 1.5 -> 10 (margins 23.3%-24.5% over 5 years)"
+    },
+    "score_balance_sheet": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Balance sheet pillar score",
+      "display": "10/10"
+    },
+    "weight_balance_sheet": {
+      "value": 20.0,
+      "unit": "%",
+      "label": "Balance sheet pillar weight",
+      "display": "20%"
+    },
+    "score_item_debt_to_equity": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Debt / equity, FY26",
+      "display": "10/10",
+      "note": "0.03 is at most 0.30 -> 10"
+    },
+    "score_item_interest_coverage": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Interest coverage, FY26",
+      "display": "10/10",
+      "note": "33.4 is at least 10.0 -> 10"
+    },
+    "score_item_cash_conversion_average": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Cash conversion, window average",
+      "display": "10/10",
+      "note": "1.07 is at least 1.00 -> 10"
+    },
+    "score_valuation": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Valuation pillar score",
+      "display": "4/10",
+      "note": "3 of 4 signals scored; each counts for 1/3 of the pillar"
+    },
+    "weight_valuation": {
+      "value": 25.0,
+      "unit": "%",
+      "label": "Valuation pillar weight",
+      "display": "25%"
+    },
+    "score_item_dcf_gap": {
+      "value": 1.0,
+      "unit": "score /10",
+      "label": "Score: DCF gap (upside to base fair value)",
+      "display": "1/10",
+      "note": "-64% is below -15% -> 1 (consolidated DCF, base case)"
+    },
+    "score_item_implied_growth": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Score: Implied growth (value driver) vs achieved",
+      "display": "4/10",
+      "note": "g_implied = (P/E x r - 1) / (P/E - 1/ROE) = 9.7% from P/E 48.1x excl. exceptionals (reported 35.2x), r 10.9%, ROE 22.2% (5-year average); achieved 7.7% over FY17-FY26: gap +2.1 is at most +3.0 -> 4"
+    },
+    "score_item_pe_vs_own_history": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: P/E vs own window average",
+      "display": "7/10",
+      "note": "P/E 48.1x excl. exceptionals (reported 35.2x) against a 5-year average of 50.0x: -4% is at most +10% -> 7"
+    },
+    "score_red_flags": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Red flags pillar score",
+      "display": "10/10",
+      "note": "starts at 10; not evaluated (no penalty, no credit): Expensive vs peers"
+    },
+    "weight_red_flags": {
+      "value": 10.0,
+      "unit": "%",
+      "label": "Red flags pillar weight",
+      "display": "10%"
+    },
+    "roe_average_value": {
+      "value": 22.157823,
+      "unit": "%",
+      "label": "ROE, 5-year average",
+      "display": "22.2%"
+    },
+    "roce_average_value": {
+      "value": 25.574411,
+      "unit": "%",
+      "label": "ROCE, 5-year average",
+      "display": "25.6%"
+    },
+    "margin_stability_value": {
+      "value": 0.44054,
+      "unit": "pts",
+      "label": "EBITDA margin std dev, 5 years",
+      "display": "0.4 pts"
+    },
+    "cash_conversion_average_value": {
+      "value": 1.071794,
+      "unit": "x",
+      "label": "Cash conversion, 5-year average",
+      "display": "1.07x"
+    },
+    "debt_to_equity_value": {
+      "value": 0.030325,
+      "unit": "x",
+      "label": "Debt / equity, as scored",
+      "display": "0.03x"
+    },
+    "interest_coverage_value": {
+      "value": 33.429268,
+      "unit": "x",
+      "label": "Interest coverage, as scored",
+      "display": "33.4x"
+    },
+    "pe_vs_own_history_value": {
+      "value": -3.745545,
+      "unit": "%",
+      "label": "P/E premium to own 5-year average",
+      "display": "-4%",
+      "note": "P/E 48.1x excl. exceptionals (reported 35.2x) against a 5-year average of 50.0x: -4% is at most +10% -> 7"
+    },
+    "dcf_gap_value": {
+      "value": -63.796665,
+      "unit": "%",
+      "label": "DCF gap used in the valuation pillar",
+      "display": "-64%",
+      "note": "-64% is below -15% -> 1 (consolidated DCF, base case)"
+    },
+    "g_implied": {
+      "value": 9.737952,
+      "unit": "%",
+      "label": "Growth implied by the P/E (value driver)",
+      "display": "9.7%",
+      "formula": "(P/E x r - 1) / (P/E - 1/ROE)",
+      "note": "g_implied = (P/E x r - 1) / (P/E - 1/ROE) = 9.7% from P/E 48.1x excl. exceptionals (reported 35.2x), r 10.9%, ROE 22.2% (5-year average); achieved 7.7% over FY17-FY26: gap +2.1 is at most +3.0 -> 4"
+    },
+    "g_implied_gap": {
+      "value": 2.07145,
+      "unit": "pts",
+      "label": "g_implied minus achieved long-run revenue CAGR",
+      "display": "2.1 pts"
+    },
+    "g_implied_roe_used": {
+      "value": 22.157823,
+      "unit": "%",
+      "label": "ROE used for g_implied (5-year average, capped)",
+      "display": "22.2%"
+    },
+    "pe_reported": {
+      "value": 35.20182,
+      "unit": "x",
+      "label": "P/E as reported",
+      "display": "35.2x"
+    },
+    "pe_excl_exceptionals": {
+      "value": 48.108621,
+      "unit": "x",
+      "label": "P/E excluding exceptional items",
+      "display": "48.1x"
+    },
+    "flag_profit_without_cash_ocf_sum": {
+      "value": 38354.0,
+      "unit": "Rs cr",
+      "label": "Profit without cash: ocf sum",
+      "display": "₹38,354 cr"
+    },
+    "flag_profit_without_cash_net_profit_sum": {
+      "value": 35966.0,
+      "unit": "Rs cr",
+      "label": "Profit without cash: net profit sum",
+      "display": "₹35,966 cr"
+    },
+    "flag_profit_without_cash_pooled_conversion": {
+      "value": 1.066,
+      "unit": "x",
+      "label": "Profit without cash: pooled conversion",
+      "display": "1.07x"
+    },
+    "flag_shrinking_margins_decline_points": {
+      "value": 0.02,
+      "unit": "pts",
+      "label": "Shrinking margins: decline points",
+      "display": "0.0 pts"
+    },
+    "flag_growth_slowing_threshold": {
+      "value": 3.26,
+      "unit": "%",
+      "label": "Growth slowing: threshold",
+      "display": "3.3%"
+    },
+    "flag_receivables_piling_up_rise_days": {
+      "value": 1.5,
+      "unit": "days",
+      "label": "Receivables piling up: rise days",
+      "display": "2 days"
+    }
+  },
+  "numbers": {
+    "price": 2253.300049,
+    "market_cap": 529435.379473,
+    "week52_high": 2462.899902,
+    "week52_low": 1814.699951,
+    "revenue_fy22": 52446.0,
+    "ebitda_fy22": 12857.0,
+    "net_profit_fy22": 8879.0,
+    "operating_cash_flow_fy22": 9048.0,
+    "capex_fy22": 1689.0,
+    "total_equity_fy22": 49061.0,
+    "total_debt_fy22": 1043.0,
+    "cash_fy22": 3846.0,
+    "investments_fy22": 3521.0,
+    "shares_outstanding_fy22": 234.96,
+    "revenue_fy23": 60580.0,
+    "ebitda_fy23": 14147.0,
+    "net_profit_fy23": 10120.0,
+    "operating_cash_flow_fy23": 9991.0,
+    "capex_fy23": 2161.0,
+    "total_equity_fy23": 50304.0,
+    "total_debt_fy23": 1219.0,
+    "cash_fy23": 4678.0,
+    "investments_fy23": 2882.0,
+    "shares_outstanding_fy23": 234.96,
+    "revenue_fy24": 61896.0,
+    "ebitda_fy24": 14659.0,
+    "net_profit_fy24": 10277.0,
+    "operating_cash_flow_fy24": 15469.0,
+    "capex_fy24": 2175.0,
+    "total_equity_fy24": 51218.0,
+    "total_debt_fy24": 1484.0,
+    "cash_fy24": 7559.0,
+    "investments_fy24": 4625.0,
+    "shares_outstanding_fy24": 234.96,
+    "revenue_fy25": 61328.0,
+    "ebitda_fy25": 14698.0,
+    "net_profit_fy25": 10649.0,
+    "operating_cash_flow_fy25": 11886.0,
+    "capex_fy25": 1828.0,
+    "total_equity_fy25": 49402.0,
+    "total_debt_fy25": 1648.0,
+    "cash_fy25": 7554.0,
+    "investments_fy25": 3810.0,
+    "shares_outstanding_fy25": 234.96,
+    "revenue_fy26": 64468.0,
+    "ebitda_fy26": 15039.0,
+    "net_profit_fy26": 15040.0,
+    "operating_cash_flow_fy26": 10999.0,
+    "capex_fy26": 4297.0,
+    "total_equity_fy26": 48739.0,
+    "total_debt_fy26": 1478.0,
+    "cash_fy26": 3248.0,
+    "investments_fy26": 4359.0,
+    "exceptional_items_fy26": 4035.0,
+    "shares_outstanding_fy26": 234.96,
+    "beta_raw": 0.661241,
+    "beta_adjusted": 0.773031,
+    "revenue_cagr_full": 7.666502,
+    "profit_cagr_full": 14.416496,
+    "revenue_cagr_3y": 2.094635,
+    "profit_cagr_3y": 14.114989,
+    "eps_cagr_3y": 14.114989,
+    "revenue_cagr_5y": 6.512674,
+    "profit_cagr_5y": 13.473222,
+    "eps_cagr_5y": 13.473222,
+    "revenue_growth_1y": 5.12001,
+    "ebitda_margin_fy22": 24.514739,
+    "net_margin_fy22": 16.929794,
+    "roe_fy22": 18.357368,
+    "roce_fy22": 23.483155,
+    "debt_to_equity_fy22": 0.021259,
+    "interest_coverage_fy22": 111.0,
+    "net_debt_fy22": -2803.0,
+    "cash_conversion_fy22": 1.019034,
+    "free_cash_flow_fy22": 7359.0,
+    "debtor_days_fy22": 15.56153,
+    "eps_fy22": 37.789411,
+    "historical_pe_fy22": 51.884905,
+    "historical_pe_clean_fy22": 51.884905,
+    "ebitda_margin_fy23": 23.352592,
+    "net_margin_fy23": 16.705183,
+    "roe_fy23": 20.369345,
+    "roce_fy23": 25.250859,
+    "debt_to_equity_fy23": 0.024233,
+    "interest_coverage_fy23": 114.122807,
+    "net_debt_fy23": -3459.0,
+    "cash_conversion_fy23": 0.987253,
+    "free_cash_flow_fy23": 7830.0,
+    "debtor_days_fy23": 18.551255,
+    "eps_fy23": 43.071161,
+    "historical_pe_fy23": 56.892824,
+    "historical_pe_clean_fy23": 56.892824,
+    "ebitda_margin_fy24": 23.683275,
+    "net_margin_fy24": 16.603658,
+    "roe_fy24": 20.245858,
+    "roce_fy24": 25.507571,
+    "debt_to_equity_fy24": 0.028974,
+    "interest_coverage_fy24": 40.248503,
+    "net_debt_fy24": -6075.0,
+    "cash_conversion_fy24": 1.505206,
+    "free_cash_flow_fy24": 13294.0,
+    "debtor_days_fy24": 17.673275,
+    "eps_fy24": 43.73936,
+    "historical_pe_fy24": 49.546678,
+    "historical_pe_clean_fy24": 49.546678,
+    "ebitda_margin_fy25": 23.966214,
+    "net_margin_fy25": 17.36401,
+    "roe_fy25": 21.166766,
+    "roce_fy25": 26.336925,
+    "debt_to_equity_fy25": 0.033359,
+    "interest_coverage_fy25": 35.288714,
+    "net_debt_fy25": -5906.0,
+    "cash_conversion_fy25": 1.116161,
+    "free_cash_flow_fy25": 10058.0,
+    "debtor_days_fy25": 22.729178,
+    "eps_fy25": 45.322608,
+    "historical_pe_fy25": 47.699815,
+    "historical_pe_clean_fy25": 47.699815,
+    "ebitda_margin_fy26": 23.327853,
+    "net_margin_fy26": 23.329404,
+    "roe_fy26": 30.649779,
+    "roce_fy26": 27.293546,
+    "debt_to_equity_fy26": 0.030325,
+    "interest_coverage_fy26": 33.429268,
+    "net_debt_fy26": -1770.0,
+    "cash_conversion_fy26": 0.731316,
+    "free_cash_flow_fy26": 6702.0,
+    "debtor_days_fy26": 19.130964,
+    "eps_fy26": 64.010895,
+    "historical_pe_fy26": 32.107034,
+    "historical_pe_clean_fy26": 43.879127,
+    "pe": 35.20182,
+    "pe_clean": 48.108621,
+    "ev_ebitda": 35.086467,
+    "pb": 10.862664,
+    "dividend_yield": 1.819863,
+    "fair_value_bear": 536.489892,
+    "fair_value_base": 815.76977,
+    "fair_value_bull": 1281.550151,
+    "upside_base": -63.796665,
+    "discount_rate": 10.903063,
+    "riskless_rate": 5.43,
+    "government_bond_yield": 7.3,
+    "country_default_spread": 1.87,
+    "equity_risk_premium": 7.08,
+    "terminal_growth": 5.5,
+    "dcf_start_growth": 6.512674,
+    "dcf_fade_to_growth": 8.0,
+    "fcf_margin": 16.208734,
+    "ebit_margin": 21.762438,
+    "tax_rate": 23.727683,
+    "ronic": 25.0,
+    "terminal_value_share": 59.285269,
+    "enterprise_value": 189903.265148,
+    "dcf_net_debt": -1770.0,
+    "equity_value": 191673.265148,
+    "runway_recent_growth": 6.512674,
+    "runway_long_run_growth": 7.666502,
+    "peer_pe_nestleind": 71.047785,
+    "peer_ev_ebitda_nestleind": 47.284937,
+    "peer_roe_nestleind": 75.205885,
+    "peer_revenue_cagr_3y_nestleind": 10.189156,
+    "own_average_pe": 49.98067,
+    "score_overall": 7.6,
+    "score_growth": 5.5,
+    "weight_growth": 20.0,
+    "score_item_revenue_cagr_5y": 4.0,
+    "score_item_profit_cagr_5y": 7.0,
+    "score_quality": 10.0,
+    "weight_quality": 25.0,
+    "score_item_roe_average": 10.0,
+    "score_item_roce_average": 10.0,
+    "score_item_margin_stability": 10.0,
+    "score_balance_sheet": 10.0,
+    "weight_balance_sheet": 20.0,
+    "score_item_debt_to_equity": 10.0,
+    "score_item_interest_coverage": 10.0,
+    "score_item_cash_conversion_average": 10.0,
+    "score_valuation": 4.0,
+    "weight_valuation": 25.0,
+    "score_item_dcf_gap": 1.0,
+    "score_item_implied_growth": 4.0,
+    "score_item_pe_vs_own_history": 7.0,
+    "score_red_flags": 10.0,
+    "weight_red_flags": 10.0,
+    "roe_average_value": 22.157823,
+    "roce_average_value": 25.574411,
+    "margin_stability_value": 0.44054,
+    "cash_conversion_average_value": 1.071794,
+    "debt_to_equity_value": 0.030325,
+    "interest_coverage_value": 33.429268,
+    "pe_vs_own_history_value": -3.745545,
+    "dcf_gap_value": -63.796665,
+    "g_implied": 9.737952,
+    "g_implied_gap": 2.07145,
+    "g_implied_roe_used": 22.157823,
+    "pe_reported": 35.20182,
+    "pe_excl_exceptionals": 48.108621,
+    "flag_profit_without_cash_ocf_sum": 38354.0,
+    "flag_profit_without_cash_net_profit_sum": 35966.0,
+    "flag_profit_without_cash_pooled_conversion": 1.066,
+    "flag_shrinking_margins_decline_points": 0.02,
+    "flag_growth_slowing_threshold": 3.26,
+    "flag_receivables_piling_up_rise_days": 1.5
+  },
+  "text": {
+    "implied_discount_rate_nm": "Cost of equity implied by the price: n/m - even at a discount rate of 7.5% the projected cash flows are worth less than today's price of 2,253, so no discount rate explains the price: the market expects more growth or more cash than this projection assumes",
+    "implied_growth_start_nm": "Starting growth implied by the price (DCF): n/m - even starting from 60% growth the projection is worth less than 2,253, so no growth rate in range explains the price. Note that every projected year is capped at 20% by growth_cap, so raising the starting figure past that changes nothing: the gap is in the cash flow margin or the balance sheet, not in growth",
+    "runway_recent_years_nm": "Years of growth the price needs, recent pace (5y CAGR), FY21-FY26: n/m - no runway reaches 2,253: 6.5% growth is below the 10.9% discount rate, so each further year adds less than the one before and the value converges to a ceiling of about 1,012 a share. The gap is in the cash flow margin or the balance sheet, not the length of the runway",
+    "runway_long_run_years_nm": "Years of growth the price needs, long-run pace (full-file CAGR), FY17-FY26: n/m - no runway reaches 2,253: 7.7% growth is below the 10.9% discount rate, so each further year adds less than the one before and the value converges to a ceiling of about 1,253 a share. The gap is in the cash flow margin or the balance sheet, not the length of the runway",
+    "peers_used": "NESTLEIND",
+    "peers_unavailable": "BRITANNIA: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for BRITANNIA inside.; DABUR: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for DABUR inside.; COLPAL: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for COLPAL inside.",
+    "score_item_pe_vs_peers_nm": "Score: P/E vs peer median: n/m - dropped: no peer median P/E (fewer than the minimum number of peers with data)",
+    "flag_profit_without_cash": "Profit without cash [clear, medium]: Operating cash flow of Rs 38,354 cr against net profit of Rs 35,966 cr over FY24-FY26, 1.07x (by year: 1.51x (FY24), 1.12x (FY25), 0.73x (FY26)); the limit is 0.70x.",
+    "flag_rising_debt": "Rising debt [clear, medium]: Debt / equity is 0.03x in FY26, from 0.03x in FY24; below the 0.25x level at which a rise is worth flagging.",
+    "flag_weak_interest_cover": "Weak interest cover [clear, high]: EBIT covers interest 33.4x in FY26; the limit is 3.0x.",
+    "flag_shrinking_margins": "Shrinking margins [clear, medium]: EBITDA margin went from 23.4% in FY23 to 23.3% in FY26 (-0.0 points); the limit is a fall of 3.0 points.",
+    "flag_growth_slowing": "Growth slowing [clear, medium]: Revenue grew 5.1% in FY25-FY26, against its 5-year CAGR (FY21-FY26) of 6.5%; the limit is 50% of it, 3.3%.",
+    "flag_expensive_vs_peers": "Expensive vs peers [not_evaluated, medium]: Not evaluated: no peer median P/E (fewer than 2 peers with usable data).",
+    "flag_receivables_piling_up": "Receivables piling up [clear, medium]: Debtor days went from 18 in FY24 to 19 in FY26 (+1); the limit is a rise of 20 days in 2 years.",
+    "flag_low_return_on_capital": "Low return on capital [clear, medium]: ROCE of 27.3% in FY26 against a discount rate of 10.9% (pre-tax ROCE against a cost of equity, so this test is lenient).",
+    "company_name": "Hindustan Unilever Ltd",
+    "sector": "fmcg",
+    "peer_group_configured": "NESTLEIND, BRITANNIA, DABUR, COLPAL",
+    "data_source": "Hind. Unilever.xlsx (Screener.in export, downloaded 2026-12-08)",
+    "upside_source": "consolidated DCF, base case",
+    "caveat_1": "HINDUNILVR",
+    "caveat_2": "NESTLEIND",
+    "valuation_note_1": "Years left out of the free cash flow margin: FY26 (3.2x depreciation)",
+    "valuation_note_2": "average ROCE of 25.6% capped to 25.0%: above the cap we would be assuming the advantage lasts for ever",
+    "valuation_note_3": "Growth fades from 6.5% (its own FY21-FY26 CAGR) to 8.0% (the fmcg industry figure) over 5 years, then to 5.5% over the following 5",
+    "valuation_note_4": "Return on new capital fades from 27.3% to 25.0% across the fade stage (RONIC = average ROCE over 5 years, 25.6%, capped at 25%)",
+    "data_warning_derived_capex_is_plausible": "Derived capex does not look like capital spending in FY21 (43.9x depreciation), FY26 (3.2x depreciation). The asset base moved for an accounting reason (leases arriving on the balance sheet, a revaluation, an acquisition, a disposal) rather than cash being spent, so free cash flow for those years should not be averaged into a projection.",
+    "data_warning_exceptional_items_are_flagged": "Reported profit includes exceptional items in FY26 (+26.8% of net profit). Growth rates and margins through those years are not comparable, and the memo must say so.",
+    "business_snapshot": "Hindustan Unilever is India's largest consumer goods company and a subsidiary of Unilever. It sells everyday products across home care, beauty and personal care, and foods, with household brands such as Surf Excel, Dove, Lux and Brooke Bond, distributed through a very wide network of retail outlets across urban and rural India. It demerged its ice cream business into a separate company in FY26.",
+    "business_risk_1": "Slowing consumption - weak rural or urban demand directly slows volume growth.",
+    "business_risk_2": "Competition - newer direct-to-consumer brands and regional players compete hard in many categories.",
+    "business_risk_3": "Input costs - prices of palm oil, crude-linked chemicals and packaging swing, and passing them on to customers is not always possible.",
+    "verdict_reason": "Hold: no Avoid test is met; not a Buy because the valuation pillar 4/10 is below 6, held back by DCF upside (-64% to the base-case value; 1/10), implied growth vs achieved (the P/E implies 9.7% growth against 7.7% achieved; 4/10)."
+  }
+}

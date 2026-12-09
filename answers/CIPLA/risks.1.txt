@@ -1,0 +1,7 @@
+One red-flag test fired: Growth slowing. Revenue grew 2.2% [revenue_growth_1y] in FY26 against a 5-year CAGR of 8.0% [revenue_cagr_5y]. That is below the test's limit of 4.0% [flag_growth_slowing_threshold].
+
+The business risks add to this. A few large US products drive much of the profit, so competition or price erosion on them hits earnings directly.
+
+Regulation is another risk. Observations by the FDA at its plants can delay new launches.
+
+The slowdown itself is the third. Recent revenue growth has fallen well below the company's own history, as the flag shows.

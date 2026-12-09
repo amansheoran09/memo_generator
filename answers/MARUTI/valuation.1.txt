@@ -1,0 +1,5 @@
+The price assumes somewhat faster growth than the business has delivered over the long run. At 29.2x [pe_excl_exceptionals] earnings, the P/E implies growth of 13.0% [g_implied] a year. Revenue grew 11.6% [revenue_cagr_full] a year over FY17-FY26.
+
+The multiple is below its own history. The 5-year average P/E was 34.0x [own_average_pe], so today's P/E sits 14% [pe_vs_own_history_value] lower. No listed peer in the file has data, so there is no peer comparison.
+
+The conservative DCF, one of four valuation signals, sits well below the price. Its base-case value is ₹5,809.05 [fair_value_base] a share against ₹13,625.00 [price]. Its range runs from ₹3,834.80 [fair_value_bear] to ₹8,568.23 [fair_value_bull].

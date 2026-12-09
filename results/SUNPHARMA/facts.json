@@ -1,0 +1,2017 @@
+{
+  "ticker": "SUNPHARMA",
+  "company_name": "Sun Pharmaceutical Industries Ltd",
+  "generated_on": "2026-12-09",
+  "units_note": "Values are in the unit given with each fact. Ratios held as fractions elsewhere are stored here as percentages (unit '%'), as the memo prints them.",
+  "locked": {
+    "company_name": "Sun Pharmaceutical Industries Ltd",
+    "ticker": "SUNPHARMA",
+    "price": 1920.0,
+    "price_as_of": "2026-12-08",
+    "fair_value_bear": 608.38,
+    "fair_value_base": 905.78,
+    "fair_value_bull": 1417.36,
+    "upside": -52.82,
+    "upside_source": "consolidated DCF, base case",
+    "upside_label": "-53% on our conservative DCF (one of four valuation signals)",
+    "overall_score": 7.45,
+    "verdict": "Hold",
+    "verdict_rule": "neither Buy nor Avoid",
+    "verdict_reason": "Hold: no Avoid test is met; not a Buy because the overall score 7.45/10 is below 7.5, pulled down by quality pillar 7/10 (ROE (14.0% 5-year average; 4/10)); and the valuation pillar 4/10 is below 6, held back by DCF upside (-53% to the base-case value; 1/10), implied growth vs achieved (the P/E implies 9.6% growth against 7.1% achieved; 4/10).",
+    "display": {
+      "price": "₹1,920.00",
+      "fair_value_bear": "₹608.38",
+      "fair_value_base": "₹905.78",
+      "fair_value_bull": "₹1,417.36",
+      "overall_score": "7.45/10"
+    }
+  },
+  "must_mention": [],
+  "flags": [
+    {
+      "rule": "profit_without_cash",
+      "name": "Profit without cash",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Operating cash flow of Rs 38,626 cr against net profit of Rs 31,985 cr over FY24-FY26, 1.21x (by year: 1.27x (FY24), 1.29x (FY25), 1.08x (FY26)); the limit is 0.70x.",
+      "facts": {
+        "FY24": "cash_conversion_fy24",
+        "FY25": "cash_conversion_fy25",
+        "FY26": "cash_conversion_fy26",
+        "ocf_sum": "flag_profit_without_cash_ocf_sum",
+        "net_profit_sum": "flag_profit_without_cash_net_profit_sum",
+        "pooled_conversion": "flag_profit_without_cash_pooled_conversion"
+      }
+    },
+    {
+      "rule": "rising_debt",
+      "name": "Rising debt",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Debt / equity is 0.06x in FY26, from 0.05x in FY24; below the 0.25x level at which a rise is worth flagging.",
+      "facts": {
+        "debt_to_equity_FY26": "debt_to_equity_fy26",
+        "debt_to_equity_FY24": "debt_to_equity_fy24"
+      }
+    },
+    {
+      "rule": "weak_interest_cover",
+      "name": "Weak interest cover",
+      "status": "clear",
+      "severity": "high",
+      "reason": "EBIT covers interest 40.0x in FY26; the limit is 3.0x.",
+      "facts": {
+        "interest_coverage_FY26": "interest_coverage_fy26"
+      }
+    },
+    {
+      "rule": "shrinking_margins",
+      "name": "Shrinking margins",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "EBITDA margin went from 26.5% in FY23 to 28.2% in FY26 (+1.7 points); the limit is a fall of 3.0 points.",
+      "facts": {
+        "ebitda_margin_FY23": "ebitda_margin_fy23",
+        "ebitda_margin_FY26": "ebitda_margin_fy26",
+        "decline_points": "flag_shrinking_margins_decline_points"
+      }
+    },
+    {
+      "rule": "growth_slowing",
+      "name": "Growth slowing",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Revenue grew 11.2% in FY25-FY26, against its 5-year CAGR (FY21-FY26) of 11.8%; the limit is 50% of it, 5.9%.",
+      "facts": {
+        "revenue_growth_1y": "revenue_growth_1y",
+        "revenue_cagr_5y": "revenue_cagr_5y",
+        "threshold": "flag_growth_slowing_threshold"
+      }
+    },
+    {
+      "rule": "expensive_vs_peers",
+      "name": "Expensive vs peers",
+      "status": "not_evaluated",
+      "severity": "medium",
+      "reason": "Not evaluated: no peer median P/E (fewer than 2 peers with usable data).",
+      "facts": {}
+    },
+    {
+      "rule": "receivables_piling_up",
+      "name": "Receivables piling up",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Debtor days went from 85 in FY24 to 97 in FY26 (+12); the limit is a rise of 20 days in 2 years.",
+      "facts": {
+        "debtor_days_FY24": "debtor_days_fy24",
+        "debtor_days_FY26": "debtor_days_fy26",
+        "rise_days": "flag_receivables_piling_up_rise_days"
+      }
+    },
+    {
+      "rule": "low_return_on_capital",
+      "name": "Low return on capital",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "ROCE of 15.3% in FY26 against a discount rate of 10.4% (pre-tax ROCE against a cost of equity, so this test is lenient).",
+      "facts": {
+        "roce_FY26": "roce_fy26",
+        "discount_rate": "discount_rate"
+      }
+    }
+  ],
+  "facts": {
+    "price": {
+      "value": 1920.0,
+      "unit": "Rs",
+      "label": "Share price",
+      "display": "₹1,920.00",
+      "period": "2026-12-08",
+      "source": "Yahoo Finance via cache, symbol SUNPHARMA.NS"
+    },
+    "market_cap": {
+      "value": 460665.6,
+      "unit": "Rs cr",
+      "label": "Market cap",
+      "display": "₹4,60,666 cr",
+      "period": "2026-12-08",
+      "source": "Yahoo Finance via cache, symbol SUNPHARMA.NS"
+    },
+    "week52_high": {
+      "value": 2001.099976,
+      "unit": "Rs",
+      "label": "52-week high",
+      "display": "₹2,001.10",
+      "source": "Yahoo Finance via cache, symbol SUNPHARMA.NS"
+    },
+    "week52_low": {
+      "value": 1589.300049,
+      "unit": "Rs",
+      "label": "52-week low",
+      "display": "₹1,589.30",
+      "source": "Yahoo Finance via cache, symbol SUNPHARMA.NS"
+    },
+    "revenue_fy22": {
+      "value": 38654.49,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹38,654 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "ebitda_fy22": {
+      "value": 10257.57,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹10,258 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "net_profit_fy22": {
+      "value": 3272.73,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹3,273 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy22": {
+      "value": 8984.54,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹8,985 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "capex_fy22": {
+      "value": 2975.89,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹2,976 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "total_equity_fy22": {
+      "value": 48011.22,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹48,011 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "total_debt_fy22": {
+      "value": 1290.3,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹1,290 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "cash_fy22": {
+      "value": 5033.35,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹5,033 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "investments_fy22": {
+      "value": 12848.59,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹12,849 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy22": {
+      "value": 239.93,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "239.93 cr shares",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "revenue_fy23": {
+      "value": 43885.68,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹43,886 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "ebitda_fy23": {
+      "value": 11650.44,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹11,650 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "net_profit_fy23": {
+      "value": 8473.58,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹8,474 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy23": {
+      "value": 4959.33,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹4,959 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "capex_fy23": {
+      "value": 7616.07,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹7,616 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "total_equity_fy23": {
+      "value": 55995.38,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹55,995 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "total_debt_fy23": {
+      "value": 6885.87,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹6,886 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "cash_fy23": {
+      "value": 5770.29,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹5,770 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "investments_fy23": {
+      "value": 14824.34,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹14,824 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy23": {
+      "value": 239.93,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "239.93 cr shares",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "revenue_fy24": {
+      "value": 48496.85,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹48,497 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "ebitda_fy24": {
+      "value": 13017.77,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹13,018 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "net_profit_fy24": {
+      "value": 9576.38,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹9,576 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy24": {
+      "value": 12134.98,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹12,135 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "capex_fy24": {
+      "value": 2120.07,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹2,120 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "total_equity_fy24": {
+      "value": 63666.75,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹63,667 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "total_debt_fy24": {
+      "value": 3273.67,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹3,274 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "cash_fy24": {
+      "value": 10520.68,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹10,521 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "investments_fy24": {
+      "value": 15025.77,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹15,026 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy24": {
+      "value": 239.93,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "239.93 cr shares",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "revenue_fy25": {
+      "value": 52578.44,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹52,578 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "ebitda_fy25": {
+      "value": 15114.46,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹15,114 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "net_profit_fy25": {
+      "value": 10929.04,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹10,929 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy25": {
+      "value": 14072.09,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹14,072 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "capex_fy25": {
+      "value": 3203.6,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹3,204 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "total_equity_fy25": {
+      "value": 72218.02,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹72,218 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "total_debt_fy25": {
+      "value": 2362.19,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹2,362 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "cash_fy25": {
+      "value": 11331.62,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹11,332 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "investments_fy25": {
+      "value": 18353.8,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹18,354 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "minority_interest_fy25": {
+      "value": 267.93,
+      "unit": "Rs cr",
+      "label": "Minority interest",
+      "display": "₹268 cr",
+      "period": "FY25",
+      "source": "Sun Pharma Q4 FY26 consolidated results, balance sheet: non-controlling interests Rs 2,679.3 mn at 31-Mar-2025 (immaterial: about 0.4% of owners' equity)"
+    },
+    "shares_outstanding_fy25": {
+      "value": 239.93,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "239.93 cr shares",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "revenue_fy26": {
+      "value": 58462.04,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹58,462 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "ebitda_fy26": {
+      "value": 16500.83,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹16,501 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "net_profit_fy26": {
+      "value": 11479.42,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹11,479 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy26": {
+      "value": 12419.18,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹12,419 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "capex_fy26": {
+      "value": 9581.61,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹9,582 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "total_equity_fy26": {
+      "value": 83570.09,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹83,570 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "total_debt_fy26": {
+      "value": 4627.32,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹4,627 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "cash_fy26": {
+      "value": 11603.08,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹11,603 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "investments_fy26": {
+      "value": 24722.52,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹24,723 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "minority_interest_fy26": {
+      "value": 309.65,
+      "unit": "Rs cr",
+      "label": "Minority interest",
+      "display": "₹310 cr",
+      "period": "FY26",
+      "source": "Sun Pharma Q4 FY26 consolidated results, balance sheet: non-controlling interests Rs 3,096.5 mn at 31-Mar-2026, against owners' equity of Rs 835,700.9 mn (0.4%, immaterial); FY26 profit to NCI Rs 292.3 mn vs owners Rs 114,794.2 mn"
+    },
+    "shares_outstanding_fy26": {
+      "value": 239.93,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "239.93 cr shares",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "beta_raw": {
+      "value": 0.547821,
+      "unit": "x",
+      "label": "Beta (raw)",
+      "display": "0.55x",
+      "period": "3y weekly returns",
+      "source": "weekly returns over 3 years against Nifty 50 (^NSEI); company prices via cache, index via cache",
+      "formula": "covariance(company returns, index returns) / variance(index returns)"
+    },
+    "beta_adjusted": {
+      "value": 0.69704,
+      "unit": "x",
+      "label": "Beta (Blume adjusted)",
+      "display": "0.70x",
+      "period": "3y weekly returns",
+      "source": "weekly returns over 3 years against Nifty 50 (^NSEI); company prices via cache, index via cache",
+      "formula": "0.67 x raw beta + 0.33 (Blume adjustment towards 1)"
+    },
+    "revenue_cagr_full": {
+      "value": 7.083517,
+      "unit": "%",
+      "label": "Revenue CAGR 9y (full file)",
+      "display": "7.1%",
+      "period": "FY17-FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY17, downloaded 2026-12-08; Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY17) ^ (1/9.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_full": {
+      "value": 5.710269,
+      "unit": "%",
+      "label": "Net profit CAGR 9y (full file)",
+      "display": "5.7%",
+      "period": "FY17-FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY17, downloaded 2026-12-08; Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY17) ^ (1/9.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_cagr_3y": {
+      "value": 10.029104,
+      "unit": "%",
+      "label": "Revenue CAGR 3y",
+      "display": "10.0%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_3y": {
+      "value": 10.64734,
+      "unit": "%",
+      "label": "Net profit CAGR 3y",
+      "display": "10.6%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "eps_cagr_3y": {
+      "value": 10.64734,
+      "unit": "%",
+      "label": "EPS CAGR 3y",
+      "display": "10.6%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_cagr_5y": {
+      "value": 11.78339,
+      "unit": "%",
+      "label": "Revenue CAGR 5y",
+      "display": "11.8%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_5y": {
+      "value": 31.645615,
+      "unit": "%",
+      "label": "Net profit CAGR 5y",
+      "display": "31.6%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "eps_cagr_5y": {
+      "value": 31.645615,
+      "unit": "%",
+      "label": "EPS CAGR 5y",
+      "display": "31.6%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_growth_1y": {
+      "value": 11.190138,
+      "unit": "%",
+      "label": "Revenue growth, last year",
+      "display": "11.2%",
+      "period": "FY25-FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08; Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(Revenue this year - Revenue last year) / Revenue last year x 100, both annualised"
+    },
+    "ebitda_margin_fy22": {
+      "value": 26.536555,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "26.5%",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy22": {
+      "value": 8.466623,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "8.5%",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy22": {
+      "value": 6.928319,
+      "unit": "%",
+      "label": "ROE",
+      "display": "6.9%",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY21 and FY22 equity)"
+    },
+    "roce_fy22": {
+      "value": 16.457566,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "16.5%",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100",
+      "note": "overstated: this company shares profit with minorities but no balance sheet minority interest has been supplied, so capital employed is too small"
+    },
+    "debt_to_equity_fy22": {
+      "value": 0.026875,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.03x",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy22": {
+      "value": 63.712839,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "63.7x",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy22": {
+      "value": -3743.05,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹3,743 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 3,743 cr rather than net debt"
+    },
+    "cash_conversion_fy22": {
+      "value": 2.745274,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "2.75x",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy22": {
+      "value": 6008.65,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹6,009 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy22": {
+      "value": 99.002091,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "99 days",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy22": {
+      "value": 13.640353,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹13.64",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy22": {
+      "value": 67.062045,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "67.1x",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy22": {
+      "value": 67.062045,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "67.1x",
+      "period": "FY22",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy23": {
+      "value": 26.547247,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "26.5%",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy23": {
+      "value": 19.308303,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "19.3%",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy23": {
+      "value": 16.294312,
+      "unit": "%",
+      "label": "ROE",
+      "display": "16.3%",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY22 and FY23 equity)"
+    },
+    "roce_fy23": {
+      "value": 14.505135,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "14.5%",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100",
+      "note": "overstated: this company shares profit with minorities but no balance sheet minority interest has been supplied, so capital employed is too small"
+    },
+    "debt_to_equity_fy23": {
+      "value": 0.122972,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.12x",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy23": {
+      "value": 53.029128,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "53.0x",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy23": {
+      "value": 1115.58,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "₹1,116 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank"
+    },
+    "cash_conversion_fy23": {
+      "value": 0.58527,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "0.59x",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy23": {
+      "value": -2656.74,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "-₹2,657 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy23": {
+      "value": 95.134817,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "95 days",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy23": {
+      "value": 35.316884,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹35.32",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy23": {
+      "value": 27.836544,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "27.8x",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy23": {
+      "value": 27.836544,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "27.8x",
+      "period": "FY23",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy24": {
+      "value": 26.842506,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "26.8%",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy24": {
+      "value": 19.746396,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "19.7%",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy24": {
+      "value": 16.005699,
+      "unit": "%",
+      "label": "ROE",
+      "display": "16.0%",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY23 and FY24 equity)"
+    },
+    "roce_fy24": {
+      "value": 15.627524,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "15.6%",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy24": {
+      "value": 0.051419,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.05x",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy24": {
+      "value": 43.867698,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "43.9x",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy24": {
+      "value": -7247.01,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹7,247 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 7,247 cr rather than net debt"
+    },
+    "cash_conversion_fy24": {
+      "value": 1.267178,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.27x",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy24": {
+      "value": 10014.91,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹10,015 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy24": {
+      "value": 84.665706,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "85 days",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy24": {
+      "value": 39.913225,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹39.91",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy24": {
+      "value": 40.601831,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "40.6x",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy24": {
+      "value": 40.601831,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "40.6x",
+      "period": "FY24",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy25": {
+      "value": 28.746498,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "28.7%",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy25": {
+      "value": 20.786163,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "20.8%",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy25": {
+      "value": 16.085747,
+      "unit": "%",
+      "label": "ROE",
+      "display": "16.1%",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY24 and FY25 equity)"
+    },
+    "roce_fy25": {
+      "value": 16.752681,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "16.8%",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08; minority interest: Sun Pharma Q4 FY26 consolidated results, balance sheet: non-controlling interests Rs 2,679.3 mn at 31-Mar-2025 (immaterial: about 0.4% of owners' equity)",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy25": {
+      "value": 0.032709,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.03x",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy25": {
+      "value": 54.197225,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "54.2x",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy25": {
+      "value": -8969.43,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹8,969 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 8,969 cr rather than net debt"
+    },
+    "cash_conversion_fy25": {
+      "value": 1.287587,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.29x",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy25": {
+      "value": 10868.49,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹10,868 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy25": {
+      "value": 90.566212,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "91 days",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy25": {
+      "value": 45.550952,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹45.55",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy25": {
+      "value": 38.082629,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "38.1x",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy25": {
+      "value": 38.082629,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "38.1x",
+      "period": "FY25",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy26": {
+      "value": 28.224862,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "28.2%",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy26": {
+      "value": 19.635682,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "19.6%",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy26": {
+      "value": 14.737222,
+      "unit": "%",
+      "label": "ROE",
+      "display": "14.7%",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY25 and FY26 equity)"
+    },
+    "roce_fy26": {
+      "value": 15.324179,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "15.3%",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08; minority interest: Sun Pharma Q4 FY26 consolidated results, balance sheet: non-controlling interests Rs 3,096.5 mn at 31-Mar-2026, against owners' equity of Rs 835,700.9 mn (0.4%, immaterial); FY26 profit to NCI Rs 292.3 mn vs owners Rs 114,794.2 mn",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy26": {
+      "value": 0.055371,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.06x",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy26": {
+      "value": 40.019415,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "40.0x",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy26": {
+      "value": -6975.76,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹6,976 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 6,976 cr rather than net debt"
+    },
+    "cash_conversion_fy26": {
+      "value": 1.081865,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.08x",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy26": {
+      "value": 2837.57,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹2,838 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy26": {
+      "value": 96.832569,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "97 days",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy26": {
+      "value": 47.844871,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹47.84",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy26": {
+      "value": 36.727029,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "36.7x",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy26": {
+      "value": 36.727029,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "36.7x",
+      "period": "FY26",
+      "source": "Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "pe": {
+      "value": 40.129693,
+      "unit": "x",
+      "label": "P/E",
+      "display": "40.1x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; earnings: Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / Net Profit"
+    },
+    "pe_clean": {
+      "value": 40.129693,
+      "unit": "x",
+      "label": "P/E excl. exceptionals",
+      "display": "40.1x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; earnings: Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / (Net Profit - Exceptional Items)",
+      "note": "no exceptional items flagged, so the same as reported P/E"
+    },
+    "ev_ebitda": {
+      "value": 27.513737,
+      "unit": "x",
+      "label": "EV / EBITDA",
+      "display": "27.5x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; financials: Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08; minority interest: Sun Pharma Q4 FY26 consolidated results, balance sheet: non-controlling interests Rs 3,096.5 mn at 31-Mar-2026, against owners' equity of Rs 835,700.9 mn (0.4%, immaterial); FY26 profit to NCI Rs 292.3 mn vs owners Rs 114,794.2 mn",
+      "formula": "(Market Cap + Debt - Cash + Minority Interest) / EBITDA"
+    },
+    "pb": {
+      "value": 5.512326,
+      "unit": "x",
+      "label": "P/B",
+      "display": "5.5x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; book value: Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / Shareholders' Equity"
+    },
+    "dividend_yield": {
+      "value": 0.833333,
+      "unit": "%",
+      "label": "Dividend yield",
+      "display": "0.8%",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; dividend: Screener.in export 'Sun Pharma.Inds.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Dividend Amount / Market Cap x 100"
+    },
+    "fair_value_bear": {
+      "value": 608.377828,
+      "unit": "Rs",
+      "label": "Fair value per share, bear case",
+      "display": "₹608.38",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "fair_value_base": {
+      "value": 905.783865,
+      "unit": "Rs",
+      "label": "Fair value per share, base case",
+      "display": "₹905.78",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "fair_value_bull": {
+      "value": 1417.361486,
+      "unit": "Rs",
+      "label": "Fair value per share, bull case",
+      "display": "₹1,417.36",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "upside_base": {
+      "value": -52.823757,
+      "unit": "%",
+      "label": "Upside to base-case fair value",
+      "display": "-53%",
+      "source": "Step 4 DCF (valuation.json)",
+      "formula": "Base fair value / price - 1"
+    },
+    "discount_rate": {
+      "value": 10.365044,
+      "unit": "%",
+      "label": "Cost of equity (base case)",
+      "display": "10.4%",
+      "source": "beta of 0.70 from 3y weekly returns, 0.67 x raw beta + 0.33 (Blume adjustment towards 1)",
+      "formula": "(bond yield - default spread) + beta x ERP"
+    },
+    "riskless_rate": {
+      "value": 5.43,
+      "unit": "%",
+      "label": "Riskless rupee rate",
+      "display": "5.4%",
+      "formula": "bond yield - default spread"
+    },
+    "government_bond_yield": {
+      "value": 7.3,
+      "unit": "%",
+      "label": "10-year G-sec yield",
+      "display": "7.3%",
+      "period": "2026-12",
+      "source": "India 10-year G-sec benchmark yield: 7.289% on 27 Nov 2026, around 7.38% after the RBI decision of 4 Dec 2026"
+    },
+    "country_default_spread": {
+      "value": 1.87,
+      "unit": "%",
+      "label": "India default spread",
+      "display": "1.9%",
+      "period": "2026-01",
+      "source": "Damodaran, India sovereign default spread (rating based)"
+    },
+    "equity_risk_premium": {
+      "value": 7.08,
+      "unit": "%",
+      "label": "Equity risk premium",
+      "display": "7.1%",
+      "period": "2026-01",
+      "source": "Damodaran, total equity risk premium for India - includes the country risk premium, which is why the default spread is removed from the bond yield above rather than added here",
+      "note": "July 2026 update not applied: likely small reduction in ERP; confirm from Damodaran's July country-risk spreadsheet"
+    },
+    "terminal_growth": {
+      "value": 5.5,
+      "unit": "%",
+      "label": "Terminal growth",
+      "display": "5.5%"
+    },
+    "dcf_start_growth": {
+      "value": 11.78339,
+      "unit": "%",
+      "label": "Revenue growth, first projected year",
+      "display": "11.8%"
+    },
+    "dcf_fade_to_growth": {
+      "value": 9.0,
+      "unit": "%",
+      "label": "Industry growth the projection fades to",
+      "display": "9.0%"
+    },
+    "fcf_margin": {
+      "value": 18.955383,
+      "unit": "%",
+      "label": "FCF margin (base)",
+      "display": "19.0%"
+    },
+    "ebit_margin": {
+      "value": 22.078582,
+      "unit": "%",
+      "label": "EBIT margin (base)",
+      "display": "22.1%"
+    },
+    "tax_rate": {
+      "value": 17.93143,
+      "unit": "%",
+      "label": "Tax rate (base)",
+      "display": "17.9%"
+    },
+    "ronic": {
+      "value": 15.733417,
+      "unit": "%",
+      "label": "Return on new invested capital",
+      "display": "15.7%",
+      "source": "RONIC = average ROCE over 5 years, 15.7%, capped at 25%"
+    },
+    "terminal_value_share": {
+      "value": 60.517612,
+      "unit": "%",
+      "label": "Share of value in the terminal value",
+      "display": "60.5%"
+    },
+    "enterprise_value": {
+      "value": 210658.612764,
+      "unit": "Rs cr",
+      "label": "Enterprise value (base)",
+      "display": "₹2,10,659 cr"
+    },
+    "dcf_net_debt": {
+      "value": -6975.76,
+      "unit": "Rs cr",
+      "label": "Net debt used in the DCF (negative = net cash)",
+      "display": "-₹6,976 cr"
+    },
+    "equity_value": {
+      "value": 217324.722764,
+      "unit": "Rs cr",
+      "label": "Equity value (base)",
+      "display": "₹2,17,325 cr"
+    },
+    "implied_discount_rate": {
+      "value": 7.696994,
+      "unit": "%",
+      "label": "Cost of equity implied by the price",
+      "display": "7.7%"
+    },
+    "implied_beta": {
+      "value": 0.320197,
+      "unit": "x",
+      "label": "Beta implied by the price",
+      "display": "0.32x"
+    },
+    "runway_recent_growth": {
+      "value": 11.78339,
+      "unit": "%",
+      "label": "Growth pace, recent pace (5y CAGR), FY21-FY26",
+      "display": "11.8%"
+    },
+    "runway_recent_years": {
+      "value": 19.722117,
+      "unit": "years",
+      "label": "Years of growth the price needs, recent pace (5y CAGR), FY21-FY26",
+      "display": "19.7 years"
+    },
+    "runway_long_run_growth": {
+      "value": 7.083517,
+      "unit": "%",
+      "label": "Growth pace, long-run pace (full-file CAGR), FY17-FY26",
+      "display": "7.1%"
+    },
+    "peer_pe_cipla": {
+      "value": 31.212675,
+      "unit": "x",
+      "label": "Cipla Ltd P/E",
+      "display": "31.2x",
+      "period": "FY26",
+      "source": "Cipla.xlsx; price Yahoo Finance via cache, symbol CIPLA.NS"
+    },
+    "peer_ev_ebitda_cipla": {
+      "value": 20.463971,
+      "unit": "x",
+      "label": "Cipla Ltd EV/EBITDA",
+      "display": "20.5x",
+      "period": "FY26",
+      "source": "Cipla.xlsx; price Yahoo Finance via cache, symbol CIPLA.NS"
+    },
+    "peer_roe_cipla": {
+      "value": 11.822343,
+      "unit": "%",
+      "label": "Cipla Ltd ROE",
+      "display": "11.8%",
+      "period": "FY26"
+    },
+    "peer_revenue_cagr_3y_cipla": {
+      "value": 7.366839,
+      "unit": "%",
+      "label": "Cipla Ltd revenue CAGR 3y",
+      "display": "7.4%",
+      "period": "FY26"
+    },
+    "own_average_pe": {
+      "value": 42.062016,
+      "unit": "x",
+      "label": "Own 5-year average P/E, excluding exceptional items",
+      "display": "42.1x"
+    },
+    "score_overall": {
+      "value": 7.45,
+      "unit": "score /10",
+      "label": "Overall score",
+      "display": "7.45/10"
+    },
+    "score_growth": {
+      "value": 8.5,
+      "unit": "score /10",
+      "label": "Growth pillar score",
+      "display": "8.5/10"
+    },
+    "weight_growth": {
+      "value": 20.0,
+      "unit": "%",
+      "label": "Growth pillar weight",
+      "display": "20%"
+    },
+    "score_item_revenue_cagr_5y": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: Revenue CAGR 5y (FY21-FY26)",
+      "display": "7/10",
+      "note": "11.8% is at least 10.0% -> 7"
+    },
+    "score_item_profit_cagr_5y": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Net profit CAGR 5y (FY21-FY26)",
+      "display": "10/10",
+      "note": "31.6% is at least 15.0% -> 10"
+    },
+    "score_quality": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Quality pillar score",
+      "display": "7/10"
+    },
+    "weight_quality": {
+      "value": 25.0,
+      "unit": "%",
+      "label": "Quality pillar weight",
+      "display": "25%"
+    },
+    "score_item_roe_average": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Score: ROE, window average",
+      "display": "4/10",
+      "note": "14.0% is at least 10.0% -> 4"
+    },
+    "score_item_roce_average": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: ROCE, window average",
+      "display": "7/10",
+      "note": "15.7% is at least 15.0% -> 7"
+    },
+    "score_item_margin_stability": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: EBITDA margin stability (std dev)",
+      "display": "10/10",
+      "note": "0.9 is at most 1.5 -> 10 (margins 26.5%-28.7% over 5 years)"
+    },
+    "score_balance_sheet": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Balance sheet pillar score",
+      "display": "10/10"
+    },
+    "weight_balance_sheet": {
+      "value": 20.0,
+      "unit": "%",
+      "label": "Balance sheet pillar weight",
+      "display": "20%"
+    },
+    "score_item_debt_to_equity": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Debt / equity, FY26",
+      "display": "10/10",
+      "note": "0.06 is at most 0.30 -> 10"
+    },
+    "score_item_interest_coverage": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Interest coverage, FY26",
+      "display": "10/10",
+      "note": "40.0 is at least 10.0 -> 10"
+    },
+    "score_item_cash_conversion_average": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Cash conversion, window average",
+      "display": "10/10",
+      "note": "1.39 is at least 1.00 -> 10"
+    },
+    "score_valuation": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Valuation pillar score",
+      "display": "4/10",
+      "note": "3 of 4 signals scored; each counts for 1/3 of the pillar"
+    },
+    "weight_valuation": {
+      "value": 25.0,
+      "unit": "%",
+      "label": "Valuation pillar weight",
+      "display": "25%"
+    },
+    "score_item_dcf_gap": {
+      "value": 1.0,
+      "unit": "score /10",
+      "label": "Score: DCF gap (upside to base fair value)",
+      "display": "1/10",
+      "note": "-53% is below -15% -> 1 (consolidated DCF, base case)"
+    },
+    "score_item_implied_growth": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Score: Implied growth (value driver) vs achieved",
+      "display": "4/10",
+      "note": "g_implied = (P/E x r - 1) / (P/E - 1/ROE) = 9.6% from P/E 40.1x, r 10.4%, ROE 14.0% (5-year average); achieved 7.1% over FY17-FY26: gap +2.5 is at most +3.0 -> 4"
+    },
+    "score_item_pe_vs_own_history": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: P/E vs own window average",
+      "display": "7/10",
+      "note": "P/E 40.1x against a 5-year average of 42.1x: -5% is at most +10% -> 7"
+    },
+    "score_red_flags": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Red flags pillar score",
+      "display": "10/10",
+      "note": "starts at 10; not evaluated (no penalty, no credit): Expensive vs peers"
+    },
+    "weight_red_flags": {
+      "value": 10.0,
+      "unit": "%",
+      "label": "Red flags pillar weight",
+      "display": "10%"
+    },
+    "roe_average_value": {
+      "value": 14.01026,
+      "unit": "%",
+      "label": "ROE, 5-year average",
+      "display": "14.0%"
+    },
+    "roce_average_value": {
+      "value": 15.733417,
+      "unit": "%",
+      "label": "ROCE, 5-year average",
+      "display": "15.7%"
+    },
+    "margin_stability_value": {
+      "value": 0.924649,
+      "unit": "pts",
+      "label": "EBITDA margin std dev, 5 years",
+      "display": "0.9 pts"
+    },
+    "cash_conversion_average_value": {
+      "value": 1.393435,
+      "unit": "x",
+      "label": "Cash conversion, 5-year average",
+      "display": "1.39x"
+    },
+    "debt_to_equity_value": {
+      "value": 0.055371,
+      "unit": "x",
+      "label": "Debt / equity, as scored",
+      "display": "0.06x"
+    },
+    "interest_coverage_value": {
+      "value": 40.019415,
+      "unit": "x",
+      "label": "Interest coverage, as scored",
+      "display": "40.0x"
+    },
+    "pe_vs_own_history_value": {
+      "value": -4.593985,
+      "unit": "%",
+      "label": "P/E premium to own 5-year average",
+      "display": "-5%",
+      "note": "P/E 40.1x against a 5-year average of 42.1x: -5% is at most +10% -> 7"
+    },
+    "dcf_gap_value": {
+      "value": -52.823757,
+      "unit": "%",
+      "label": "DCF gap used in the valuation pillar",
+      "display": "-53%",
+      "note": "-53% is below -15% -> 1 (consolidated DCF, base case)"
+    },
+    "g_implied": {
+      "value": 9.576425,
+      "unit": "%",
+      "label": "Growth implied by the P/E (value driver)",
+      "display": "9.6%",
+      "formula": "(P/E x r - 1) / (P/E - 1/ROE)",
+      "note": "g_implied = (P/E x r - 1) / (P/E - 1/ROE) = 9.6% from P/E 40.1x, r 10.4%, ROE 14.0% (5-year average); achieved 7.1% over FY17-FY26: gap +2.5 is at most +3.0 -> 4"
+    },
+    "g_implied_gap": {
+      "value": 2.492908,
+      "unit": "pts",
+      "label": "g_implied minus achieved long-run revenue CAGR",
+      "display": "2.5 pts"
+    },
+    "g_implied_roe_used": {
+      "value": 14.01026,
+      "unit": "%",
+      "label": "ROE used for g_implied (5-year average, capped)",
+      "display": "14.0%"
+    },
+    "pe_reported": {
+      "value": 40.129693,
+      "unit": "x",
+      "label": "P/E as reported",
+      "display": "40.1x"
+    },
+    "pe_excl_exceptionals": {
+      "value": 40.129693,
+      "unit": "x",
+      "label": "P/E excluding exceptional items",
+      "display": "40.1x"
+    },
+    "flag_profit_without_cash_ocf_sum": {
+      "value": 38626.25,
+      "unit": "Rs cr",
+      "label": "Profit without cash: ocf sum",
+      "display": "₹38,626 cr"
+    },
+    "flag_profit_without_cash_net_profit_sum": {
+      "value": 31984.84,
+      "unit": "Rs cr",
+      "label": "Profit without cash: net profit sum",
+      "display": "₹31,985 cr"
+    },
+    "flag_profit_without_cash_pooled_conversion": {
+      "value": 1.208,
+      "unit": "x",
+      "label": "Profit without cash: pooled conversion",
+      "display": "1.21x"
+    },
+    "flag_shrinking_margins_decline_points": {
+      "value": -1.68,
+      "unit": "pts",
+      "label": "Shrinking margins: decline points",
+      "display": "-1.7 pts"
+    },
+    "flag_growth_slowing_threshold": {
+      "value": 5.89,
+      "unit": "%",
+      "label": "Growth slowing: threshold",
+      "display": "5.9%"
+    },
+    "flag_receivables_piling_up_rise_days": {
+      "value": 12.2,
+      "unit": "days",
+      "label": "Receivables piling up: rise days",
+      "display": "12 days"
+    }
+  },
+  "numbers": {
+    "price": 1920.0,
+    "market_cap": 460665.6,
+    "week52_high": 2001.099976,
+    "week52_low": 1589.300049,
+    "revenue_fy22": 38654.49,
+    "ebitda_fy22": 10257.57,
+    "net_profit_fy22": 3272.73,
+    "operating_cash_flow_fy22": 8984.54,
+    "capex_fy22": 2975.89,
+    "total_equity_fy22": 48011.22,
+    "total_debt_fy22": 1290.3,
+    "cash_fy22": 5033.35,
+    "investments_fy22": 12848.59,
+    "shares_outstanding_fy22": 239.93,
+    "revenue_fy23": 43885.68,
+    "ebitda_fy23": 11650.44,
+    "net_profit_fy23": 8473.58,
+    "operating_cash_flow_fy23": 4959.33,
+    "capex_fy23": 7616.07,
+    "total_equity_fy23": 55995.38,
+    "total_debt_fy23": 6885.87,
+    "cash_fy23": 5770.29,
+    "investments_fy23": 14824.34,
+    "shares_outstanding_fy23": 239.93,
+    "revenue_fy24": 48496.85,
+    "ebitda_fy24": 13017.77,
+    "net_profit_fy24": 9576.38,
+    "operating_cash_flow_fy24": 12134.98,
+    "capex_fy24": 2120.07,
+    "total_equity_fy24": 63666.75,
+    "total_debt_fy24": 3273.67,
+    "cash_fy24": 10520.68,
+    "investments_fy24": 15025.77,
+    "shares_outstanding_fy24": 239.93,
+    "revenue_fy25": 52578.44,
+    "ebitda_fy25": 15114.46,
+    "net_profit_fy25": 10929.04,
+    "operating_cash_flow_fy25": 14072.09,
+    "capex_fy25": 3203.6,
+    "total_equity_fy25": 72218.02,
+    "total_debt_fy25": 2362.19,
+    "cash_fy25": 11331.62,
+    "investments_fy25": 18353.8,
+    "minority_interest_fy25": 267.93,
+    "shares_outstanding_fy25": 239.93,
+    "revenue_fy26": 58462.04,
+    "ebitda_fy26": 16500.83,
+    "net_profit_fy26": 11479.42,
+    "operating_cash_flow_fy26": 12419.18,
+    "capex_fy26": 9581.61,
+    "total_equity_fy26": 83570.09,
+    "total_debt_fy26": 4627.32,
+    "cash_fy26": 11603.08,
+    "investments_fy26": 24722.52,
+    "minority_interest_fy26": 309.65,
+    "shares_outstanding_fy26": 239.93,
+    "beta_raw": 0.547821,
+    "beta_adjusted": 0.69704,
+    "revenue_cagr_full": 7.083517,
+    "profit_cagr_full": 5.710269,
+    "revenue_cagr_3y": 10.029104,
+    "profit_cagr_3y": 10.64734,
+    "eps_cagr_3y": 10.64734,
+    "revenue_cagr_5y": 11.78339,
+    "profit_cagr_5y": 31.645615,
+    "eps_cagr_5y": 31.645615,
+    "revenue_growth_1y": 11.190138,
+    "ebitda_margin_fy22": 26.536555,
+    "net_margin_fy22": 8.466623,
+    "roe_fy22": 6.928319,
+    "roce_fy22": 16.457566,
+    "debt_to_equity_fy22": 0.026875,
+    "interest_coverage_fy22": 63.712839,
+    "net_debt_fy22": -3743.05,
+    "cash_conversion_fy22": 2.745274,
+    "free_cash_flow_fy22": 6008.65,
+    "debtor_days_fy22": 99.002091,
+    "eps_fy22": 13.640353,
+    "historical_pe_fy22": 67.062045,
+    "historical_pe_clean_fy22": 67.062045,
+    "ebitda_margin_fy23": 26.547247,
+    "net_margin_fy23": 19.308303,
+    "roe_fy23": 16.294312,
+    "roce_fy23": 14.505135,
+    "debt_to_equity_fy23": 0.122972,
+    "interest_coverage_fy23": 53.029128,
+    "net_debt_fy23": 1115.58,
+    "cash_conversion_fy23": 0.58527,
+    "free_cash_flow_fy23": -2656.74,
+    "debtor_days_fy23": 95.134817,
+    "eps_fy23": 35.316884,
+    "historical_pe_fy23": 27.836544,
+    "historical_pe_clean_fy23": 27.836544,
+    "ebitda_margin_fy24": 26.842506,
+    "net_margin_fy24": 19.746396,
+    "roe_fy24": 16.005699,
+    "roce_fy24": 15.627524,
+    "debt_to_equity_fy24": 0.051419,
+    "interest_coverage_fy24": 43.867698,
+    "net_debt_fy24": -7247.01,
+    "cash_conversion_fy24": 1.267178,
+    "free_cash_flow_fy24": 10014.91,
+    "debtor_days_fy24": 84.665706,
+    "eps_fy24": 39.913225,
+    "historical_pe_fy24": 40.601831,
+    "historical_pe_clean_fy24": 40.601831,
+    "ebitda_margin_fy25": 28.746498,
+    "net_margin_fy25": 20.786163,
+    "roe_fy25": 16.085747,
+    "roce_fy25": 16.752681,
+    "debt_to_equity_fy25": 0.032709,
+    "interest_coverage_fy25": 54.197225,
+    "net_debt_fy25": -8969.43,
+    "cash_conversion_fy25": 1.287587,
+    "free_cash_flow_fy25": 10868.49,
+    "debtor_days_fy25": 90.566212,
+    "eps_fy25": 45.550952,
+    "historical_pe_fy25": 38.082629,
+    "historical_pe_clean_fy25": 38.082629,
+    "ebitda_margin_fy26": 28.224862,
+    "net_margin_fy26": 19.635682,
+    "roe_fy26": 14.737222,
+    "roce_fy26": 15.324179,
+    "debt_to_equity_fy26": 0.055371,
+    "interest_coverage_fy26": 40.019415,
+    "net_debt_fy26": -6975.76,
+    "cash_conversion_fy26": 1.081865,
+    "free_cash_flow_fy26": 2837.57,
+    "debtor_days_fy26": 96.832569,
+    "eps_fy26": 47.844871,
+    "historical_pe_fy26": 36.727029,
+    "historical_pe_clean_fy26": 36.727029,
+    "pe": 40.129693,
+    "pe_clean": 40.129693,
+    "ev_ebitda": 27.513737,
+    "pb": 5.512326,
+    "dividend_yield": 0.833333,
+    "fair_value_bear": 608.377828,
+    "fair_value_base": 905.783865,
+    "fair_value_bull": 1417.361486,
+    "upside_base": -52.823757,
+    "discount_rate": 10.365044,
+    "riskless_rate": 5.43,
+    "government_bond_yield": 7.3,
+    "country_default_spread": 1.87,
+    "equity_risk_premium": 7.08,
+    "terminal_growth": 5.5,
+    "dcf_start_growth": 11.78339,
+    "dcf_fade_to_growth": 9.0,
+    "fcf_margin": 18.955383,
+    "ebit_margin": 22.078582,
+    "tax_rate": 17.93143,
+    "ronic": 15.733417,
+    "terminal_value_share": 60.517612,
+    "enterprise_value": 210658.612764,
+    "dcf_net_debt": -6975.76,
+    "equity_value": 217324.722764,
+    "implied_discount_rate": 7.696994,
+    "implied_beta": 0.320197,
+    "runway_recent_growth": 11.78339,
+    "runway_recent_years": 19.722117,
+    "runway_long_run_growth": 7.083517,
+    "peer_pe_cipla": 31.212675,
+    "peer_ev_ebitda_cipla": 20.463971,
+    "peer_roe_cipla": 11.822343,
+    "peer_revenue_cagr_3y_cipla": 7.366839,
+    "own_average_pe": 42.062016,
+    "score_overall": 7.45,
+    "score_growth": 8.5,
+    "weight_growth": 20.0,
+    "score_item_revenue_cagr_5y": 7.0,
+    "score_item_profit_cagr_5y": 10.0,
+    "score_quality": 7.0,
+    "weight_quality": 25.0,
+    "score_item_roe_average": 4.0,
+    "score_item_roce_average": 7.0,
+    "score_item_margin_stability": 10.0,
+    "score_balance_sheet": 10.0,
+    "weight_balance_sheet": 20.0,
+    "score_item_debt_to_equity": 10.0,
+    "score_item_interest_coverage": 10.0,
+    "score_item_cash_conversion_average": 10.0,
+    "score_valuation": 4.0,
+    "weight_valuation": 25.0,
+    "score_item_dcf_gap": 1.0,
+    "score_item_implied_growth": 4.0,
+    "score_item_pe_vs_own_history": 7.0,
+    "score_red_flags": 10.0,
+    "weight_red_flags": 10.0,
+    "roe_average_value": 14.01026,
+    "roce_average_value": 15.733417,
+    "margin_stability_value": 0.924649,
+    "cash_conversion_average_value": 1.393435,
+    "debt_to_equity_value": 0.055371,
+    "interest_coverage_value": 40.019415,
+    "pe_vs_own_history_value": -4.593985,
+    "dcf_gap_value": -52.823757,
+    "g_implied": 9.576425,
+    "g_implied_gap": 2.492908,
+    "g_implied_roe_used": 14.01026,
+    "pe_reported": 40.129693,
+    "pe_excl_exceptionals": 40.129693,
+    "flag_profit_without_cash_ocf_sum": 38626.25,
+    "flag_profit_without_cash_net_profit_sum": 31984.84,
+    "flag_profit_without_cash_pooled_conversion": 1.208,
+    "flag_shrinking_margins_decline_points": -1.68,
+    "flag_growth_slowing_threshold": 5.89,
+    "flag_receivables_piling_up_rise_days": 12.2
+  },
+  "text": {
+    "implied_growth_start_nm": "Starting growth implied by the price (DCF): n/m - even starting from 60% growth the projection is worth less than 1,920, so no growth rate in range explains the price. Note that every projected year is capped at 20% by growth_cap, so raising the starting figure past that changes nothing: the gap is in the cash flow margin or the balance sheet, not in growth",
+    "runway_long_run_years_nm": "Years of growth the price needs, long-run pace (full-file CAGR), FY17-FY26: n/m - no runway reaches 1,920: 7.1% growth is below the 10.4% discount rate, so each further year adds less than the one before and the value converges to a ceiling of about 1,273 a share. The gap is in the cash flow margin or the balance sheet, not the length of the runway",
+    "peers_used": "CIPLA",
+    "peers_unavailable": "DRREDDY: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for DRREDDY inside.; LUPIN: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for LUPIN inside.; DIVISLAB: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for DIVISLAB inside.",
+    "score_item_pe_vs_peers_nm": "Score: P/E vs peer median: n/m - dropped: no peer median P/E (fewer than the minimum number of peers with data)",
+    "flag_profit_without_cash": "Profit without cash [clear, medium]: Operating cash flow of Rs 38,626 cr against net profit of Rs 31,985 cr over FY24-FY26, 1.21x (by year: 1.27x (FY24), 1.29x (FY25), 1.08x (FY26)); the limit is 0.70x.",
+    "flag_rising_debt": "Rising debt [clear, medium]: Debt / equity is 0.06x in FY26, from 0.05x in FY24; below the 0.25x level at which a rise is worth flagging.",
+    "flag_weak_interest_cover": "Weak interest cover [clear, high]: EBIT covers interest 40.0x in FY26; the limit is 3.0x.",
+    "flag_shrinking_margins": "Shrinking margins [clear, medium]: EBITDA margin went from 26.5% in FY23 to 28.2% in FY26 (+1.7 points); the limit is a fall of 3.0 points.",
+    "flag_growth_slowing": "Growth slowing [clear, medium]: Revenue grew 11.2% in FY25-FY26, against its 5-year CAGR (FY21-FY26) of 11.8%; the limit is 50% of it, 5.9%.",
+    "flag_expensive_vs_peers": "Expensive vs peers [not_evaluated, medium]: Not evaluated: no peer median P/E (fewer than 2 peers with usable data).",
+    "flag_receivables_piling_up": "Receivables piling up [clear, medium]: Debtor days went from 85 in FY24 to 97 in FY26 (+12); the limit is a rise of 20 days in 2 years.",
+    "flag_low_return_on_capital": "Low return on capital [clear, medium]: ROCE of 15.3% in FY26 against a discount rate of 10.4% (pre-tax ROCE against a cost of equity, so this test is lenient).",
+    "company_name": "Sun Pharmaceutical Industries Ltd",
+    "sector": "pharma",
+    "peer_group_configured": "CIPLA, DRREDDY, LUPIN, DIVISLAB",
+    "data_source": "Sun Pharma.Inds.xlsx (Screener.in export, downloaded 2026-12-08)",
+    "upside_source": "consolidated DCF, base case",
+    "valuation_note_1": "Years left out of the free cash flow margin: FY23 (3.0x depreciation); FY26 (3.3x depreciation)",
+    "valuation_note_2": "Growth fades from 11.8% (its own FY21-FY26 CAGR) to 9.0% (the pharma industry figure) over 5 years, then to 5.5% over the following 5",
+    "valuation_note_3": "Return on new capital fades from 15.3% to 15.7% across the fade stage (RONIC = average ROCE over 5 years, 15.7%, capped at 25%)",
+    "data_warning_derived_capex_is_plausible": "Derived capex does not look like capital spending in FY23 (3.0x depreciation), FY26 (3.3x depreciation). The asset base moved for an accounting reason (leases arriving on the balance sheet, a revaluation, an acquisition, a disposal) rather than cash being spent, so free cash flow for those years should not be averaged into a projection.",
+    "data_warning_minority_interest_supplied": "Minorities take more than 1% of net profit in FY22, FY23, but the balance sheet minority interest is missing for FY22, FY23, FY24. Until it is added to config/manual_figures.yaml from the annual report, ROCE is overstated and EV understated for those years.",
+    "business_snapshot": "Sun Pharmaceutical is India's largest pharmaceutical company. It sells branded medicines in India, generic medicines in the US and other markets, and a growing portfolio of specialty drugs in areas such as dermatology and oncology, which earn higher margins. It completed the buyout of its Israeli subsidiary Taro.",
+    "business_risk_1": "US regulation - FDA inspection findings at manufacturing plants can block or delay sales in the US.",
+    "business_risk_2": "Specialty pipeline - future growth depends on new specialty drugs succeeding and older ones holding up against competition.",
+    "business_risk_3": "US generic pricing - price erosion in US generics can pressure that part of the business.",
+    "verdict_reason": "Hold: no Avoid test is met; not a Buy because the overall score 7.45/10 is below 7.5, pulled down by quality pillar 7/10 (ROE (14.0% 5-year average; 4/10)); and the valuation pillar 4/10 is below 6, held back by DCF upside (-53% to the base-case value; 1/10), implied growth vs achieved (the P/E implies 9.6% growth against 7.1% achieved; 4/10)."
+  }
+}

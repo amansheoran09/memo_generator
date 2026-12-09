@@ -1833,3 +1833,48 @@ from the API):
 * No fallbacks. 46 numbers checked, 0 unverified.
 * Business and Risks were not called: their notes are still TODO, and no
   flag fired.
+
+## Step 6 finish: all 10 memos through the answers interface
+
+**Provenance.** Narrative drafted by Claude via the answers interface and
+verified by the same checkers; the direct API path is implemented and tested,
+and needs an API key with credit. The memo appendix carries the same line.
+
+**Why the answers interface.** The one real API run failed every call with
+400 "credit balance too low", and no credit can be added. That run exposed a
+flaw: 15 retried calls, a template-only memo written over the good one, and
+exit code 0. Billing, auth and permission errors (4xx other than 408, 409 and
+429) now stop the run at the first failure. The existing memo is left
+untouched, the log entry is kept, and the CLI exits 1 with a STOPPED message.
+
+**How the drafts were made.**
+* `narrate T --dry-run` logs every section's prompt without calling a model.
+* Each draft was written from that logged prompt, under the rules the API
+  model gets.
+* `narrate T --answers answers/T` runs the drafts through the full checker
+  pipeline. A failing draft gets a retry file (`<section>.2.txt`) answering
+  the logged problem, exactly as an API retry would. The drafts are committed
+  under `answers/`, so every memo can be rebuilt offline.
+* `python -m src.summary` builds the company × section table from each
+  `checks.json` and copies the memo, checks and facts into `results/`,
+  which is committed (data/ is not).
+
+**Result.** 70 sections, 482 numbers checked, 0 unverified, 0 fallbacks.
+* 69 sections passed on the first draft. NESTLEIND balance sheet failed
+  attempt 1 (three numbers in one sentence) and passed on attempt 2.
+* The first-draft rate overstates what an API model would do: the writer
+  knew the checker rules in detail. Two drafts were also corrected before
+  they were submitted: a 3-number sentence in LT valuation, and a sentence
+  in MARUTI quality reworded to avoid the forbidden word "hold".
+
+**LT: the sum-of-the-parts facts.** L&T's locked upside (-49%) comes from
+the sum of the parts. No fact in the thesis or valuation prompts carried that
+number, so a writer could cite only the DCF's -71%, which contradicts the
+header.
+* `add_sotp` adds `sotp_value_base` (₹2,105.62 a share at the 20%
+  holding-company discount) and `sotp_upside` (-49%).
+* It relabels `dcf_gap_value`, which holds the same SOTP upside for LT.
+* Both facts go into the thesis and valuation subsets. `sotp_upside` counts
+  as a lead id for the DCF-gap priority.
+* The valuation brief says to name the sum of the parts as the source of the
+  headline upside, and to give the DCF as a separate signal.

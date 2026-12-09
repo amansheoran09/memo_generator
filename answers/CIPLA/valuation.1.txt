@@ -1,0 +1,5 @@
+The price assumes faster growth than the business has achieved. At 31.2x [pe_excl_exceptionals] earnings, the P/E implies growth of 9.6% [g_implied] a year. Revenue grew 7.7% [revenue_cagr_full] a year over FY17-FY26.
+
+The multiple is above its own history and below its one peer. The 5-year average P/E was 27.1x [own_average_pe], so today's P/E is a premium of 15% [pe_vs_own_history_value]. Sun Pharma, the one peer with data, trades on 40.1x [peer_pe_sunpharma], so there is no peer median.
+
+The conservative DCF, one of four valuation signals, sits well below the price. Its base-case value is ₹775.28 [fair_value_base] a share against ₹1,498.90 [price]. Its range runs from ₹491.59 [fair_value_bear] to ₹1,257.77 [fair_value_bull].

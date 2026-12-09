@@ -1,0 +1,2002 @@
+{
+  "ticker": "CIPLA",
+  "company_name": "Cipla Ltd",
+  "generated_on": "2026-12-09",
+  "units_note": "Values are in the unit given with each fact. Ratios held as fractions elsewhere are stored here as percentages (unit '%'), as the memo prints them.",
+  "locked": {
+    "company_name": "Cipla Ltd",
+    "ticker": "CIPLA",
+    "price": 1498.9,
+    "price_as_of": "2026-12-08",
+    "fair_value_bear": 491.59,
+    "fair_value_base": 775.28,
+    "fair_value_bull": 1257.77,
+    "upside": -48.28,
+    "upside_source": "consolidated DCF, base case",
+    "upside_label": "-48% on our conservative DCF (one of four valuation signals)",
+    "overall_score": 6.15,
+    "verdict": "Hold",
+    "verdict_rule": "neither Buy nor Avoid",
+    "verdict_reason": "Hold: no Avoid test is met; not a Buy because the overall score 6.15/10 is below 7.5, pulled down by growth pillar 5.5/10 (revenue growth (8.0% 5-year CAGR; 4/10)); quality pillar 6/10 (ROE (14.4% 5-year average; 4/10)); and the valuation pillar 3/10 is below 6, held back by DCF upside (-48% to the base-case value; 1/10), implied growth vs achieved (the P/E implies 9.6% growth against 7.7% achieved; 4/10), P/E vs own history (31.2x against its 5-year average of 27.1x; 4/10).",
+    "display": {
+      "price": "₹1,498.90",
+      "fair_value_bear": "₹491.59",
+      "fair_value_base": "₹775.28",
+      "fair_value_bull": "₹1,257.77",
+      "overall_score": "6.15/10"
+    }
+  },
+  "must_mention": [],
+  "flags": [
+    {
+      "rule": "profit_without_cash",
+      "name": "Profit without cash",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Operating cash flow of Rs 13,079 cr against net profit of Rs 13,273 cr over FY24-FY26, 0.99x (by year: 1.00x (FY24), 0.95x (FY25), 1.02x (FY26)); the limit is 0.70x.",
+      "facts": {
+        "FY24": "cash_conversion_fy24",
+        "FY25": "cash_conversion_fy25",
+        "FY26": "cash_conversion_fy26",
+        "ocf_sum": "flag_profit_without_cash_ocf_sum",
+        "net_profit_sum": "flag_profit_without_cash_net_profit_sum",
+        "pooled_conversion": "flag_profit_without_cash_pooled_conversion"
+      }
+    },
+    {
+      "rule": "rising_debt",
+      "name": "Rising debt",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Debt / equity is 0.02x in FY26, from 0.02x in FY24; below the 0.25x level at which a rise is worth flagging.",
+      "facts": {
+        "debt_to_equity_FY26": "debt_to_equity_fy26",
+        "debt_to_equity_FY24": "debt_to_equity_fy24"
+      }
+    },
+    {
+      "rule": "weak_interest_cover",
+      "name": "Weak interest cover",
+      "status": "clear",
+      "severity": "high",
+      "reason": "EBIT covers interest 85.9x in FY26; the limit is 3.0x.",
+      "facts": {
+        "interest_coverage_FY26": "interest_coverage_fy26"
+      }
+    },
+    {
+      "rule": "shrinking_margins",
+      "name": "Shrinking margins",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "EBITDA margin went from 22.1% in FY23 to 20.9% in FY26 (-1.2 points); the limit is a fall of 3.0 points.",
+      "facts": {
+        "ebitda_margin_FY23": "ebitda_margin_fy23",
+        "ebitda_margin_FY26": "ebitda_margin_fy26",
+        "decline_points": "flag_shrinking_margins_decline_points"
+      }
+    },
+    {
+      "rule": "growth_slowing",
+      "name": "Growth slowing",
+      "status": "triggered",
+      "severity": "medium",
+      "reason": "Revenue grew 2.2% in FY25-FY26, against its 5-year CAGR (FY21-FY26) of 8.0%; the limit is 50% of it, 4.0%.",
+      "facts": {
+        "revenue_growth_1y": "revenue_growth_1y",
+        "revenue_cagr_5y": "revenue_cagr_5y",
+        "threshold": "flag_growth_slowing_threshold"
+      }
+    },
+    {
+      "rule": "expensive_vs_peers",
+      "name": "Expensive vs peers",
+      "status": "not_evaluated",
+      "severity": "medium",
+      "reason": "Not evaluated: no peer median P/E (fewer than 2 peers with usable data).",
+      "facts": {}
+    },
+    {
+      "rule": "receivables_piling_up",
+      "name": "Receivables piling up",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "Debtor days went from 68 in FY24 to 73 in FY26 (+5); the limit is a rise of 20 days in 2 years.",
+      "facts": {
+        "debtor_days_FY24": "debtor_days_fy24",
+        "debtor_days_FY26": "debtor_days_fy26",
+        "rise_days": "flag_receivables_piling_up_rise_days"
+      }
+    },
+    {
+      "rule": "low_return_on_capital",
+      "name": "Low return on capital",
+      "status": "clear",
+      "severity": "medium",
+      "reason": "ROCE of 13.3% in FY26 against a discount rate of 10.7% (pre-tax ROCE against a cost of equity, so this test is lenient).",
+      "facts": {
+        "roce_FY26": "roce_fy26",
+        "discount_rate": "discount_rate"
+      }
+    }
+  ],
+  "facts": {
+    "price": {
+      "value": 1498.900024,
+      "unit": "Rs",
+      "label": "Share price",
+      "display": "₹1,498.90",
+      "period": "2026-12-08",
+      "source": "Yahoo Finance via cache, symbol CIPLA.NS"
+    },
+    "market_cap": {
+      "value": 121081.143972,
+      "unit": "Rs cr",
+      "label": "Market cap",
+      "display": "₹1,21,081 cr",
+      "period": "2026-12-08",
+      "source": "Yahoo Finance via cache, symbol CIPLA.NS"
+    },
+    "week52_high": {
+      "value": 1530.800049,
+      "unit": "Rs",
+      "label": "52-week high",
+      "display": "₹1,530.80",
+      "source": "Yahoo Finance via cache, symbol CIPLA.NS"
+    },
+    "week52_low": {
+      "value": 1192.400024,
+      "unit": "Rs",
+      "label": "52-week low",
+      "display": "₹1,192.40",
+      "source": "Yahoo Finance via cache, symbol CIPLA.NS"
+    },
+    "revenue_fy22": {
+      "value": 21763.34,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹21,763 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "ebitda_fy22": {
+      "value": 4552.78,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹4,553 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "net_profit_fy22": {
+      "value": 2516.75,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹2,517 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy22": {
+      "value": 3325.9,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹3,326 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "capex_fy22": {
+      "value": 1017.05,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹1,017 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "total_equity_fy22": {
+      "value": 20841.69,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹20,842 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "total_debt_fy22": {
+      "value": 1055.78,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹1,056 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "cash_fy22": {
+      "value": 1928.48,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹1,928 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "investments_fy22": {
+      "value": 2550.6,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹2,551 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy22": {
+      "value": 80.68,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "80.68 cr shares",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08"
+    },
+    "revenue_fy23": {
+      "value": 22753.12,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹22,753 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "ebitda_fy23": {
+      "value": 5026.97,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹5,027 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "net_profit_fy23": {
+      "value": 2801.91,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹2,802 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy23": {
+      "value": 3237.65,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹3,238 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "capex_fy23": {
+      "value": 976.38,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹976 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "total_equity_fy23": {
+      "value": 23407.78,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹23,408 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "total_debt_fy23": {
+      "value": 803.12,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹803 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "cash_fy23": {
+      "value": 1564.62,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹1,565 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "investments_fy23": {
+      "value": 3662.38,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹3,662 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy23": {
+      "value": 80.72,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "80.72 cr shares",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08"
+    },
+    "revenue_fy24": {
+      "value": 25774.09,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹25,774 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "ebitda_fy24": {
+      "value": 6291.05,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹6,291 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "net_profit_fy24": {
+      "value": 4121.55,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹4,122 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy24": {
+      "value": 4133.91,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹4,134 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "capex_fy24": {
+      "value": 1557.18,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹1,557 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "total_equity_fy24": {
+      "value": 26706.43,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹26,706 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "total_debt_fy24": {
+      "value": 559.41,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹559 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "cash_fy24": {
+      "value": 874.97,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹875 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "investments_fy24": {
+      "value": 5449.22,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹5,449 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy24": {
+      "value": 80.74,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "80.74 cr shares",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08"
+    },
+    "revenue_fy25": {
+      "value": 27547.62,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹27,548 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "ebitda_fy25": {
+      "value": 7127.9,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹7,128 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "net_profit_fy25": {
+      "value": 5272.52,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹5,273 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy25": {
+      "value": 5004.98,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹5,005 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "capex_fy25": {
+      "value": 1919.67,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹1,920 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "total_equity_fy25": {
+      "value": 31193.45,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹31,193 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "total_debt_fy25": {
+      "value": 438.19,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹438 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "cash_fy25": {
+      "value": 799.84,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹800 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "investments_fy25": {
+      "value": 7932.77,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹7,933 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy25": {
+      "value": 80.76,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "80.76 cr shares",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08"
+    },
+    "revenue_fy26": {
+      "value": 28162.59,
+      "unit": "Rs cr",
+      "label": "Revenue",
+      "display": "₹28,163 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "ebitda_fy26": {
+      "value": 5882.9,
+      "unit": "Rs cr",
+      "label": "EBITDA",
+      "display": "₹5,883 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "net_profit_fy26": {
+      "value": 3879.23,
+      "unit": "Rs cr",
+      "label": "Net profit",
+      "display": "₹3,879 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "operating_cash_flow_fy26": {
+      "value": 3940.02,
+      "unit": "Rs cr",
+      "label": "Operating cash flow",
+      "display": "₹3,940 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "capex_fy26": {
+      "value": 4114.9,
+      "unit": "Rs cr",
+      "label": "Capex",
+      "display": "₹4,115 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "total_equity_fy26": {
+      "value": 34431.95,
+      "unit": "Rs cr",
+      "label": "Shareholders' equity",
+      "display": "₹34,432 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "total_debt_fy26": {
+      "value": 613.77,
+      "unit": "Rs cr",
+      "label": "Total debt",
+      "display": "₹614 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "cash_fy26": {
+      "value": 1307.42,
+      "unit": "Rs cr",
+      "label": "Cash and bank",
+      "display": "₹1,307 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "investments_fy26": {
+      "value": 8223.41,
+      "unit": "Rs cr",
+      "label": "Investments",
+      "display": "₹8,223 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "shares_outstanding_fy26": {
+      "value": 80.78,
+      "unit": "cr shares",
+      "label": "Shares outstanding",
+      "display": "80.78 cr shares",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08"
+    },
+    "beta_raw": {
+      "value": 0.612685,
+      "unit": "x",
+      "label": "Beta (raw)",
+      "display": "0.61x",
+      "period": "3y weekly returns",
+      "source": "weekly returns over 3 years against Nifty 50 (^NSEI); company prices via cache, index via cache",
+      "formula": "covariance(company returns, index returns) / variance(index returns)"
+    },
+    "beta_adjusted": {
+      "value": 0.740499,
+      "unit": "x",
+      "label": "Beta (Blume adjusted)",
+      "display": "0.74x",
+      "period": "3y weekly returns",
+      "source": "weekly returns over 3 years against Nifty 50 (^NSEI); company prices via cache, index via cache",
+      "formula": "0.67 x raw beta + 0.33 (Blume adjustment towards 1)"
+    },
+    "revenue_cagr_full": {
+      "value": 7.743081,
+      "unit": "%",
+      "label": "Revenue CAGR 9y (full file)",
+      "display": "7.7%",
+      "period": "FY17-FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY17, downloaded 2026-12-08; Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY17) ^ (1/9.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_full": {
+      "value": 16.175287,
+      "unit": "%",
+      "label": "Net profit CAGR 9y (full file)",
+      "display": "16.2%",
+      "period": "FY17-FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY17, downloaded 2026-12-08; Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY17) ^ (1/9.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_cagr_3y": {
+      "value": 7.366839,
+      "unit": "%",
+      "label": "Revenue CAGR 3y",
+      "display": "7.4%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_3y": {
+      "value": 11.451617,
+      "unit": "%",
+      "label": "Net profit CAGR 3y",
+      "display": "11.5%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "eps_cagr_3y": {
+      "value": 11.424022,
+      "unit": "%",
+      "label": "EPS CAGR 3y",
+      "display": "11.4%",
+      "period": "FY23-FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08; Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY23) ^ (1/3.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_cagr_5y": {
+      "value": 8.009475,
+      "unit": "%",
+      "label": "Revenue CAGR 5y",
+      "display": "8.0%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "profit_cagr_5y": {
+      "value": 10.036425,
+      "unit": "%",
+      "label": "Net profit CAGR 5y",
+      "display": "10.0%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "eps_cagr_5y": {
+      "value": 10.000981,
+      "unit": "%",
+      "label": "EPS CAGR 5y",
+      "display": "10.0%",
+      "period": "FY21-FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY21, downloaded 2026-12-08; Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(FY26 / FY21) ^ (1/5.00) - 1, as a percent, on annualised figures"
+    },
+    "revenue_growth_1y": {
+      "value": 2.232389,
+      "unit": "%",
+      "label": "Revenue growth, last year",
+      "display": "2.2%",
+      "period": "FY25-FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08; Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(Revenue this year - Revenue last year) / Revenue last year x 100, both annualised"
+    },
+    "ebitda_margin_fy22": {
+      "value": 20.919491,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "20.9%",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy22": {
+      "value": 11.564172,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "11.6%",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy22": {
+      "value": 12.85098,
+      "unit": "%",
+      "label": "ROE",
+      "display": "12.9%",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY21 and FY22 equity)"
+    },
+    "roce_fy22": {
+      "value": 15.987372,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "16.0%",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100",
+      "note": "overstated: this company shares profit with minorities but no balance sheet minority interest has been supplied, so capital employed is too small"
+    },
+    "debt_to_equity_fy22": {
+      "value": 0.050657,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.05x",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy22": {
+      "value": 32.918007,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "32.9x",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy22": {
+      "value": -872.7,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹873 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 873 cr rather than net debt"
+    },
+    "cash_conversion_fy22": {
+      "value": 1.321506,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.32x",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy22": {
+      "value": 2308.85,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹2,309 cr",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy22": {
+      "value": 57.432389,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "57 days",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy22": {
+      "value": 31.194224,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹31.19",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy22": {
+      "value": 32.635849,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "32.6x",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy22": {
+      "value": 32.635849,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "32.6x",
+      "period": "FY22",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY22, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy23": {
+      "value": 22.093541,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "22.1%",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy23": {
+      "value": 12.314399,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "12.3%",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy23": {
+      "value": 12.664152,
+      "unit": "%",
+      "label": "ROE",
+      "display": "12.7%",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY22 and FY23 equity)"
+    },
+    "roce_fy23": {
+      "value": 15.922002,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "15.9%",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100",
+      "note": "overstated: this company shares profit with minorities but no balance sheet minority interest has been supplied, so capital employed is too small"
+    },
+    "debt_to_equity_fy23": {
+      "value": 0.03431,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.03x",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy23": {
+      "value": 35.191346,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "35.2x",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy23": {
+      "value": -761.5,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹762 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 761 cr rather than net debt"
+    },
+    "cash_conversion_fy23": {
+      "value": 1.155515,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.16x",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy23": {
+      "value": 2261.27,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹2,261 cr",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy23": {
+      "value": 65.081404,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "65 days",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy23": {
+      "value": 34.711472,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹34.71",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy23": {
+      "value": 25.942432,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "25.9x",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy23": {
+      "value": 25.942432,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "25.9x",
+      "period": "FY23",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY23, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy24": {
+      "value": 24.408427,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "24.4%",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy24": {
+      "value": 15.991059,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "16.0%",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy24": {
+      "value": 16.448628,
+      "unit": "%",
+      "label": "ROE",
+      "display": "16.4%",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY23 and FY24 equity)"
+    },
+    "roce_fy24": {
+      "value": 19.218297,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "19.2%",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy24": {
+      "value": 0.020947,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.02x",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy24": {
+      "value": 58.300289,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "58.3x",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy24": {
+      "value": -315.56,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹316 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 316 cr rather than net debt"
+    },
+    "cash_conversion_fy24": {
+      "value": 1.002999,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.00x",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy24": {
+      "value": 2576.73,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹2,577 cr",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy24": {
+      "value": 67.559743,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "68 days",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy24": {
+      "value": 51.047189,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹51.05",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy24": {
+      "value": 29.324828,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "29.3x",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy24": {
+      "value": 29.324828,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "29.3x",
+      "period": "FY24",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY24, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy25": {
+      "value": 25.874831,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "25.9%",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy25": {
+      "value": 19.139657,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "19.1%",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy25": {
+      "value": 18.212542,
+      "unit": "%",
+      "label": "ROE",
+      "display": "18.2%",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY24 and FY25 equity)"
+    },
+    "roce_fy25": {
+      "value": 19.034581,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "19.0%",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy25": {
+      "value": 0.014048,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.01x",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy25": {
+      "value": 97.096436,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "97.1x",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy25": {
+      "value": -361.65,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹362 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 362 cr rather than net debt"
+    },
+    "cash_conversion_fy25": {
+      "value": 0.949258,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "0.95x",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy25": {
+      "value": 3085.31,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "₹3,085 cr",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy25": {
+      "value": 72.95821,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "73 days",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy25": {
+      "value": 65.28628,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹65.29",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy25": {
+      "value": 22.090399,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "22.1x",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy25": {
+      "value": 22.090399,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "22.1x",
+      "period": "FY25",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY25, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "ebitda_margin_fy26": {
+      "value": 20.889059,
+      "unit": "%",
+      "label": "EBITDA margin",
+      "display": "20.9%",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "EBITDA / Revenue x 100"
+    },
+    "net_margin_fy26": {
+      "value": 13.774408,
+      "unit": "%",
+      "label": "Net margin",
+      "display": "13.8%",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Revenue x 100"
+    },
+    "roe_fy26": {
+      "value": 11.822343,
+      "unit": "%",
+      "label": "ROE",
+      "display": "11.8%",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Average Equity x 100 (average of FY25 and FY26 equity)"
+    },
+    "roce_fy26": {
+      "value": 13.330929,
+      "unit": "%",
+      "label": "ROCE",
+      "display": "13.3%",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "EBIT / (Equity + Debt + Minority Interest) x 100"
+    },
+    "debt_to_equity_fy26": {
+      "value": 0.017826,
+      "unit": "x",
+      "label": "Debt / equity",
+      "display": "0.02x",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Total Debt / Shareholders' Equity"
+    },
+    "interest_coverage_fy26": {
+      "value": 85.896672,
+      "unit": "x",
+      "label": "Interest coverage",
+      "display": "85.9x",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "EBIT / Interest Expense"
+    },
+    "net_debt_fy26": {
+      "value": -693.65,
+      "unit": "Rs cr",
+      "label": "Net debt",
+      "display": "-₹694 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Total Debt - Cash and Bank",
+      "note": "net cash of Rs 694 cr rather than net debt"
+    },
+    "cash_conversion_fy26": {
+      "value": 1.015671,
+      "unit": "x",
+      "label": "Cash conversion",
+      "display": "1.02x",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow / Net Profit"
+    },
+    "free_cash_flow_fy26": {
+      "value": -174.88,
+      "unit": "Rs cr",
+      "label": "Free cash flow",
+      "display": "-₹175 cr",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Operating Cash Flow - Capex",
+      "note": "capex is derived from the change in fixed assets, not read from a cash flow row"
+    },
+    "debtor_days_fy26": {
+      "value": 72.838409,
+      "unit": "days",
+      "label": "Debtor days",
+      "display": "73 days",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Debtors / Annual Revenue x 365"
+    },
+    "eps_fy26": {
+      "value": 48.022159,
+      "unit": "Rs",
+      "label": "EPS",
+      "display": "₹48.02",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Net Profit / Shares Outstanding"
+    },
+    "historical_pe_fy26": {
+      "value": 25.492398,
+      "unit": "x",
+      "label": "P/E at year end",
+      "display": "25.5x",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / Net Profit"
+    },
+    "historical_pe_clean_fy26": {
+      "value": 25.492398,
+      "unit": "x",
+      "label": "P/E at year end, excl. exceptionals",
+      "display": "25.5x",
+      "period": "FY26",
+      "source": "Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Year End Price x Shares Outstanding / (Net Profit - Exceptional Items)"
+    },
+    "pe": {
+      "value": 31.212675,
+      "unit": "x",
+      "label": "P/E",
+      "display": "31.2x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; earnings: Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / Net Profit"
+    },
+    "pe_clean": {
+      "value": 31.212675,
+      "unit": "x",
+      "label": "P/E excl. exceptionals",
+      "display": "31.2x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; earnings: Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / (Net Profit - Exceptional Items)",
+      "note": "no exceptional items flagged, so the same as reported P/E"
+    },
+    "ev_ebitda": {
+      "value": 20.463971,
+      "unit": "x",
+      "label": "EV / EBITDA",
+      "display": "20.5x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; financials: Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "(Market Cap + Debt - Cash + Minority Interest) / EBITDA"
+    },
+    "pb": {
+      "value": 3.516535,
+      "unit": "x",
+      "label": "P/B",
+      "display": "3.52x",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; book value: Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Market Cap / Shareholders' Equity"
+    },
+    "dividend_yield": {
+      "value": 0.867303,
+      "unit": "%",
+      "label": "Dividend yield",
+      "display": "0.9%",
+      "period": "FY26 at 2026-12-08",
+      "source": "price: market data; dividend: Screener.in export 'Cipla.xlsx' (Data Sheet), FY26, downloaded 2026-12-08",
+      "formula": "Dividend Amount / Market Cap x 100"
+    },
+    "fair_value_bear": {
+      "value": 491.589038,
+      "unit": "Rs",
+      "label": "Fair value per share, bear case",
+      "display": "₹491.59",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "fair_value_base": {
+      "value": 775.283741,
+      "unit": "Rs",
+      "label": "Fair value per share, base case",
+      "display": "₹775.28",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "fair_value_bull": {
+      "value": 1257.767923,
+      "unit": "Rs",
+      "label": "Fair value per share, bull case",
+      "display": "₹1,257.77",
+      "source": "Step 4 DCF (valuation.json)"
+    },
+    "upside_base": {
+      "value": -48.276488,
+      "unit": "%",
+      "label": "Upside to base-case fair value",
+      "display": "-48%",
+      "source": "Step 4 DCF (valuation.json)",
+      "formula": "Base fair value / price - 1"
+    },
+    "discount_rate": {
+      "value": 10.672732,
+      "unit": "%",
+      "label": "Cost of equity (base case)",
+      "display": "10.7%",
+      "source": "beta of 0.74 from 3y weekly returns, 0.67 x raw beta + 0.33 (Blume adjustment towards 1)",
+      "formula": "(bond yield - default spread) + beta x ERP"
+    },
+    "riskless_rate": {
+      "value": 5.43,
+      "unit": "%",
+      "label": "Riskless rupee rate",
+      "display": "5.4%",
+      "formula": "bond yield - default spread"
+    },
+    "government_bond_yield": {
+      "value": 7.3,
+      "unit": "%",
+      "label": "10-year G-sec yield",
+      "display": "7.3%",
+      "period": "2026-12",
+      "source": "India 10-year G-sec benchmark yield: 7.289% on 27 Nov 2026, around 7.38% after the RBI decision of 4 Dec 2026"
+    },
+    "country_default_spread": {
+      "value": 1.87,
+      "unit": "%",
+      "label": "India default spread",
+      "display": "1.9%",
+      "period": "2026-01",
+      "source": "Damodaran, India sovereign default spread (rating based)"
+    },
+    "equity_risk_premium": {
+      "value": 7.08,
+      "unit": "%",
+      "label": "Equity risk premium",
+      "display": "7.1%",
+      "period": "2026-01",
+      "source": "Damodaran, total equity risk premium for India - includes the country risk premium, which is why the default spread is removed from the bond yield above rather than added here",
+      "note": "July 2026 update not applied: likely small reduction in ERP; confirm from Damodaran's July country-risk spreadsheet"
+    },
+    "terminal_growth": {
+      "value": 5.5,
+      "unit": "%",
+      "label": "Terminal growth",
+      "display": "5.5%"
+    },
+    "dcf_start_growth": {
+      "value": 8.009475,
+      "unit": "%",
+      "label": "Revenue growth, first projected year",
+      "display": "8.0%"
+    },
+    "dcf_fade_to_growth": {
+      "value": 9.0,
+      "unit": "%",
+      "label": "Industry growth the projection fades to",
+      "display": "9.0%"
+    },
+    "fcf_margin": {
+      "value": 10.436115,
+      "unit": "%",
+      "label": "FCF margin (base)",
+      "display": "10.4%"
+    },
+    "ebit_margin": {
+      "value": 18.360849,
+      "unit": "%",
+      "label": "EBIT margin (base)",
+      "display": "18.4%"
+    },
+    "tax_rate": {
+      "value": 26.397378,
+      "unit": "%",
+      "label": "Tax rate (base)",
+      "display": "26.4%"
+    },
+    "ronic": {
+      "value": 16.698636,
+      "unit": "%",
+      "label": "Return on new invested capital",
+      "display": "16.7%",
+      "source": "RONIC = average ROCE over 5 years, 16.7%, capped at 25%"
+    },
+    "terminal_value_share": {
+      "value": 63.998391,
+      "unit": "%",
+      "label": "Share of value in the terminal value",
+      "display": "64.0%"
+    },
+    "enterprise_value": {
+      "value": 61933.770625,
+      "unit": "Rs cr",
+      "label": "Enterprise value (base)",
+      "display": "₹61,934 cr"
+    },
+    "dcf_net_debt": {
+      "value": -693.65,
+      "unit": "Rs cr",
+      "label": "Net debt used in the DCF (negative = net cash)",
+      "display": "-₹694 cr"
+    },
+    "equity_value": {
+      "value": 62627.420625,
+      "unit": "Rs cr",
+      "label": "Equity value (base)",
+      "display": "₹62,627 cr"
+    },
+    "implied_discount_rate": {
+      "value": 8.195368,
+      "unit": "%",
+      "label": "Cost of equity implied by the price",
+      "display": "8.2%"
+    },
+    "implied_beta": {
+      "value": 0.390589,
+      "unit": "x",
+      "label": "Beta implied by the price",
+      "display": "0.39x"
+    },
+    "runway_recent_growth": {
+      "value": 8.009475,
+      "unit": "%",
+      "label": "Growth pace, recent pace (5y CAGR), FY21-FY26",
+      "display": "8.0%"
+    },
+    "runway_long_run_growth": {
+      "value": 7.743081,
+      "unit": "%",
+      "label": "Growth pace, long-run pace (full-file CAGR), FY17-FY26",
+      "display": "7.7%"
+    },
+    "peer_pe_sunpharma": {
+      "value": 40.129693,
+      "unit": "x",
+      "label": "Sun Pharmaceutical Industries Ltd P/E",
+      "display": "40.1x",
+      "period": "FY26",
+      "source": "<data folder> Pharma.Inds.xlsx; price Yahoo Finance via cache, symbol SUNPHARMA.NS"
+    },
+    "peer_ev_ebitda_sunpharma": {
+      "value": 27.513737,
+      "unit": "x",
+      "label": "Sun Pharmaceutical Industries Ltd EV/EBITDA",
+      "display": "27.5x",
+      "period": "FY26",
+      "source": "<data folder> Pharma.Inds.xlsx; price Yahoo Finance via cache, symbol SUNPHARMA.NS"
+    },
+    "peer_roe_sunpharma": {
+      "value": 14.737222,
+      "unit": "%",
+      "label": "Sun Pharmaceutical Industries Ltd ROE",
+      "display": "14.7%",
+      "period": "FY26"
+    },
+    "peer_revenue_cagr_3y_sunpharma": {
+      "value": 10.029104,
+      "unit": "%",
+      "label": "Sun Pharmaceutical Industries Ltd revenue CAGR 3y",
+      "display": "10.0%",
+      "period": "FY26"
+    },
+    "own_average_pe": {
+      "value": 27.097181,
+      "unit": "x",
+      "label": "Own 5-year average P/E, excluding exceptional items",
+      "display": "27.1x"
+    },
+    "score_overall": {
+      "value": 6.15,
+      "unit": "score /10",
+      "label": "Overall score",
+      "display": "6.15/10"
+    },
+    "score_growth": {
+      "value": 5.5,
+      "unit": "score /10",
+      "label": "Growth pillar score",
+      "display": "5.5/10"
+    },
+    "weight_growth": {
+      "value": 20.0,
+      "unit": "%",
+      "label": "Growth pillar weight",
+      "display": "20%"
+    },
+    "score_item_revenue_cagr_5y": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Score: Revenue CAGR 5y (FY21-FY26)",
+      "display": "4/10",
+      "note": "8.0% is at least 5.0% -> 4"
+    },
+    "score_item_profit_cagr_5y": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: Net profit CAGR 5y (FY21-FY26)",
+      "display": "7/10",
+      "note": "10.0% is at least 10.0% -> 7"
+    },
+    "score_quality": {
+      "value": 6.0,
+      "unit": "score /10",
+      "label": "Quality pillar score",
+      "display": "6/10"
+    },
+    "weight_quality": {
+      "value": 25.0,
+      "unit": "%",
+      "label": "Quality pillar weight",
+      "display": "25%"
+    },
+    "score_item_roe_average": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Score: ROE, window average",
+      "display": "4/10",
+      "note": "14.4% is at least 10.0% -> 4"
+    },
+    "score_item_roce_average": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: ROCE, window average",
+      "display": "7/10",
+      "note": "16.7% is at least 15.0% -> 7"
+    },
+    "score_item_margin_stability": {
+      "value": 7.0,
+      "unit": "score /10",
+      "label": "Score: EBITDA margin stability (std dev)",
+      "display": "7/10",
+      "note": "2.0 is at most 3.0 -> 7 (margins 20.9%-25.9% over 5 years)"
+    },
+    "score_balance_sheet": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Balance sheet pillar score",
+      "display": "10/10"
+    },
+    "weight_balance_sheet": {
+      "value": 20.0,
+      "unit": "%",
+      "label": "Balance sheet pillar weight",
+      "display": "20%"
+    },
+    "score_item_debt_to_equity": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Debt / equity, FY26",
+      "display": "10/10",
+      "note": "0.02 is at most 0.30 -> 10"
+    },
+    "score_item_interest_coverage": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Interest coverage, FY26",
+      "display": "10/10",
+      "note": "85.9 is at least 10.0 -> 10"
+    },
+    "score_item_cash_conversion_average": {
+      "value": 10.0,
+      "unit": "score /10",
+      "label": "Score: Cash conversion, window average",
+      "display": "10/10",
+      "note": "1.09 is at least 1.00 -> 10"
+    },
+    "score_valuation": {
+      "value": 3.0,
+      "unit": "score /10",
+      "label": "Valuation pillar score",
+      "display": "3/10",
+      "note": "3 of 4 signals scored; each counts for 1/3 of the pillar"
+    },
+    "weight_valuation": {
+      "value": 25.0,
+      "unit": "%",
+      "label": "Valuation pillar weight",
+      "display": "25%"
+    },
+    "score_item_dcf_gap": {
+      "value": 1.0,
+      "unit": "score /10",
+      "label": "Score: DCF gap (upside to base fair value)",
+      "display": "1/10",
+      "note": "-48% is below -15% -> 1 (consolidated DCF, base case)"
+    },
+    "score_item_implied_growth": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Score: Implied growth (value driver) vs achieved",
+      "display": "4/10",
+      "note": "g_implied = (P/E x r - 1) / (P/E - 1/ROE) = 9.6% from P/E 31.2x, r 10.7%, ROE 14.4% (5-year average); achieved 7.7% over FY17-FY26: gap +1.9 is at most +3.0 -> 4"
+    },
+    "score_item_pe_vs_own_history": {
+      "value": 4.0,
+      "unit": "score /10",
+      "label": "Score: P/E vs own window average",
+      "display": "4/10",
+      "note": "P/E 31.2x against a 5-year average of 27.1x: +15% is at most +30% -> 4"
+    },
+    "score_red_flags": {
+      "value": 8.0,
+      "unit": "score /10",
+      "label": "Red flags pillar score",
+      "display": "8/10",
+      "note": "starts at 10; not evaluated (no penalty, no credit): Expensive vs peers"
+    },
+    "weight_red_flags": {
+      "value": 10.0,
+      "unit": "%",
+      "label": "Red flags pillar weight",
+      "display": "10%"
+    },
+    "penalty_growth_slowing": {
+      "value": -2.0,
+      "unit": "points",
+      "label": "Red-flag penalty: Growth slowing",
+      "display": "-2 points",
+      "note": "medium flag -> -2: Revenue grew 2.2% in FY25-FY26, against its 5-year CAGR (FY21-FY26) of 8.0%; the limit is 50% of it, 4.0%."
+    },
+    "roe_average_value": {
+      "value": 14.399729,
+      "unit": "%",
+      "label": "ROE, 5-year average",
+      "display": "14.4%"
+    },
+    "roce_average_value": {
+      "value": 16.698636,
+      "unit": "%",
+      "label": "ROCE, 5-year average",
+      "display": "16.7%"
+    },
+    "margin_stability_value": {
+      "value": 1.986043,
+      "unit": "pts",
+      "label": "EBITDA margin std dev, 5 years",
+      "display": "2.0 pts"
+    },
+    "cash_conversion_average_value": {
+      "value": 1.08899,
+      "unit": "x",
+      "label": "Cash conversion, 5-year average",
+      "display": "1.09x"
+    },
+    "debt_to_equity_value": {
+      "value": 0.017826,
+      "unit": "x",
+      "label": "Debt / equity, as scored",
+      "display": "0.02x"
+    },
+    "interest_coverage_value": {
+      "value": 85.896672,
+      "unit": "x",
+      "label": "Interest coverage, as scored",
+      "display": "85.9x"
+    },
+    "pe_vs_own_history_value": {
+      "value": 15.187902,
+      "unit": "%",
+      "label": "P/E premium to own 5-year average",
+      "display": "15%",
+      "note": "P/E 31.2x against a 5-year average of 27.1x: +15% is at most +30% -> 4"
+    },
+    "dcf_gap_value": {
+      "value": -48.276488,
+      "unit": "%",
+      "label": "DCF gap used in the valuation pillar",
+      "display": "-48%",
+      "note": "-48% is below -15% -> 1 (consolidated DCF, base case)"
+    },
+    "g_implied": {
+      "value": 9.606212,
+      "unit": "%",
+      "label": "Growth implied by the P/E (value driver)",
+      "display": "9.6%",
+      "formula": "(P/E x r - 1) / (P/E - 1/ROE)",
+      "note": "g_implied = (P/E x r - 1) / (P/E - 1/ROE) = 9.6% from P/E 31.2x, r 10.7%, ROE 14.4% (5-year average); achieved 7.7% over FY17-FY26: gap +1.9 is at most +3.0 -> 4"
+    },
+    "g_implied_gap": {
+      "value": 1.863131,
+      "unit": "pts",
+      "label": "g_implied minus achieved long-run revenue CAGR",
+      "display": "1.9 pts"
+    },
+    "g_implied_roe_used": {
+      "value": 14.399729,
+      "unit": "%",
+      "label": "ROE used for g_implied (5-year average, capped)",
+      "display": "14.4%"
+    },
+    "pe_reported": {
+      "value": 31.212675,
+      "unit": "x",
+      "label": "P/E as reported",
+      "display": "31.2x"
+    },
+    "pe_excl_exceptionals": {
+      "value": 31.212675,
+      "unit": "x",
+      "label": "P/E excluding exceptional items",
+      "display": "31.2x"
+    },
+    "flag_profit_without_cash_ocf_sum": {
+      "value": 13078.91,
+      "unit": "Rs cr",
+      "label": "Profit without cash: ocf sum",
+      "display": "₹13,079 cr"
+    },
+    "flag_profit_without_cash_net_profit_sum": {
+      "value": 13273.3,
+      "unit": "Rs cr",
+      "label": "Profit without cash: net profit sum",
+      "display": "₹13,273 cr"
+    },
+    "flag_profit_without_cash_pooled_conversion": {
+      "value": 0.985,
+      "unit": "x",
+      "label": "Profit without cash: pooled conversion",
+      "display": "0.99x"
+    },
+    "flag_shrinking_margins_decline_points": {
+      "value": 1.2,
+      "unit": "pts",
+      "label": "Shrinking margins: decline points",
+      "display": "1.2 pts"
+    },
+    "flag_growth_slowing_threshold": {
+      "value": 4.0,
+      "unit": "%",
+      "label": "Growth slowing: threshold",
+      "display": "4.0%"
+    },
+    "flag_receivables_piling_up_rise_days": {
+      "value": 5.3,
+      "unit": "days",
+      "label": "Receivables piling up: rise days",
+      "display": "5 days"
+    }
+  },
+  "numbers": {
+    "price": 1498.900024,
+    "market_cap": 121081.143972,
+    "week52_high": 1530.800049,
+    "week52_low": 1192.400024,
+    "revenue_fy22": 21763.34,
+    "ebitda_fy22": 4552.78,
+    "net_profit_fy22": 2516.75,
+    "operating_cash_flow_fy22": 3325.9,
+    "capex_fy22": 1017.05,
+    "total_equity_fy22": 20841.69,
+    "total_debt_fy22": 1055.78,
+    "cash_fy22": 1928.48,
+    "investments_fy22": 2550.6,
+    "shares_outstanding_fy22": 80.68,
+    "revenue_fy23": 22753.12,
+    "ebitda_fy23": 5026.97,
+    "net_profit_fy23": 2801.91,
+    "operating_cash_flow_fy23": 3237.65,
+    "capex_fy23": 976.38,
+    "total_equity_fy23": 23407.78,
+    "total_debt_fy23": 803.12,
+    "cash_fy23": 1564.62,
+    "investments_fy23": 3662.38,
+    "shares_outstanding_fy23": 80.72,
+    "revenue_fy24": 25774.09,
+    "ebitda_fy24": 6291.05,
+    "net_profit_fy24": 4121.55,
+    "operating_cash_flow_fy24": 4133.91,
+    "capex_fy24": 1557.18,
+    "total_equity_fy24": 26706.43,
+    "total_debt_fy24": 559.41,
+    "cash_fy24": 874.97,
+    "investments_fy24": 5449.22,
+    "shares_outstanding_fy24": 80.74,
+    "revenue_fy25": 27547.62,
+    "ebitda_fy25": 7127.9,
+    "net_profit_fy25": 5272.52,
+    "operating_cash_flow_fy25": 5004.98,
+    "capex_fy25": 1919.67,
+    "total_equity_fy25": 31193.45,
+    "total_debt_fy25": 438.19,
+    "cash_fy25": 799.84,
+    "investments_fy25": 7932.77,
+    "shares_outstanding_fy25": 80.76,
+    "revenue_fy26": 28162.59,
+    "ebitda_fy26": 5882.9,
+    "net_profit_fy26": 3879.23,
+    "operating_cash_flow_fy26": 3940.02,
+    "capex_fy26": 4114.9,
+    "total_equity_fy26": 34431.95,
+    "total_debt_fy26": 613.77,
+    "cash_fy26": 1307.42,
+    "investments_fy26": 8223.41,
+    "shares_outstanding_fy26": 80.78,
+    "beta_raw": 0.612685,
+    "beta_adjusted": 0.740499,
+    "revenue_cagr_full": 7.743081,
+    "profit_cagr_full": 16.175287,
+    "revenue_cagr_3y": 7.366839,
+    "profit_cagr_3y": 11.451617,
+    "eps_cagr_3y": 11.424022,
+    "revenue_cagr_5y": 8.009475,
+    "profit_cagr_5y": 10.036425,
+    "eps_cagr_5y": 10.000981,
+    "revenue_growth_1y": 2.232389,
+    "ebitda_margin_fy22": 20.919491,
+    "net_margin_fy22": 11.564172,
+    "roe_fy22": 12.85098,
+    "roce_fy22": 15.987372,
+    "debt_to_equity_fy22": 0.050657,
+    "interest_coverage_fy22": 32.918007,
+    "net_debt_fy22": -872.7,
+    "cash_conversion_fy22": 1.321506,
+    "free_cash_flow_fy22": 2308.85,
+    "debtor_days_fy22": 57.432389,
+    "eps_fy22": 31.194224,
+    "historical_pe_fy22": 32.635849,
+    "historical_pe_clean_fy22": 32.635849,
+    "ebitda_margin_fy23": 22.093541,
+    "net_margin_fy23": 12.314399,
+    "roe_fy23": 12.664152,
+    "roce_fy23": 15.922002,
+    "debt_to_equity_fy23": 0.03431,
+    "interest_coverage_fy23": 35.191346,
+    "net_debt_fy23": -761.5,
+    "cash_conversion_fy23": 1.155515,
+    "free_cash_flow_fy23": 2261.27,
+    "debtor_days_fy23": 65.081404,
+    "eps_fy23": 34.711472,
+    "historical_pe_fy23": 25.942432,
+    "historical_pe_clean_fy23": 25.942432,
+    "ebitda_margin_fy24": 24.408427,
+    "net_margin_fy24": 15.991059,
+    "roe_fy24": 16.448628,
+    "roce_fy24": 19.218297,
+    "debt_to_equity_fy24": 0.020947,
+    "interest_coverage_fy24": 58.300289,
+    "net_debt_fy24": -315.56,
+    "cash_conversion_fy24": 1.002999,
+    "free_cash_flow_fy24": 2576.73,
+    "debtor_days_fy24": 67.559743,
+    "eps_fy24": 51.047189,
+    "historical_pe_fy24": 29.324828,
+    "historical_pe_clean_fy24": 29.324828,
+    "ebitda_margin_fy25": 25.874831,
+    "net_margin_fy25": 19.139657,
+    "roe_fy25": 18.212542,
+    "roce_fy25": 19.034581,
+    "debt_to_equity_fy25": 0.014048,
+    "interest_coverage_fy25": 97.096436,
+    "net_debt_fy25": -361.65,
+    "cash_conversion_fy25": 0.949258,
+    "free_cash_flow_fy25": 3085.31,
+    "debtor_days_fy25": 72.95821,
+    "eps_fy25": 65.28628,
+    "historical_pe_fy25": 22.090399,
+    "historical_pe_clean_fy25": 22.090399,
+    "ebitda_margin_fy26": 20.889059,
+    "net_margin_fy26": 13.774408,
+    "roe_fy26": 11.822343,
+    "roce_fy26": 13.330929,
+    "debt_to_equity_fy26": 0.017826,
+    "interest_coverage_fy26": 85.896672,
+    "net_debt_fy26": -693.65,
+    "cash_conversion_fy26": 1.015671,
+    "free_cash_flow_fy26": -174.88,
+    "debtor_days_fy26": 72.838409,
+    "eps_fy26": 48.022159,
+    "historical_pe_fy26": 25.492398,
+    "historical_pe_clean_fy26": 25.492398,
+    "pe": 31.212675,
+    "pe_clean": 31.212675,
+    "ev_ebitda": 20.463971,
+    "pb": 3.516535,
+    "dividend_yield": 0.867303,
+    "fair_value_bear": 491.589038,
+    "fair_value_base": 775.283741,
+    "fair_value_bull": 1257.767923,
+    "upside_base": -48.276488,
+    "discount_rate": 10.672732,
+    "riskless_rate": 5.43,
+    "government_bond_yield": 7.3,
+    "country_default_spread": 1.87,
+    "equity_risk_premium": 7.08,
+    "terminal_growth": 5.5,
+    "dcf_start_growth": 8.009475,
+    "dcf_fade_to_growth": 9.0,
+    "fcf_margin": 10.436115,
+    "ebit_margin": 18.360849,
+    "tax_rate": 26.397378,
+    "ronic": 16.698636,
+    "terminal_value_share": 63.998391,
+    "enterprise_value": 61933.770625,
+    "dcf_net_debt": -693.65,
+    "equity_value": 62627.420625,
+    "implied_discount_rate": 8.195368,
+    "implied_beta": 0.390589,
+    "runway_recent_growth": 8.009475,
+    "runway_long_run_growth": 7.743081,
+    "peer_pe_sunpharma": 40.129693,
+    "peer_ev_ebitda_sunpharma": 27.513737,
+    "peer_roe_sunpharma": 14.737222,
+    "peer_revenue_cagr_3y_sunpharma": 10.029104,
+    "own_average_pe": 27.097181,
+    "score_overall": 6.15,
+    "score_growth": 5.5,
+    "weight_growth": 20.0,
+    "score_item_revenue_cagr_5y": 4.0,
+    "score_item_profit_cagr_5y": 7.0,
+    "score_quality": 6.0,
+    "weight_quality": 25.0,
+    "score_item_roe_average": 4.0,
+    "score_item_roce_average": 7.0,
+    "score_item_margin_stability": 7.0,
+    "score_balance_sheet": 10.0,
+    "weight_balance_sheet": 20.0,
+    "score_item_debt_to_equity": 10.0,
+    "score_item_interest_coverage": 10.0,
+    "score_item_cash_conversion_average": 10.0,
+    "score_valuation": 3.0,
+    "weight_valuation": 25.0,
+    "score_item_dcf_gap": 1.0,
+    "score_item_implied_growth": 4.0,
+    "score_item_pe_vs_own_history": 4.0,
+    "score_red_flags": 8.0,
+    "weight_red_flags": 10.0,
+    "penalty_growth_slowing": -2.0,
+    "roe_average_value": 14.399729,
+    "roce_average_value": 16.698636,
+    "margin_stability_value": 1.986043,
+    "cash_conversion_average_value": 1.08899,
+    "debt_to_equity_value": 0.017826,
+    "interest_coverage_value": 85.896672,
+    "pe_vs_own_history_value": 15.187902,
+    "dcf_gap_value": -48.276488,
+    "g_implied": 9.606212,
+    "g_implied_gap": 1.863131,
+    "g_implied_roe_used": 14.399729,
+    "pe_reported": 31.212675,
+    "pe_excl_exceptionals": 31.212675,
+    "flag_profit_without_cash_ocf_sum": 13078.91,
+    "flag_profit_without_cash_net_profit_sum": 13273.3,
+    "flag_profit_without_cash_pooled_conversion": 0.985,
+    "flag_shrinking_margins_decline_points": 1.2,
+    "flag_growth_slowing_threshold": 4.0,
+    "flag_receivables_piling_up_rise_days": 5.3
+  },
+  "text": {
+    "implied_growth_start_nm": "Starting growth implied by the price (DCF): n/m - even starting from 60% growth the projection is worth less than 1,499, so no growth rate in range explains the price. Note that every projected year is capped at 20% by growth_cap, so raising the starting figure past that changes nothing: the gap is in the cash flow margin or the balance sheet, not in growth",
+    "runway_recent_years_nm": "Years of growth the price needs, recent pace (5y CAGR), FY21-FY26: n/m - no runway reaches 1,499: 8.0% growth is below the 10.7% discount rate, so each further year adds less than the one before and the value converges to a ceiling of about 1,173 a share. The gap is in the cash flow margin or the balance sheet, not the length of the runway",
+    "runway_long_run_years_nm": "Years of growth the price needs, long-run pace (full-file CAGR), FY17-FY26: n/m - no runway reaches 1,499: 7.7% growth is below the 10.7% discount rate, so each further year adds less than the one before and the value converges to a ceiling of about 1,112 a share. The gap is in the cash flow margin or the balance sheet, not the length of the runway",
+    "peers_used": "SUNPHARMA",
+    "peers_unavailable": "DRREDDY: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for DRREDDY inside.; LUPIN: No folder <data folder>. Create it and put the Screener.in 'Export to Excel' file for LUPIN inside.",
+    "score_item_pe_vs_peers_nm": "Score: P/E vs peer median: n/m - dropped: no peer median P/E (fewer than the minimum number of peers with data)",
+    "flag_profit_without_cash": "Profit without cash [clear, medium]: Operating cash flow of Rs 13,079 cr against net profit of Rs 13,273 cr over FY24-FY26, 0.99x (by year: 1.00x (FY24), 0.95x (FY25), 1.02x (FY26)); the limit is 0.70x.",
+    "flag_rising_debt": "Rising debt [clear, medium]: Debt / equity is 0.02x in FY26, from 0.02x in FY24; below the 0.25x level at which a rise is worth flagging.",
+    "flag_weak_interest_cover": "Weak interest cover [clear, high]: EBIT covers interest 85.9x in FY26; the limit is 3.0x.",
+    "flag_shrinking_margins": "Shrinking margins [clear, medium]: EBITDA margin went from 22.1% in FY23 to 20.9% in FY26 (-1.2 points); the limit is a fall of 3.0 points.",
+    "flag_growth_slowing": "Growth slowing [triggered, medium]: Revenue grew 2.2% in FY25-FY26, against its 5-year CAGR (FY21-FY26) of 8.0%; the limit is 50% of it, 4.0%.",
+    "flag_expensive_vs_peers": "Expensive vs peers [not_evaluated, medium]: Not evaluated: no peer median P/E (fewer than 2 peers with usable data).",
+    "flag_receivables_piling_up": "Receivables piling up [clear, medium]: Debtor days went from 68 in FY24 to 73 in FY26 (+5); the limit is a rise of 20 days in 2 years.",
+    "flag_low_return_on_capital": "Low return on capital [clear, medium]: ROCE of 13.3% in FY26 against a discount rate of 10.7% (pre-tax ROCE against a cost of equity, so this test is lenient).",
+    "company_name": "Cipla Ltd",
+    "sector": "pharma",
+    "peer_group_configured": "SUNPHARMA, DRREDDY, LUPIN",
+    "data_source": "Cipla.xlsx (Screener.in export, downloaded 2026-12-08)",
+    "upside_source": "consolidated DCF, base case",
+    "valuation_note_1": "Years left out of the free cash flow margin: FY26 (3.4x depreciation)",
+    "valuation_note_2": "Growth fades from 8.0% (its own FY21-FY26 CAGR) to 9.0% (the pharma industry figure) over 5 years, then to 5.5% over the following 5",
+    "valuation_note_3": "Return on new capital fades from 13.3% to 16.7% across the fade stage (RONIC = average ROCE over 5 years, 16.7%, capped at 25%)",
+    "data_warning_derived_capex_is_plausible": "Derived capex does not look like capital spending in FY26 (3.4x depreciation). The asset base moved for an accounting reason (leases arriving on the balance sheet, a revaluation, an acquisition, a disposal) rather than cash being spent, so free cash flow for those years should not be averaged into a projection.",
+    "data_warning_minority_interest_supplied": "Minorities take more than 1% of net profit in FY22, FY23, but the balance sheet minority interest is missing for FY22, FY23, FY24, FY25, FY26. Until it is added to config/manual_figures.yaml from the annual report, ROCE is overstated and EV understated for those years.",
+    "business_snapshot": "Cipla is a large Indian pharmaceutical company known for respiratory medicines such as inhalers. It sells branded generics in India and other emerging markets and generic medicines in the US, along with an expanding consumer health business.",
+    "business_risk_1": "US product concentration - a few large US products drive profit, and their competition or price erosion hits earnings.",
+    "business_risk_2": "Regulatory risk - FDA observations at plants can delay launches.",
+    "business_risk_3": "Growth slowing - recent revenue growth has slowed versus its own history.",
+    "verdict_reason": "Hold: no Avoid test is met; not a Buy because the overall score 6.15/10 is below 7.5, pulled down by growth pillar 5.5/10 (revenue growth (8.0% 5-year CAGR; 4/10)); quality pillar 6/10 (ROE (14.4% 5-year average; 4/10)); and the valuation pillar 3/10 is below 6, held back by DCF upside (-48% to the base-case value; 1/10), implied growth vs achieved (the P/E implies 9.6% growth against 7.7% achieved; 4/10), P/E vs own history (31.2x against its 5-year average of 27.1x; 4/10)."
+  }
+}

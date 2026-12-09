@@ -1,0 +1,5 @@
+Two red-flag tests fired. Profit without cash: operating cash flow was ₹6,765 cr [flag_profit_without_cash_ocf_sum] over FY24-FY26, against net profit of ₹15,368 cr [flag_profit_without_cash_net_profit_sum]. That is a conversion of 0.44x [flag_profit_without_cash_pooled_conversion].
+
+Receivables piling up: debtor days reached 170 days [debtor_days_fy26] in FY26, a rise of 37 days [flag_receivables_piling_up_rise_days] in two years.
+
+The business risks connect to these. Most revenue comes from the Indian government, so orders and payments depend on defence budgets. Slow payments tie up cash. And the share price already reflects strong expected growth from the defence push.

@@ -1,0 +1,3 @@
+The company carries almost no debt. Total debt was ₹614 cr [total_debt_fy26] at the end of FY26 against cash of ₹1,307 cr [cash_fy26]. That leaves net cash of ₹694 cr [net_debt_fy26] and debt to equity of 0.02x [debt_to_equity_fy26]. EBIT covered interest 85.9x [interest_coverage_fy26].
+
+Profit turns into cash, but free cash flow turned negative. Operating cash flow was ₹3,940 cr [operating_cash_flow_fy26] in FY26, against net profit of ₹3,879 cr [net_profit_fy26]. Cash conversion averaged 1.09x [cash_conversion_average_value] over five years. Free cash flow was -₹175 cr [free_cash_flow_fy26] in FY26, against ₹3,085 cr [free_cash_flow_fy25] a year earlier.

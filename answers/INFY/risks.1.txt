@@ -1,0 +1,7 @@
+None of the red-flag tests fired, so the main risks are in the business itself.
+
+Client budgets are the first. When the US and European economies slow, clients cut or postpone discretionary technology projects, and that work is a large part of what Infosys sells.
+
+Generative AI is the second. It can automate coding and testing work that IT services firms bill for, which may shrink deal sizes even while it creates new kinds of work.
+
+Currency and wages are the third. Revenue is earned mostly in dollars and euros while costs are largely in rupees, so a stronger rupee or rising salaries would squeeze margins.

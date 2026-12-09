@@ -1,0 +1,3 @@
+Returns on capital are moderate. Return on equity averaged 13.4% [roe_average_value] over five years and was 14.4% [roe_fy26] in FY26. Return on capital employed averaged 12.2% [roce_average_value] and was 13.8% [roce_fy26] in the latest year. A large cash and investment balance, which earns less than the car business, weighs on both measures.
+
+Margins are cyclical and fell in the latest year. The EBITDA margin dropped to 11.7% [ebitda_margin_fy26] in FY26 from 13.2% [ebitda_margin_fy25]. Its five-year standard deviation was 2.5 pts [margin_stability_value]. The net margin fell to 8.0% [net_margin_fy26] from 9.5% [net_margin_fy25].

@@ -1,0 +1,3 @@
+- The conservative DCF sits far below the price: its base-case value is ₹815.77 [fair_value_base] a share against ₹2,253.30 [price]. That is a gap of 64% [upside_base] on the downside.
+- The P/E implies growth of 9.7% [g_implied] a year, above the 7.7% [revenue_cagr_full] revenue growth achieved over FY17-FY26.
+- Quality and the balance sheet are strong: return on equity averaged 22.2% [roe_average_value] over five years, with net cash of ₹1,770 cr [net_debt_fy26] in FY26.

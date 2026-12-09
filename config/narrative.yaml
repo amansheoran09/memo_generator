@@ -60,7 +60,7 @@ display:
   # Relative differences print as whole percentages (14%, -27%), as an
   # analyst would write them.
   whole_percent: [upside_base, premium_to_peer_pe, pe_vs_own_history_value,
-                  dcf_gap_value, flag_expensive_vs_peers_premium,
+                  dcf_gap_value, sotp_upside, flag_expensive_vs_peers_premium,
                   flag_rising_debt_rise, weight_growth, weight_quality,
                   weight_balance_sheet, weight_valuation, weight_red_flags]
 
@@ -87,7 +87,8 @@ thesis:
     implied_growth: [g_implied, g_implied_gap]
     pe_vs_own_history: [own_average_pe, pe_vs_own_history_value]
     pe_vs_peers: [peer_median_pe, premium_to_peer_pe]
-    dcf_gap: [upside_base, fair_value_base, dcf_gap_value]
+    dcf_gap: [upside_base, fair_value_base, dcf_gap_value, sotp_upside,
+             sotp_value_base]
 
 # Lines of the Methodology & Limitations appendix that are the same for every
 # company. {id} becomes the fact's display string; a line whose facts are
@@ -121,7 +122,8 @@ sections:
             'peer_median_pe', 'premium_to_peer_pe', 'upside_base',
             'fair_value_base', 'price', 'roe_average_value',
             'roce_average_value', 'net_debt_fy26',
-            'cash_conversion_average_value', 'margin_stability_value']
+            'cash_conversion_average_value', 'margin_stability_value',
+            'sotp_value_base', 'sotp_upside']
     text: ['company_name']
     fallback:
       - "- The P/E of {pe_excl_exceptionals} implies growth of {g_implied}."
@@ -194,13 +196,16 @@ sections:
       P/E against its own history and against peers, and the growth the P/E
       implies (g_implied) against achieved growth. The DCF is one of four
       valuation signals and deliberately conservative: give its base-case
-      value and range briefly, never as a price target.
+      value and range briefly, never as a price target. If sotp_value_base is
+      given, the headline upside is to the sum-of-the-parts value: say so,
+      and give the DCF values as a separate signal.
     facts: ['price', 'market_cap', 'fair_value_(bear|base|bull)',
             'upside_base', 'pe_excl_exceptionals', 'pe_reported',
             'ev_ebitda', 'dividend_yield', 'own_average_pe',
             'pe_vs_own_history_value', 'peer_pe_\w+', 'peer_median_pe',
             'premium_to_peer_pe', 'g_implied', 'g_implied_gap',
-            'revenue_cagr_full', 'discount_rate']
+            'revenue_cagr_full', 'discount_rate', 'sotp_value_base',
+            'sotp_upside']
     text: ['company_name', 'peers_used', 'g_implied_nm']
     fallback:
       - "At {price} the shares trade on {pe_excl_exceptionals} earnings excluding exceptional items."

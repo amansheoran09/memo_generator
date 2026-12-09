@@ -1,0 +1,5 @@
+The price assumes growth a little below what the business has achieved. At 19.6x [pe_excl_exceptionals] earnings, the P/E implies growth of 8.0% [g_implied] a year. Revenue grew 9.5% [revenue_cagr_full] a year over FY17-FY26.
+
+The multiple is low against the company's own history and modestly below peers. Its 5-year average P/E was 27.7x [own_average_pe], and the peer median for INFY and LTIM is 21.8x [peer_median_pe]. Infosys trades on 16.8x [peer_pe_infy] and LTIM on 26.8x [peer_pe_ltim].
+
+The conservative DCF, one of four valuation signals, sits below the price. Its base-case value is ₹2,440.24 [fair_value_base] a share against a price of ₹2,667.10 [price]. Its range runs from ₹1,625.50 [fair_value_bear] to ₹3,752.70 [fair_value_bull].

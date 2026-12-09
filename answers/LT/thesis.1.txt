@@ -1,0 +1,3 @@
+- The sum-of-the-parts value sits well below the price: it is ₹2,105.62 [sotp_value_base] a share in the base case against ₹4,155.10 [price]. That is a gap of 49% [sotp_upside] on the downside.
+- The P/E implies growth of 13.0% [g_implied] a year, above the 11.3% [revenue_cagr_full] revenue growth achieved over FY17-FY26.
+- Returns have been high on average: return on equity averaged 30.6% [roe_average_value] over five years, and margins were stable, with a standard deviation of 0.6 pts [margin_stability_value].
