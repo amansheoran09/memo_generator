@@ -1728,3 +1728,108 @@ full precision in the flag numbers.
 the upside is from the sum of the parts. The header labels the upside
 correctly, but should show the sum-of-the-parts value too. To fix with the
 memo layout (Step 7).
+
+## Step 6 revision: memo structure, prose rules, flag references, API key
+
+The user's decisions after checking the first INFY memo independently (all
+72 cited numbers matched). No new numbers were added, only prompt and
+structure changes.
+
+**Structure.** The memo now runs in this order. Code writes the header, the
+tables and the appendix; the AI writes only the prose sections.
+1. Locked header (code).
+2. Thesis (AI).
+3. Business (AI).
+4. Growth, Quality and returns, Balance sheet and cash, Valuation (AI).
+5. Risks (AI).
+6. Scorecard table (code).
+7. Red-flag checklist (code).
+8. Methodology & Limitations appendix (code).
+9. Sources.
+
+**Thesis.** Three bullets, most important first. Code sets the order in
+`thesis_priorities`:
+* A high-severity flag always leads.
+* For a Buy, the valuation signals that drove it come first, highest score
+  first. For a Hold or Avoid, the signals that held it back come first,
+  lowest score first.
+* Ties follow `thesis.signal_order`: implied growth, then P/E vs own
+  history, P/E vs peers, DCF.
+
+The check requires the first bullet to cite one of the lead signal's ids. For
+INFY that means bullet 1 must be implied growth vs achieved and cite
+`g_implied`.
+
+**Prose rules** (checked unless noted):
+* At most 2 cited numbers per sentence. A line break also ends a sentence,
+  so each bullet counts on its own.
+* No scores in prose: any citation of `score_*`, `penalty_*` or `weight_*`
+  fails, as does any "N/10". Scores were also removed from every section's
+  fact subset.
+* Word limits are about 120 per section (thesis 90, business 80).
+* "Open every paragraph with its takeaway" is a prompt rule only; no code
+  checks it.
+
+**Scorecard and checklist, by code.**
+* The scorecard table shows each pillar's weight and score, and each
+  signal's measure and score.
+* The checklist prints each flag's figures from the facts the flag refers
+  to, so they match the rest of the memo, plus the limit clause from the
+  rule's reason.
+* Debt/equity and interest cover "as scored" are new facts
+  (`debt_to_equity_value`, `interest_coverage_value`). They are taken from
+  the scored items, so L&T shows its core figures.
+
+**Risks prose.** Covers only the flags that fired, plus the business risks.
+The section is sent the fired flags' facts and text, the business risks and
+MUST MENTION.
+* If no flag fired and no business risks are written yet, the AI is not
+  called. The memo says so and points at the TODO.
+* The same rule applies to Business when its snapshot is empty.
+
+**Company notes.** `config/company_notes.yaml` has empty TODO stubs for all
+10 companies, to be written by the user. Notes become text facts
+(`business_snapshot`, `business_risk_N`). The AI may rephrase them, but any
+number it writes needs a cited fact, and the business section has none, so
+added numbers fail the check. The untracked `config/company_notes_draft.yaml`
+is the user's own draft. The code does not read it and it was not committed.
+
+**Valuation prose** uses only `g_implied`. The reverse-DCF starting and
+average growth moved to the appendix, with one line on how they differ from
+`g_implied`: the DCF path that fades over ten years, against the steady
+growth the P/E implies on the value-driver formula.
+
+**Methodology & Limitations appendix.**
+* Fixed lines from `narrative.yaml`: reverse DCF, the DCF as one of four
+  signals, P/E excluding exceptionals, the low-return test being lenient.
+* Then the company's caveats, data warnings (e.g. INFY's FY20 capex) and
+  DCF notes.
+
+**Flag numbers point at canonical facts.**
+* `canonical_flag_fact` maps each red-flag number to the fact it copies:
+  an alias, the key itself, `<metric>_FYnn`, or a year of cash conversion.
+* `flags[].facts` records the reference instead of a second, rounded copy.
+  The pre-revision rounded copy displayed 0.10x for FY24 debt/equity, while
+  `debt_to_equity_fy24` displays 0.09x; with the reference both print 0.09x.
+* A reference is used only when the units are the same and the values agree
+  to the decimals the rule kept.
+* Only numbers the rules compute themselves keep their own fact: sums,
+  thresholds, rises, pooled conversion.
+* L&T's rules read core figures, which are not facts, so its flag numbers
+  keep their own copies. They have nothing to diverge from.
+
+**API key.** Loaded from `.env` (`ANTHROPIC_API_KEY=...`) with
+python-dotenv. `.env` is git-ignored. A variable already set in the
+environment wins. Without the key, `narrate` stops with instructions. The
+`ant auth login` profile check was removed.
+
+**INFY re-run with `--answers`** (drafts written in the coding session, not
+from the API):
+* Attempt 1: four of the five AI sections failed the 2-numbers-per-sentence
+  rule (thesis, growth, balance sheet, valuation).
+* Attempt 2: each draft fixed only the flagged sentences, answering the
+  logged retry prompt, and all four passed.
+* Quality passed on attempt 1.
+* No fallbacks. 46 numbers checked, 0 unverified.
+* Business and Risks were not called: their notes are still TODO, and no
+  flag fired.

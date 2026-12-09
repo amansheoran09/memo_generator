@@ -641,14 +641,15 @@ def do_facts(ticker, data_dir=None, offline=True):
     return path
 
 
-# True when the Anthropic SDK has something to sign in with: an API key or
-# token in the environment, or an `ant auth login` profile on disk. The key
-# itself is never read or printed here.
-def anthropic_credentials_present():
+# Loads ANTHROPIC_API_KEY from the project's .env file into the environment
+# (python-dotenv; .env is git-ignored). A variable already set in the
+# environment wins. Returns True when the key is present. The key itself is
+# never read or printed here.
+def load_api_key():
     import os
-    if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
-        return True
-    return (pathlib.Path.home() / ".config" / "anthropic").exists()
+    from dotenv import load_dotenv
+    load_dotenv(config.PROJECT_ROOT / ".env", override=False)
+    return bool(os.environ.get("ANTHROPIC_API_KEY"))
 
 
 # Step 6: builds the facts file, writes each memo section with the AI, checks
@@ -667,12 +668,11 @@ def do_narrate(ticker, data_dir=None, offline=True, answers_dir=None,
     elif answers_dir:
         writer = narrative.FileWriter(answers_dir)
     else:
-        if (settings["model"]["provider"] == "anthropic"
-                and not anthropic_credentials_present()):
-            print("CANNOT WRITE THE NARRATIVE: no Anthropic credentials found. "
-                  "Run `ant auth login`, or set ANTHROPIC_API_KEY in the "
-                  "environment (never in code or config). Or use --answers "
-                  "DIR to supply answers from files, or --dry-run.")
+        if settings["model"]["provider"] == "anthropic" and not load_api_key():
+            print("CANNOT WRITE THE NARRATIVE: ANTHROPIC_API_KEY not found. "
+                  "Put it in the project's .env file (ANTHROPIC_API_KEY=...), "
+                  "which git ignores; never in code or config. Or use "
+                  "--answers DIR to supply answers from files, or --dry-run.")
             return False
         writer = narrative.make_writer(settings)
     path = do_facts(ticker, data_dir, offline)

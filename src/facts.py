@@ -152,6 +152,43 @@ def flag_number(rule, key, value):
     return value, "%" if key != "decline_points" else "pts", words
 
 
+# Other names the red-flag rules use for numbers that are already facts.
+FLAG_ALIASES = {("expensive_vs_peers", "own_pe"): "pe_excl_exceptionals",
+                ("expensive_vs_peers", "median_peer_pe"): "peer_median_pe",
+                ("expensive_vs_peers", "premium"): "premium_to_peer_pe"}
+
+
+# The decimals a number was rounded to (0.095 -> 3, 72.0 -> 0).
+def decimals_of(value):
+    text = repr(round(float(value), 6))
+    whole, _, fraction = text.partition(".")
+    return len(fraction.rstrip("0"))
+
+
+# The existing fact a red-flag number is a rounded copy of, if there is one,
+# so the flag refers to the canonical fact instead of keeping its own copy
+# (two copies rounded differently printed 0.09x and 0.10x for the same
+# number). Candidates, in order: an alias above; the key itself ("discount_rate",
+# "revenue_cagr_5y"); "<metric>_FYnn" -> "<metric>_fynn"; a year of the
+# cash-conversion rule -> "cash_conversion_fynn". The candidate is used only
+# when it is in the same unit and equals the flag's number to the decimals
+# the rule kept: for L&T the rules read core figures, which are not the
+# consolidated facts, and keep their own copies.
+def canonical_flag_fact(rule, key, value, unit, facts):
+    lower = key.lower()
+    candidates = [FLAG_ALIASES.get((rule, key)), lower]
+    if rule == "profit_without_cash" and re.fullmatch(r"fy\d\d", lower):
+        candidates.append(f"cash_conversion_{lower}")
+    for id_ in candidates:
+        fact = facts.get(id_) if id_ else None
+        if fact is None or fact["unit"] != unit:
+            continue
+        tolerance = 0.5 * 10 ** -decimals_of(value) + 1e-9
+        if abs(fact["value"] - value) <= tolerance:
+            return id_
+    return None
+
+
 class FactSheet:
     """Collects facts and refuses a duplicate id, which would let one citation
     point at two different numbers."""
@@ -159,6 +196,7 @@ class FactSheet:
     def __init__(self):
         self.facts = {}
         self.text = {}
+        self.flag_refs = {}        # {rule: {key: fact id}}
 
     # Adds one numeric fact. A None value is skipped: a number the engine
     # could not compute is not a fact (its reason goes in as text instead).
@@ -358,7 +396,9 @@ def add_scorecard(sheet, card):
             ("roe_average", "%", "ROE, 5-year average"),
             ("roce_average", "%", "ROCE, 5-year average"),
             ("margin_stability", "pts", "EBITDA margin std dev, 5 years"),
-            ("cash_conversion_average", "x", "Cash conversion, 5-year average")):
+            ("cash_conversion_average", "x", "Cash conversion, 5-year average"),
+            ("debt_to_equity", "x", "Debt / equity, as scored"),
+            ("interest_coverage", "x", "Interest coverage, as scored")):
         if key in scored:
             sheet.add(fact_id(key, "value"), scored[key].value, unit, label)
     for key, label in (("pe_vs_own_history", "P/E premium to own 5-year average"),
@@ -385,11 +425,18 @@ def add_scorecard(sheet, card):
         sheet.add_text(fact_id("flag", flag.rule),
                        f"{flag.name} [{flag.status}, {flag.severity}]: "
                        f"{flag.reason}")
+        refs = sheet.flag_refs.setdefault(flag.rule, {})
         for key, value in flag.numbers.items():
             if isinstance(value, (int, float)):
                 value, unit, words = flag_number(flag.rule, key, value)
-                sheet.add(fact_id("flag", flag.rule, key), value, unit,
-                          f"{flag.name}: {words}")
+                canonical = canonical_flag_fact(flag.rule, key, value, unit,
+                                                sheet.facts)
+                if canonical:
+                    refs[key] = canonical
+                    continue
+                id_ = fact_id("flag", flag.rule, key)
+                sheet.add(id_, value, unit, f"{flag.name}: {words}")
+                refs[key] = id_
 
 
 # ---------------------------------------------------------------------------
@@ -416,8 +463,9 @@ SIGNAL_WORDS = {
                          "EBITDA margin std dev {margin_stability_value}"),
     "cash_conversion_average": ("cash conversion",
                                 "{cash_conversion_average_value} 5-year average"),
-    "debt_to_equity": ("debt / equity", None),
-    "interest_coverage": ("interest cover", None),
+    "debt_to_equity": ("debt / equity", "{debt_to_equity_value} latest year"),
+    "interest_coverage": ("interest cover",
+                          "{interest_coverage_value} latest year"),
     "revenue_cagr_5y": ("revenue growth", "{revenue_cagr_5y} 5-year CAGR"),
     "profit_cagr_5y": ("profit growth", "{profit_cagr_5y} 5-year CAGR"),
     "revenue_cagr_full": ("revenue growth", "{revenue_cagr_full} full-file CAGR"),
@@ -601,6 +649,11 @@ def build_facts(bundle, generated_on=None):
     for check in data.validation.warnings():
         sheet.add_text(fact_id("data_warning", check.name),
                        without_paths(check.message))
+    notes = config.company_notes(ticker)
+    if notes["business_snapshot"]:
+        sheet.add_text("business_snapshot", notes["business_snapshot"])
+    for i, risk in enumerate(notes["business_risks"], start=1):
+        sheet.add_text(fact_id("business_risk", i), risk)
 
     def r2(value):
         return None if value is None else round(value, 2)
@@ -655,6 +708,10 @@ def build_facts(bundle, generated_on=None):
                        "percentages (unit '%'), as the memo prints them."),
         "locked": locked,
         "must_mention": high_flags,
+        "flags": [{"rule": f.rule, "name": f.name, "status": f.status,
+                   "severity": f.severity, "reason": without_paths(f.reason),
+                   "facts": sheet.flag_refs.get(f.rule, {})}
+                  for f in card.flags],
         "facts": sheet.facts,
         "numbers": {k: v["value"] for k, v in sheet.facts.items()},
         "text": sheet.text,

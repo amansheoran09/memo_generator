@@ -1,0 +1,40 @@
+# Business notes per company, written by hand (not by the AI, not from data).
+# Qualitative only: no numbers. The narrative may rephrase these lines but must
+# not add numbers to them; every number in the memo comes from the facts file.
+#
+#   business_snapshot  3-4 lines: what the company does and how it earns money
+#   business_risks     3 bullets: the main business risks
+#
+# An empty snapshot or risk list is left out of the memo, which says so.
+
+notes:
+  INFY:
+    business_snapshot: ""   # TODO
+    business_risks: []      # TODO
+  TCS:
+    business_snapshot: ""   # TODO
+    business_risks: []      # TODO
+  HINDUNILVR:
+    business_snapshot: ""   # TODO
+    business_risks: []      # TODO
+  NESTLEIND:
+    business_snapshot: ""   # TODO
+    business_risks: []      # TODO
+  MARUTI:
+    business_snapshot: ""   # TODO
+    business_risks: []      # TODO
+  EICHERMOT:
+    business_snapshot: ""   # TODO
+    business_risks: []      # TODO
+  SUNPHARMA:
+    business_snapshot: ""   # TODO
+    business_risks: []      # TODO
+  CIPLA:
+    business_snapshot: ""   # TODO
+    business_risks: []      # TODO
+  LT:
+    business_snapshot: ""   # TODO
+    business_risks: []      # TODO
+  BEL:
+    business_snapshot: ""   # TODO
+    business_risks: []      # TODO

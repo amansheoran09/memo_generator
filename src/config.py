@@ -71,6 +71,17 @@ def load_narrative(config_dir=None):
     return load_yaml("narrative.yaml", config_dir)
 
 
+# Hand-written business notes for one company: {business_snapshot: str,
+# business_risks: [str]}, with blanks removed.
+def company_notes(ticker, config_dir=None):
+    notes = (load_yaml("company_notes.yaml", config_dir).get("notes") or {})
+    entry = notes.get(ticker.upper()) or {}
+    return {"business_snapshot": " ".join((entry.get("business_snapshot")
+                                           or "").split()),
+            "business_risks": [r.strip() for r in entry.get("business_risks") or []
+                               if r and r.strip()]}
+
+
 def load_screener_map(config_dir=None):
     return load_yaml("screener_map.yaml", config_dir)
 

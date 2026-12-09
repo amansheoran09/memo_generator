@@ -71,48 +71,106 @@ verdict_reason:
   driver_at_least: 8
   drag_at_most: 4
 
+# Prose rules checked by code (the user's decisions, Step 6 revision).
+max_numbers_per_sentence: 2
+# Ids the prose may not cite: pillar and item scores live in the scorecard
+# table, which code renders.
+forbidden_ids: ['score_\w+', 'penalty_\w+', 'weight_\w+']
+
+# The thesis: three bullets, most important first. Code decides the order
+# from the scorecard (facts.thesis_priorities); signals with equal scores are
+# ranked by `signal_order`. The first bullet must cite one of the lead
+# signal's `lead_ids`.
+thesis:
+  signal_order: [implied_growth, pe_vs_own_history, pe_vs_peers, dcf_gap]
+  lead_ids:
+    implied_growth: [g_implied, g_implied_gap]
+    pe_vs_own_history: [own_average_pe, pe_vs_own_history_value]
+    pe_vs_peers: [peer_median_pe, premium_to_peer_pe]
+    dcf_gap: [upside_base, fair_value_base, dcf_gap_value]
+
+# Lines of the Methodology & Limitations appendix that are the same for every
+# company. {id} becomes the fact's display string; a line whose facts are
+# missing is dropped. Company caveats, data warnings and DCF notes follow.
+methodology:
+  - "Reverse DCF: at today's price the DCF needs starting revenue growth of {implied_growth_start}, fading to a 10-year average of {implied_growth_average}. It differs from the growth implied by the P/E ({g_implied}), which is the steady growth that justifies the P/E on the value-driver formula with ROE capped at {g_implied_roe_used}; the memo's prose uses the latter."
+  - "The DCF is deliberately conservative and is one of four valuation signals, with the P/E against its own history, the P/E against peers and the growth the P/E implies."
+  - "Every P/E uses earnings excluding exceptional items where they are flagged."
+  - "The low-return-on-capital test compares pre-tax ROCE with a post-tax cost of equity, so it is lenient."
+
 # The memo's narrative sections, one AI call each (6.2). `facts` are regular
-# expressions over fact ids: only matching facts are sent (the user's
-# decision: each section gets its own subset, not all 234). `text` likewise
-# over text-fact ids. `fallback` sentences use {id} for "display [id]"; a
-# sentence whose facts are missing is dropped.
+# expressions over fact ids: only matching facts are sent (each section gets
+# its own subset). `text` likewise over text-fact ids. `fired_flags: true`
+# also sends the facts and text of the red-flag tests that fired. `requires`
+# names text facts of which at least one must exist (or "fired_flags"); if
+# none does, the AI is not called and the memo says what is missing.
+# `bullets` asks for that many bullets instead of prose. `fallback` sentences
+# use {id} for "display [id]"; a sentence whose facts are missing is dropped.
 sections:
+  - key: thesis
+    title: Thesis
+    words: 90
+    bullets: 3
+    brief: >-
+      Three findings, one per bullet, most important first, in the order
+      given under PRIORITIES. Each bullet is one or two sentences with its
+      numbers cited.
+    facts: ['g_implied', 'g_implied_gap', 'revenue_cagr_full',
+            'revenue_cagr_5y', 'profit_cagr_5y', 'revenue_growth_1y',
+            'pe_excl_exceptionals', 'own_average_pe', 'pe_vs_own_history_value',
+            'peer_median_pe', 'premium_to_peer_pe', 'upside_base',
+            'fair_value_base', 'price', 'roe_average_value',
+            'roce_average_value', 'net_debt_fy26',
+            'cash_conversion_average_value', 'margin_stability_value']
+    text: ['company_name']
+    fallback:
+      - "- The P/E of {pe_excl_exceptionals} implies growth of {g_implied}."
+      - "- Revenue grew at {revenue_cagr_full} a year over the full record."
+      - "- Return on equity averaged {roe_average_value} over five years."
+
+  - key: business
+    title: Business
+    words: 80
+    requires: [business_snapshot]
+    brief: >-
+      What the company does and how it earns money, rephrasing
+      business_snapshot. Use no numbers at all.
+    facts: []
+    text: ['company_name', 'sector', 'business_snapshot']
+    fallback: []
+
   - key: growth
     title: Growth
-    words: 160
+    words: 120
     brief: >-
       How fast revenue and profit have grown: the latest year against the 3-
       and 5-year and full-file rates, and whether growth is slowing.
     facts: ['revenue_fy\d\d', 'net_profit_fy\d\d', 'eps_fy\d\d',
-            '(revenue|profit|eps)_cagr_\w+', 'revenue_growth_1y',
-            'score_growth', 'score_item_(revenue|profit)_cagr_\w+']
-    text: ['company_name', 'sector', 'flag_growth_slowing']
+            '(revenue|profit|eps)_cagr_\w+', 'revenue_growth_1y']
+    text: ['company_name', 'sector']
     fallback:
       - "Revenue was {revenue_fy26} in FY26, {revenue_growth_1y} above the year before."
       - "Over five years revenue grew at {revenue_cagr_5y} a year and net profit at {profit_cagr_5y}."
-      - "Over the last three years the rates were {revenue_cagr_3y} for revenue and {profit_cagr_3y} for net profit."
-      - "The growth pillar scores {score_growth}."
+      - "Over three years the rates were {revenue_cagr_3y} and {profit_cagr_3y}."
 
   - key: quality
     title: Quality and returns
-    words: 160
+    words: 120
     brief: >-
       Returns on equity and capital and how stable margins have been, using
       the 5-year averages and the latest year.
     facts: ['roe_fy\d\d', 'roce_fy\d\d', 'ebitda_margin_fy\d\d',
             'net_margin_fy\d\d', 'roe_average_value', 'roce_average_value',
-            'margin_stability_value', 'score_quality',
-            'score_item_(roe|roce)_average', 'score_item_margin_stability']
-    text: ['company_name', 'caveat_\d+']
+            'margin_stability_value']
+    text: ['company_name']
     fallback:
       - "Return on equity averaged {roe_average_value} over five years and was {roe_fy26} in FY26."
       - "Return on capital employed averaged {roce_average_value}."
       - "The EBITDA margin was {ebitda_margin_fy26} in FY26, with a five-year standard deviation of {margin_stability_value}."
-      - "The quality pillar scores {score_quality}."
 
   - key: balance_sheet
     title: Balance sheet and cash
-    words: 160
+    words: 120
     brief: >-
       Debt, interest cover, net cash or debt, and how much of the profit
       turned into cash.
@@ -120,51 +178,46 @@ sections:
             'net_debt_fy\d\d', 'cash_conversion_fy\d\d',
             'free_cash_flow_fy\d\d', 'operating_cash_flow_fy\d\d',
             'net_profit_fy26', 'debtor_days_fy\d\d', 'total_debt_fy26',
-            'cash_fy26', 'cash_conversion_average_value',
-            'score_balance_sheet', 'score_item_(debt_to_equity|interest_coverage|cash_conversion_average)']
-    text: ['company_name', 'flag_profit_without_cash', 'flag_rising_debt',
-           'flag_weak_interest_cover', 'flag_receivables_piling_up',
-           '\w+_nm']
+            'cash_fy26', 'cash_conversion_average_value']
+    text: ['company_name', '\w+_nm']
     fallback:
       - "Debt to equity was {debt_to_equity_fy26} in FY26 and EBIT covered interest {interest_coverage_fy26}."
       - "Net debt was {net_debt_fy26} (a negative figure is net cash)."
-      - "Operating cash flow was {cash_conversion_average_value} of net profit on average over five years, and free cash flow was {free_cash_flow_fy26} in FY26."
-      - "The balance sheet pillar scores {score_balance_sheet}."
+      - "Operating cash flow averaged {cash_conversion_average_value} of net profit over five years."
+      - "Free cash flow was {free_cash_flow_fy26} in FY26."
 
   - key: valuation
     title: Valuation
-    words: 220
+    words: 120
     brief: >-
       What the price implies against what the business has achieved: the
-      P/E against its own history and against peers, the growth the P/E
-      implies, and the DCF fair values. The DCF is one of four valuation
-      signals and is deliberately conservative; do not present its fair value
-      as a price target.
+      P/E against its own history and against peers, and the growth the P/E
+      implies (g_implied) against achieved growth. The DCF is one of four
+      valuation signals and deliberately conservative: give its base-case
+      value and range briefly, never as a price target.
     facts: ['price', 'market_cap', 'fair_value_(bear|base|bull)',
-            'upside_base', 'discount_rate', 'terminal_growth',
-            'terminal_value_share', 'pe', 'pe_clean', 'pe_reported',
-            'pe_excl_exceptionals', 'ev_ebitda', 'pb', 'dividend_yield',
-            'own_average_pe', 'pe_vs_own_history_value',
-            'peer_pe_\w+', 'peer_median_pe', 'premium_to_peer_pe',
-            'g_implied', 'g_implied_gap', 'g_implied_roe_used',
-            'revenue_cagr_full', 'implied_growth_(start|average)',
-            'implied_discount_rate', 'score_valuation',
-            'score_item_(dcf_gap|implied_growth|pe_vs_own_history|pe_vs_peers)']
-    text: ['company_name', 'peers_used', 'upside_source', 'valuation_note_\d+',
-           'flag_expensive_vs_peers', 'g_implied_nm']
+            'upside_base', 'pe_excl_exceptionals', 'pe_reported',
+            'ev_ebitda', 'dividend_yield', 'own_average_pe',
+            'pe_vs_own_history_value', 'peer_pe_\w+', 'peer_median_pe',
+            'premium_to_peer_pe', 'g_implied', 'g_implied_gap',
+            'revenue_cagr_full', 'discount_rate']
+    text: ['company_name', 'peers_used', 'g_implied_nm']
     fallback:
-      - "At {price} the shares trade on {pe_excl_exceptionals} earnings excluding exceptional items, against a five-year average of {own_average_pe} and a peer median of {peer_median_pe}."
+      - "At {price} the shares trade on {pe_excl_exceptionals} earnings excluding exceptional items."
+      - "Its five-year average P/E is {own_average_pe} and the peer median is {peer_median_pe}."
       - "The P/E implies growth of {g_implied}, against achieved long-run revenue growth of {revenue_cagr_full}."
-      - "The conservative DCF gives a base-case fair value of {fair_value_base}, in a range of {fair_value_bear} to {fair_value_bull}."
-      - "The valuation pillar scores {score_valuation}."
+      - "The conservative DCF gives a base-case value of {fair_value_base}, one of four valuation signals."
 
   - key: risks
-    title: Red flags and risks
-    words: 180
+    title: Risks
+    words: 120
+    requires: [fired_flags, 'business_risk_\d+']
+    fired_flags: true
     brief: >-
-      Which red-flag tests were triggered and which were clear, every
-      high-severity flag by name, and the data caveats a reader should know.
-    facts: ['flag_\w+', 'score_red_flags', 'penalty_\w+']
-    text: ['company_name', 'flag_\w+', 'caveat_\d+', 'data_warning_\w+']
-    fallback:
-      - "The red-flag pillar scores {score_red_flags}."
+      Only the red-flag tests that fired (name every one, and every
+      high-severity flag under MUST MENTION), then the business risks,
+      rephrased. The full red-flag checklist is printed separately, so do not
+      list the tests that were clear.
+    facts: []
+    text: ['company_name', 'business_risk_\d+']
+    fallback: []

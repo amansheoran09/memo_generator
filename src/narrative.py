@@ -34,22 +34,81 @@ from src.facts import round_half_up
 # ---------------------------------------------------------------------------
 
 
-# The facts one section may use: numeric facts and text facts whose ids fully
-# match one of the section's patterns.
-def select_facts(facts_doc, section):
-    def matches(id_, patterns):
-        return any(re.fullmatch(p, id_) for p in patterns)
+def matches(id_, patterns):
+    return any(re.fullmatch(p, id_) for p in patterns)
 
+
+# The red-flag tests that fired, from the facts file's `flags` list.
+def fired_flags(facts_doc):
+    return [f for f in facts_doc.get("flags", []) if f["status"] == "triggered"]
+
+
+# The facts one section may use: numeric facts and text facts whose ids fully
+# match one of the section's patterns. With `fired_flags`, also the facts each
+# fired flag refers to and its text.
+def select_facts(facts_doc, section):
     numeric = {k: v for k, v in facts_doc["facts"].items()
                if matches(k, section.get("facts", []))}
     text = {k: v for k, v in facts_doc["text"].items()
             if matches(k, section.get("text", []))}
+    if section.get("fired_flags"):
+        for flag in fired_flags(facts_doc):
+            for id_ in flag["facts"].values():
+                if id_ in facts_doc["facts"]:
+                    numeric[id_] = facts_doc["facts"][id_]
+            key = f"flag_{flag['rule']}"
+            if key in facts_doc["text"]:
+                text[key] = facts_doc["text"][key]
     return numeric, text
+
+
+# Whether a section has anything to write from: at least one of the text
+# facts (or "fired_flags") in its `requires`. A section without `requires`
+# always does.
+def has_input(facts_doc, section):
+    needs = section.get("requires")
+    if not needs:
+        return True
+    if "fired_flags" in needs and fired_flags(facts_doc):
+        return True
+    return any(matches(k, [n for n in needs if n != "fired_flags"])
+               for k in facts_doc["text"])
 
 
 # The names of the high-severity flags every memo must name ("Name: reason").
 def must_mention_names(facts_doc):
     return [m.split(":")[0].strip() for m in facts_doc.get("must_mention", [])]
+
+
+# The thesis order (the user's decision: most important first, by code).
+# Buy: the valuation signals that drove it, highest score first, then those
+# that held it back. Hold or Avoid: the signals that held it back, lowest
+# first, then those in its favour. A high-severity flag always leads. Equal
+# scores keep `signal_order`. Returns [(signal key or None, words)].
+def thesis_priorities(facts_doc, settings):
+    from src import facts as fx
+
+    f = facts_doc["facts"]
+    cut = settings.get("verdict_reason", {})
+    hi, lo = cut.get("driver_at_least", 8), cut.get("drag_at_most", 4)
+    order = settings["thesis"]["signal_order"]
+    signals = sorted(fx.pillar_signals("valuation", f),
+                     key=lambda p: order.index(p[0]) if p[0] in order else 99)
+    source = facts_doc.get("locked", {}).get("upside_source")
+    drivers = [k for k, s in sorted(signals, key=lambda p: -p[1]) if s >= hi]
+    drags = [k for k, s in sorted(signals, key=lambda p: p[1]) if s <= lo]
+    verdict = facts_doc.get("locked", {}).get("verdict", "")
+    keys = drivers + drags if verdict == "Buy" else drags + drivers
+    out = [(None, f"high-severity red flag: {name}")
+           for name in must_mention_names(facts_doc)]
+    out += [(k, fx.describe_signal(k, f, source).rsplit(";", 1)[0] + ")")
+            for k in keys]
+    for pillar in ("quality", "balance_sheet", "growth"):
+        score = f.get(f"score_{pillar}", {}).get("value")
+        if score is not None and (score >= hi or score <= lo):
+            word = "strong" if score >= hi else "weak"
+            out.append((None, f"{word} {pillar.replace('_', ' ')}"))
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -73,12 +132,21 @@ The reader is an investor who wants facts, not opinions. Follow every rule:
 4. Do not state or hint at a verdict or rating. Never use these words: {verdict_words}.
    The verdict and fair value are printed separately by code.
 5. Neutral, plain language. Never use these words: {hype_words}.
-6. Prose only: no headings, no bullet points, no bold. At most {words} words,
-   not counting the citations.
-7. If MUST MENTION lists any high-severity red flag, name each one.
-8. TEXT facts are background. They may contain numbers; do not copy those.
-   Only numbers from the FACTS table, with their ids, may appear.
+6. {shape} At most {words} words, not counting the citations.
+7. Open every paragraph with its takeaway: the conclusion first, then the
+   numbers that support it.
+8. At most {per_sentence} cited numbers in any one sentence.
+9. Do not mention scores (pillar or item scores, "/10"): the scorecard is
+   printed as a table by code.
+10. If MUST MENTION lists any high-severity red flag, name each one.
+11. TEXT facts are background. They may contain numbers; do not copy those.
+    Business notes may be rephrased, but never add numbers to them. Only
+    numbers from the FACTS table, with their ids, may appear.
 """
+
+PROSE = "Prose only: no headings, no bullet points, no bold."
+BULLETS = ("Exactly {n} bullets, each on its own line starting with \"- \", "
+           "and nothing else: no heading, no introduction, no bold.")
 
 
 def fact_line(id_, fact):
@@ -90,17 +158,23 @@ def fact_line(id_, fact):
 # with the previous draft, and `previous` that draft, on a retry.
 def build_prompt(facts_doc, section, settings, feedback=None, previous=None):
     numeric, text = select_facts(facts_doc, section)
+    shape = (BULLETS.format(n=section["bullets"]) if section.get("bullets")
+             else PROSE)
     system = SYSTEM_PROMPT.format(
         verdict_words=", ".join(settings["verdict_words"]),
         hype_words=", ".join(settings["hype_words"]),
-        words=section["words"])
+        words=section["words"], shape=shape,
+        per_sentence=settings["max_numbers_per_sentence"])
     lines = [f"COMPANY: {facts_doc['company_name']} ({facts_doc['ticker']})",
              f"SECTION: {section['title']}",
              f"WHAT TO COVER: {section['brief'].strip()}",
-             f"WORD LIMIT: {section['words']}",
-             "",
-             "FACTS (id | label | period | display string to copy):"]
-    lines += [fact_line(k, v) for k, v in numeric.items()]
+             f"WORD LIMIT: {section['words']}"]
+    if section["key"] == "thesis":
+        lines += ["", "PRIORITIES (most important first; bullet 1 is the first):"]
+        lines += [f"{n}. {words}" for n, (_, words)
+                  in enumerate(thesis_priorities(facts_doc, settings), start=1)]
+    lines += ["", "FACTS (id | label | period | display string to copy):"]
+    lines += [fact_line(k, v) for k, v in numeric.items()] or ["(none)"]
     lines += ["", "TEXT (background only):"]
     lines += [f"{k}: {v}" for k, v in text.items()] or ["(none)"]
     names = must_mention_names(facts_doc) if section["key"] == "risks" else []
@@ -136,7 +210,8 @@ UNIT_FITS = {"%": {"%"}, "per cent": {"%"}, "x": {"x"}, "/10": {"score /10"},
              "cr": {"Rs cr"}, "pts": {"pts"}, "percentage points": {"pts"},
              "points": {"points", "pts"}, "days": {"days"}}
 
-SENTENCE_END = re.compile(r"[.!?](?=\s|$)|\n\s*\n")
+# A sentence ends at . ! ? before a space, or at a line break (a bullet).
+SENTENCE_END = re.compile(r"[.!?](?=\s|$)|\n")
 
 
 # Blanks out spans (keeping every other character's position) so later
@@ -173,13 +248,15 @@ def find_numbers(text, settings):
         digits = m.group("num").replace(",", "")
         decimals = len(digits.split(".")[1]) if "." in digits else 0
         unit = (m.group("unit") or "").strip()
-        sentence_end = next((e for e in ends if e >= m.end()), len(text))
+        sentence = next((n for n, e in enumerate(ends) if e >= m.end()),
+                        len(ends))
+        sentence_end = ends[sentence] if sentence < len(ends) else len(text)
         ids = next((ids for s, _, ids in citations
                     if s >= m.end() and s <= sentence_end), None)
         found.append({"text": text[m.start():m.end()].strip(),
                       "value": float(digits), "decimals": decimals,
                       "unit": unit, "rupee": bool(m.group("rupee")),
-                      "start": m.start(), "ids": ids})
+                      "start": m.start(), "ids": ids, "sentence": sentence})
     return found
 
 
@@ -221,9 +298,23 @@ def check_numbers_and_citations(text, numeric, text_facts, all_ids, settings):
                                 f"citation [{', '.join(number['ids'])}]"
                                 + (f" ({shown})" if shown else ""))
         records.append(record)
+    # at most N cited numbers in one sentence (the user's prose rule)
+    limit = settings.get("max_numbers_per_sentence")
+    if limit:
+        per_sentence = {}
+        for record, number in zip(records, find_numbers(text, settings)):
+            per_sentence.setdefault(number["sentence"], []).append(record["number"])
+        for found in per_sentence.values():
+            if len(found) > limit:
+                problems.append(f"{len(found)} numbers in one sentence "
+                                f"({', '.join(found)}); at most {limit}")
+    forbidden = settings.get("forbidden_ids", [])
     for m in CITATION.finditer(text):
         for id_ in (i.strip() for i in m.group(1).split(",")):
-            if id_ not in all_ids:
+            if matches(id_, forbidden):
+                problems.append(f"[{id_}] is a score; scores belong in the "
+                                "scorecard table, not the prose")
+            elif id_ not in all_ids:
                 problems.append(f"[{id_}] is not a fact id")
             elif id_ not in numeric and id_ not in text_facts:
                 problems.append(f"[{id_}] was not among this section's facts")
@@ -260,8 +351,17 @@ def check_style(text, section, settings, must_mention=()):
     for name in must_mention:
         if name.lower() not in text.lower():
             problems.append(f"does not name the high-severity flag '{name}'")
-    if re.search(r"^\s*(#|[-*•]\s|\d+\.\s)", text, re.MULTILINE):
+    if section.get("bullets"):
+        lines = [line for line in text.splitlines() if line.strip()]
+        if (len(lines) != section["bullets"]
+                or not all(line.startswith("- ") for line in lines)):
+            problems.append(f"must be exactly {section['bullets']} bullets "
+                            "starting with '- ' and nothing else")
+    elif re.search(r"^\s*(#|[-*•]\s|\d+\.\s)", text, re.MULTILINE):
         problems.append("uses a heading or a list; prose only")
+    if re.search(r"\d\s*/\s*10\b", without_citations(text)):
+        problems.append("mentions a score out of 10; scores belong in the "
+                        "scorecard table")
     if not text.strip():
         problems.append("is empty")
     return problems
@@ -276,7 +376,31 @@ def check_section(text, facts_doc, section, settings):
     problems += check_lock(text, settings)
     names = must_mention_names(facts_doc) if section["key"] == "risks" else []
     problems += check_style(text, section, settings, names)
+    if section["key"] == "thesis" and text.strip():
+        problems += check_thesis_lead(text, facts_doc, settings)
     return {"passed": not problems, "problems": problems, "numbers": records}
+
+
+# The thesis leads with the most important finding: its first bullet cites
+# one of the lead signal's ids (a high-severity flag, when one leads, must be
+# named in it instead).
+def check_thesis_lead(text, facts_doc, settings):
+    priorities = thesis_priorities(facts_doc, settings)
+    if not priorities:
+        return []
+    first = text.strip().splitlines()[0]
+    key, words = priorities[0]
+    if key is None:
+        name = words.split(": ", 1)[-1]
+        return ([] if name.lower() in first.lower() else
+                [f"the first bullet must lead with: {words}"])
+    ids = settings["thesis"]["lead_ids"].get(key, [])
+    cited = {i.strip() for m in CITATION.finditer(first)
+             for i in m.group(1).split(",")}
+    if ids and not cited & set(ids):
+        return [f"the first bullet must lead with {words}, citing one of "
+                f"{', '.join(ids)}"]
+    return []
 
 
 # ---------------------------------------------------------------------------
@@ -285,8 +409,10 @@ def check_section(text, facts_doc, section, settings):
 
 
 # The section's template sentences, each {id} replaced by "display [id]". A
-# sentence whose facts are missing is dropped. The risks section also lists
-# the flags by status, from the text facts.
+# sentence whose facts are missing is dropped. Bulleted sections join their
+# lines with line breaks. The business section falls back to the hand-written
+# snapshot; the risks section to the names of the flags that fired and the
+# hand-written business risks, word for word.
 def fallback_text(facts_doc, section):
     facts = facts_doc["facts"]
     sentences = []
@@ -297,24 +423,29 @@ def fallback_text(facts_doc, section):
                 r"\{(\w+)\}",
                 lambda m: f"{facts[m.group(1)]['display']} [{m.group(1)}]",
                 template))
+    if section["key"] == "business":
+        sentences.append(facts_doc["text"].get("business_snapshot", ""))
     if section["key"] == "risks":
-        triggered, clear = [], []
-        for id_, words in facts_doc["text"].items():
-            if id_.startswith("flag_"):
-                status = re.search(r"\[(\w+), (\w+)\]", words)
-                name = words.split(" [")[0]
-                if status and status.group(1) == "triggered":
-                    triggered.append(f"{name} ({status.group(2)} severity)")
-                elif status and status.group(1) == "clear":
-                    clear.append(name.lower())
-        if triggered:
-            sentences.insert(0, "Red-flag tests triggered: "
-                             + ", ".join(triggered) + ".")
-        else:
-            sentences.insert(0, "No red-flag test was triggered.")
-        if clear:
-            sentences.append("Tests that were clear: " + ", ".join(clear) + ".")
-    return " ".join(sentences)
+        fired = fired_flags(facts_doc)
+        if fired:
+            sentences.append("Red-flag tests that fired: " + ", ".join(
+                f"{f['name']} ({f['severity']} severity)" for f in fired) + ".")
+        sentences += [v.rstrip(".") + "." for k, v in facts_doc["text"].items()
+                      if re.fullmatch(r"business_risk_\d+", k)]
+    return ("\n" if section.get("bullets") else " ").join(sentences)
+
+
+# What the memo prints for a section that has nothing to write from (no AI
+# call is made): the hand-written notes are still TODO, and for risks, no
+# red-flag test fired.
+def missing_input_text(facts_doc, section):
+    if section["key"] == "business":
+        return ("*Not yet written: the business snapshot is a TODO in "
+                "config/company_notes.yaml.*")
+    if section["key"] == "risks":
+        return ("No red-flag test fired (see the checklist below). *The "
+                "business risks are a TODO in config/company_notes.yaml.*")
+    return "*No input for this section.*"
 
 
 # ---------------------------------------------------------------------------
@@ -324,7 +455,7 @@ def fallback_text(facts_doc, section):
 
 class AnthropicWriter:
     """Calls Claude through the official SDK. The key comes from the
-    environment (ANTHROPIC_API_KEY, or an `ant auth login` profile)."""
+    environment variable ANTHROPIC_API_KEY, which the CLI loads from .env."""
 
     def __init__(self, model_settings):
         import anthropic
@@ -399,6 +530,10 @@ def make_writer(settings, answers_dir=None):
 def write_section(writer, facts_doc, section, settings):
     log, feedback, previous = [], None, None
     writer.section = section["key"]
+    if not has_input(facts_doc, section):
+        return {"key": section["key"], "title": section["title"],
+                "text": missing_input_text(facts_doc, section),
+                "source": "no input", "attempts": 0, "log": []}
     for attempt in range(1, settings["max_retries"] + 2):
         system, user = build_prompt(facts_doc, section, settings,
                                     feedback, previous)
@@ -476,13 +611,107 @@ def footnote_line(n, id_, facts_doc):
     return line + f" `[{id_}]`"
 
 
-def render_memo(facts_doc, sections):
+# The scorecard as a table, by code: each pillar's weight and score, then
+# each scored signal with what it measured. Red-flag penalties are in the
+# checklist, not here.
+def scorecard_table(facts_doc):
+    from src import facts as fx
+
+    f = facts_doc["facts"]
+    source = facts_doc.get("locked", {}).get("upside_source")
+    rows = ["| Pillar / signal | Measure | Score | Weight |",
+            "|---|---|---|---|"]
+    for pillar in fx.PILLARS:
+        score = f.get(f"score_{pillar}")
+        weight = f.get(f"weight_{pillar}")
+        rows.append(f"| **{pillar.replace('_', ' ').capitalize()}** | | "
+                    f"**{score['display'] if score else 'n/m'}** | "
+                    f"{weight['display'] if weight else 'n/m'} |")
+        if pillar == "red_flags":
+            continue
+        for key, _ in fx.pillar_signals(pillar, f):
+            name, template = fx.SIGNAL_WORDS.get(key, (key, None))
+            if key == "dcf_gap" and "DCF" not in (source or "DCF"):
+                name = "sum-of-the-parts upside"
+            measure = (fx.fill(template, f) if template else None) or ""
+            rows.append(f"| &nbsp;&nbsp;{name} | {measure} | "
+                        f"{f[f'score_item_{key}']['display']} | |")
+    overall = f.get("score_overall")
+    rows.append(f"| **Overall** | | **{overall['display'] if overall else 'n/m'}** | |")
+    return "\n".join(rows)
+
+
+# The words for one fact in the checklist: "Debt / equity, FY26: 0.10x".
+def fact_words(id_, facts_doc, flag_name):
+    fact = facts_doc["facts"][id_]
+    label = fact["label"]
+    if label.startswith(flag_name + ": "):
+        label = label[len(flag_name) + 2:]
+    period = fact.get("period")
+    if period and period not in label and len(period) <= 12:
+        label += f", {period}"
+    return f"{label}: {fact['display']}"
+
+
+# The limit clause of a flag's reason ("the limit is 0.70x"), if it has one.
+def limit_words(reason):
+    for part in reversed(re.split(r";\s*", reason.rstrip("."))):
+        if "limit" in part or "level" in part:
+            return part
+    return ""
+
+
+# The red-flag checklist as a table, by code. The figures are the facts each
+# flag refers to, so they print exactly as everywhere else in the memo.
+def flag_checklist(facts_doc):
+    rows = ["| Test | Severity | Result | Figures | Limit |",
+            "|---|---|---|---|---|"]
+    result = {"triggered": "**FIRED**", "clear": "clear",
+              "not_evaluated": "not evaluated"}
+    for flag in facts_doc.get("flags", []):
+        figures = "; ".join(fact_words(i, facts_doc, flag["name"])
+                            for i in flag["facts"].values()
+                            if i in facts_doc["facts"])
+        detail = figures or flag["reason"]
+        rows.append(f"| {flag['name']} | {flag['severity']} | "
+                    f"{result.get(flag['status'], flag['status'])} | {detail} | "
+                    f"{limit_words(flag['reason'])} |")
+    return "\n".join(rows)
+
+
+# The Methodology & Limitations appendix, by code: the fixed lines in
+# narrative.yaml, then this company's caveats, data warnings and DCF notes.
+def methodology(facts_doc, settings):
+    f = facts_doc["facts"]
+    lines = []
+    for template in settings.get("methodology", []):
+        ids = re.findall(r"\{(\w+)\}", template)
+        if all(i in f for i in ids):
+            lines.append(re.sub(r"\{(\w+)\}",
+                                lambda m: f[m.group(1)]["display"], template))
+    for prefix in ("caveat_", "data_warning_", "valuation_note_"):
+        lines += [v for k, v in facts_doc["text"].items() if k.startswith(prefix)]
+    return "\n".join(f"- {line}" for line in lines)
+
+
+def section_mark(s):
+    return {"ai": "", "no input": "",
+            "fallback": " *(template text: the AI draft failed its checks)*"
+            }.get(s["source"], "")
+
+
+def render_memo(facts_doc, sections, settings=None):
+    settings = settings or config.load_narrative()
     notes = {}
     parts = [locked_header(facts_doc)]
     for s in sections:
-        mark = "" if s["source"] == "ai" else " *(template text: the AI draft failed its checks)*"
-        parts += ["", f"## {s['title']}{mark}", "", to_footnotes(s["text"], notes)]
-    parts += ["", "## Sources", ""]
+        parts += ["", f"## {s['title']}{section_mark(s)}", "",
+                  to_footnotes(s["text"], notes)]
+    parts += ["", "## Scorecard", "", scorecard_table(facts_doc),
+              "", "## Red-flag checklist", "", flag_checklist(facts_doc),
+              "", "## Appendix: Methodology & Limitations", "",
+              methodology(facts_doc, settings),
+              "", "## Sources", ""]
     parts += [footnote_line(n, id_, facts_doc) for id_, n in notes.items()]
     return "\n".join(parts) + "\n"
 
@@ -501,15 +730,18 @@ def run(facts_doc, writer, out_dir, settings=None):
                 for s in settings["sections"]]
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "memo.md").write_text(render_memo(facts_doc, sections),
+    (out / "memo.md").write_text(render_memo(facts_doc, sections, settings),
                                  encoding="utf-8")
+
+    def final(s):
+        return s["log"][-1]["check"]["numbers"] if s["log"] else []
+
     summary = [{"section": s["key"], "source": s["source"],
                 "attempts": s["attempts"],
                 "problems_by_attempt": [e["check"]["problems"] for e in s["log"]],
-                "numbers_checked": len(s["log"][-1]["check"]["numbers"]),
-                "unverified_numbers": sum(
-                    1 for r in s["log"][-1]["check"]["numbers"]
-                    if r["result"] != "ok")}
+                "numbers_checked": len(final(s)),
+                "unverified_numbers": sum(1 for r in final(s)
+                                          if r["result"] != "ok")}
                for s in sections]
     (out / "checks.json").write_text(json.dumps(summary, indent=2,
                                                 ensure_ascii=False),

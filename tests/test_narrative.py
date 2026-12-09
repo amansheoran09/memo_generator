@@ -100,7 +100,7 @@ def test_every_fact_carries_its_display_string():
     ("Net cash was ₹13,025 cr [net_debt_fy26].", True),          # absolute
     ("Revenue was ₹1,78,650 cr [revenue_fy26].", True),
     ("Revenue was ₹1,78,651 cr [revenue_fy26].", False),
-    ("The score is 9.25/10 [score_valuation].", True),            # 10 is the scale
+    ("The score is 9.25/10 [score_valuation].", False),  # scores: table only
     ("Debt / equity was 0.10x [debt_to_equity_fy26].", True),
     ("Debtor days were 72 days [debtor_days_fy26].", True),
     ("The price would need 1.4 years [runway_long_run_years].", True),
@@ -318,3 +318,182 @@ def test_the_upside_label():
     assert (facts.upside_label("14%", "consolidated DCF, base case")
             == "14% on our conservative DCF (one of four valuation signals)")
     assert "sum-of-the-parts" in facts.upside_label("-49%", "sum of the parts")
+
+
+
+# --- Step 6 revision: prose rules, thesis, fired flags, tables, notes -------
+
+def test_at_most_two_cited_numbers_per_sentence():
+    two = "ROE was 29.0% [roe_fy25] and then 31.2% [roe_fy26]."
+    three = ("ROE was 29.0% [roe_fy25], then 31.2% [roe_fy26], on revenue "
+             "of ₹1,78,650 cr [revenue_fy26].")
+    assert check(two)["passed"]
+    result = check(three)
+    assert any("3 numbers in one sentence" in p for p in result["problems"])
+    # the same three numbers over two sentences are fine
+    assert check("ROE was 29.0% [roe_fy25], then 31.2% [roe_fy26]. Revenue "
+                 "was ₹1,78,650 cr [revenue_fy26].")["passed"]
+
+
+def test_scores_are_not_allowed_in_prose():
+    result = check("The valuation pillar scores 9.25/10 [score_valuation].")
+    assert any("scorecard table" in p for p in result["problems"])
+    assert not check("The pillar scored 9 out of 10, or 9/10.")["passed"]
+
+
+THESIS = {"key": "thesis", "title": "Thesis", "words": 90, "bullets": 3,
+          "brief": "x", "facts": ["g_implied", "roe_fy26", "own_average_pe"],
+          "text": []}
+
+
+def thesis_doc():
+    doc = a_facts_doc()
+    sheet = facts.FactSheet()
+    sheet.add("g_implied", 6.78, "%", "g implied")
+    sheet.add("own_average_pe", 25.24, "x", "own average P/E")
+    for key, score in (("implied_growth", 10), ("pe_vs_own_history", 10),
+                       ("dcf_gap", 7)):
+        sheet.add(f"score_item_{key}", score, "score /10", key)
+    doc["facts"].update(sheet.facts)
+    return doc
+
+
+def test_thesis_priorities_put_the_strongest_signal_first():
+    first = narrative.thesis_priorities(thesis_doc(), SETTINGS)[0]
+    assert first[0] == "implied_growth"         # ties keep signal_order
+
+
+def test_the_thesis_is_three_bullets_led_by_the_top_signal():
+    doc = thesis_doc()
+    good = ("- The P/E implies growth of 6.8% [g_implied].\n"
+            "- ROE was 31.2% [roe_fy26] in FY26.\n"
+            "- The P/E sits below its average of 25.2x [own_average_pe].")
+    assert check(good, doc, THESIS)["passed"]
+    swapped = "\n".join([good.splitlines()[1], good.splitlines()[0],
+                         good.splitlines()[2]])
+    result = check(swapped, doc, THESIS)
+    assert any("first bullet must lead with implied growth" in p
+               for p in result["problems"])
+    assert not check("- One.\n- Two.", doc, THESIS)["passed"]     # not 3
+    assert not check("Prose, not bullets.", doc, THESIS)["passed"]
+
+
+def a_doc_with_flags(fired=True):
+    doc = a_facts_doc()
+    doc["flags"] = [{"rule": "rising_debt", "name": "Rising debt",
+                     "status": "triggered" if fired else "clear",
+                     "severity": "medium", "reason": "x; the limit is 0.5x.",
+                     "facts": {"debt_to_equity_FY26": "debt_to_equity_fy26"}}]
+    doc["text"]["flag_rising_debt"] = "Rising debt [triggered, medium]: x"
+    return doc
+
+
+RISKS_V2 = {"key": "risks", "title": "Risks", "words": 120, "brief": "x",
+            "requires": ["fired_flags", r"business_risk_\d+"],
+            "fired_flags": True, "facts": [],
+            "text": ["company_name", r"business_risk_\d+"]}
+
+
+def test_the_risks_section_gets_only_the_flags_that_fired():
+    numeric, text = narrative.select_facts(a_doc_with_flags(True), RISKS_V2)
+    assert set(numeric) == {"debt_to_equity_fy26"}
+    assert "flag_rising_debt" in text
+    numeric, _ = narrative.select_facts(a_doc_with_flags(False), RISKS_V2)
+    assert numeric == {}
+
+
+def test_a_section_with_no_input_calls_no_model():
+    doc = a_doc_with_flags(fired=False)
+    writer = narrative.ScriptedWriter(["should not be used"])
+    out = narrative.write_section(writer, doc, RISKS_V2, SETTINGS)
+    assert out["source"] == "no input" and out["log"] == []
+    assert "TODO" in out["text"]
+    assert writer.answers == ["should not be used"]
+    doc["text"]["business_risk_1"] = "Clients may cut spending."
+    assert narrative.has_input(doc, RISKS_V2)
+
+
+def test_business_notes_may_not_gain_numbers():
+    business = {"key": "business", "title": "Business", "words": 80,
+                "brief": "x", "requires": ["business_snapshot"], "facts": [],
+                "text": ["business_snapshot"]}
+    doc = a_facts_doc()
+    doc["text"]["business_snapshot"] = "An IT services company."
+    assert check("It sells IT services worldwide.", doc, business)["passed"]
+    assert not check("It has 3,00,000 staff.", doc, business)["passed"]
+
+
+def test_company_notes_load_and_blank_stubs_are_empty(tmp_path):
+    (tmp_path / "company_notes.yaml").write_text(
+        "notes:\n  INFY:\n    business_snapshot: >\n      IT services\n"
+        "      company.\n    business_risks: ['Demand', '']\n"
+        "  TCS:\n    business_snapshot: ''\n    business_risks: []\n",
+        encoding="utf-8")
+    assert config.company_notes("INFY", tmp_path) == {
+        "business_snapshot": "IT services company.",
+        "business_risks": ["Demand"]}
+    assert config.company_notes("TCS", tmp_path) == {
+        "business_snapshot": "", "business_risks": []}
+
+
+def test_every_company_has_a_notes_stub():
+    notes = config.load_yaml("company_notes.yaml")["notes"]
+    assert set(notes) == set(config.load_companies())
+
+
+@pytest.mark.parametrize("rule, key, value, unit, expected", [
+    ("rising_debt", "debt_to_equity_FY24", 0.095, "x", "debt_to_equity_fy24"),
+    ("profit_without_cash", "FY24", 0.96, "x", "cash_conversion_fy24"),
+    ("expensive_vs_peers", "premium", -27.48, "%", "premium_to_peer_pe"),
+    ("rising_debt", "debt_to_equity_FY24", 0.25, "x", None),  # a core figure
+    ("profit_without_cash", "ocf_sum", 94890.0, "Rs cr", None),  # rule's own
+])
+def test_flag_numbers_point_at_the_canonical_fact(rule, key, value, unit,
+                                                  expected):
+    sheet = facts.FactSheet()
+    sheet.add("debt_to_equity_fy24", 0.094864, "x", "Debt / equity")
+    sheet.add("cash_conversion_fy24", 0.961003, "x", "Cash conversion")
+    sheet.add("premium_to_peer_pe", -27.476374, "%", "Premium")
+    assert facts.canonical_flag_fact(rule, key, value, unit,
+                                     sheet.facts) == expected
+
+
+def test_the_checklist_prints_the_canonical_figures():
+    table = narrative.flag_checklist(a_doc_with_flags(True))
+    assert "| Rising debt | medium | **FIRED** | Debt / equity, FY26: 0.10x |" in table
+    assert table.rstrip().endswith("the limit is 0.5x |")
+
+
+def test_the_scorecard_table_is_built_from_the_facts():
+    doc = thesis_doc()
+    doc["facts"].update(scored_facts(8.91, 9.25, 10, {})) 
+    table = narrative.scorecard_table(doc)
+    assert "| **Valuation** | | **9.25/10** |" in table
+    assert ("| &nbsp;&nbsp;implied growth vs achieved | the P/E implies 6.8% "
+            "growth against 11.2% achieved | 10/10 | |") in table
+
+
+def test_methodology_lines_fill_from_facts_and_drop_when_missing():
+    doc = a_facts_doc()
+    doc["text"]["caveat_1"] = "ROE is depressed for cash-rich companies."
+    settings = dict(SETTINGS, methodology=["P/E is {pe_excl_exceptionals}.",
+                                           "Missing {nothing}."])
+    text = narrative.methodology(doc, settings)
+    assert text == ("- P/E is 16.8x.\n"
+                    "- ROE is depressed for cash-rich companies.")
+
+
+def test_the_api_key_is_loaded_from_dotenv(tmp_path, monkeypatch):
+    from src import cli
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(config, "PROJECT_ROOT", tmp_path)
+    assert cli.load_api_key() is False
+    (tmp_path / ".env").write_text("ANTHROPIC_API_KEY=test-not-a-key\n",
+                                   encoding="utf-8")
+    assert cli.load_api_key() is True
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+
+
+def test_dotenv_is_git_ignored():
+    ignored = (config.PROJECT_ROOT / ".gitignore").read_text(encoding="utf-8")
+    assert ".env" in ignored.split()
