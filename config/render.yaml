@@ -1,0 +1,35 @@
+# Step 7.1: HTML and PDF rendering of the finished memo.
+
+# Charts are PNGs embedded in the HTML, so the file stands alone.
+chart:
+  dpi: 150
+  width_in: 3.6     # two charts side by side on an A4 page
+  height_in: 2.5
+  # The dataviz reference palette: categorical slots 1 and 2, its text inks,
+  # and a recessive grid.
+  colors:
+    series_1: "#257de0"     # blue: revenue, EBITDA margin, scores, base case
+    series_2: "#f47230"     # orange: net profit, net margin, sum of the parts
+    range: "#d6e4f5"        # the bear-to-bull band
+    text_primary: "#191919"
+    text_secondary: "#666666"
+    grid: "#e6e6e6"
+
+# PDF engines, tried in order. WeasyPrint (PLAN 7.1) needs the GTK/Pango
+# libraries: present on Linux and Streamlit Cloud, usually absent on Windows.
+# Without them the memo is printed with a headless Chromium browser.
+pdf:
+  engines: [weasyprint, browser]
+  browser_candidates:
+    - "C:/Program Files/Google/Chrome/Application/chrome.exe"
+    - "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"
+    - "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+    - "C:/Program Files/Microsoft/Edge/Application/msedge.exe"
+    - "/usr/bin/chromium"
+    - "/usr/bin/chromium-browser"
+    - "/usr/bin/google-chrome"
+    - "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+  browser_timeout_seconds: 120
+
+# Where the charts go: before this heading of the memo.
+charts_before_heading: "Scorecard"

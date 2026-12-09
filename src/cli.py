@@ -519,6 +519,22 @@ def sotp_upside(ticker, data, metric_set, assumptions, data_dir=None,
             f"(ASSUMPTION): {value:,.0f} a share", core, result)
 
 
+# Step 7.1: renders results/<T>/memo.md into memo.html (with charts) and
+# memo.pdf. A missing PDF engine is reported, not fatal: the HTML is kept.
+def do_render(ticker, pdf=True):
+    from src import render
+
+    if not (config.PROJECT_ROOT / "results" / ticker / "memo.md").exists():
+        print(f"{ticker}: no results/{ticker}/memo.md - run narrate and "
+              f"python -m src.summary first")
+        return False
+    html_path, pdf_path, engine = render.render_company(ticker, pdf=pdf)
+    shown = (f"{pdf_path.name} via {engine}" if pdf_path
+             else f"no PDF ({engine})")
+    print(f"{ticker:<12}{html_path.name}, {shown}")
+    return True
+
+
 # Prints one scorecard: flags, then each pillar with every item's band, then
 # the verdict and the rule that produced it.
 def print_scorecard(card):
@@ -844,6 +860,13 @@ def main(argv=None):
     narrate_cmd.add_argument("--live-prices", action="store_true")
     add_data_dir(narrate_cmd)
 
+    render_cmd = sub.add_parser("render", help="Step 7.1: results/<T>/memo.md "
+                                "to memo.html with charts, and memo.pdf")
+    render_cmd.add_argument("ticker")
+    render_cmd.add_argument("--no-pdf", action="store_true")
+    render_all = sub.add_parser("render-all", help="render every company in results/")
+    render_all.add_argument("--no-pdf", action="store_true")
+
     args = parser.parse_args(argv)
 
     if args.command == "load":
@@ -891,6 +914,11 @@ def main(argv=None):
     elif args.command == "narrate":
         ok = do_narrate(args.ticker, args.data_dir, not args.live_prices,
                         args.answers, args.dry_run)
+    elif args.command in ("render", "render-all"):
+        tickers = ([args.ticker] if args.command == "render" else
+                   [t for t in config.load_companies()
+                    if (config.PROJECT_ROOT / "results" / t / "memo.md").exists()])
+        ok = all([do_render(t, not args.no_pdf) for t in tickers]) and bool(tickers)
     elif args.command == "score":
         ok = do_score(args.ticker, args.data_dir, not args.live_prices) is not None
     elif args.command == "score-all":

@@ -1878,3 +1878,31 @@ header.
   as a lead id for the DCF-gap priority.
 * The valuation brief says to name the sum of the parts as the source of the
   headline upside, and to give the DCF as a separate signal.
+
+## Step 7.1: HTML and PDF
+
+`python -m src.cli render T` (or `render-all`) reads only `results/T/memo.md`
+and `facts.json`. It writes `memo.html`, with its charts embedded as PNGs, and
+`memo.pdf`. No data/ folder and no AI call are needed.
+
+**Charts.** Four charts in a 2×2 grid, placed before the Scorecard:
+* revenue and net profit by year;
+* EBITDA and net margin;
+* the DCF range against the price, with LT's sum-of-the-parts value;
+* the pillar scores.
+
+Every plotted value is a fact. Captions and legends print the facts' display
+strings, so a chart can never show a number the text does not. Both
+two-series charts share one axis, since the units match: no dual axes. Colours
+are the dataviz reference palette's first two categorical slots, with its
+text inks. In the valuation chart the bear and bull values sit in the legend,
+not on the band, so they cannot collide when the range is narrow (BEL: ₹67.91
+to ₹137.42 against a ₹409.25 price).
+
+**PDF engine.** PLAN 7.1 names WeasyPrint. On this Windows machine it
+installs, but importing it fails ("no library called cairo-2"), because it
+needs the GTK/Pango libraries. `write_pdf` tries the engines in
+`config/render.yaml` in order: WeasyPrint first, then headless Chrome or Edge
+(`--print-to-pdf`). All 10 PDFs here were printed by the browser, at 6 A4
+pages each. If neither engine works, the HTML is kept and the CLI says why
+there is no PDF.
