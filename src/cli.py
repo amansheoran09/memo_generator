@@ -1,0 +1,444 @@
+"""
+Command line for the data layer, so Step 2 can be checked without the web app.
+
+    python -m src.cli load INFY
+    python -m src.cli load INFY --offline     (use cached prices, no download)
+    python -m src.cli load INFY --no-prices   (financials only)
+    python -m src.cli load-all                (every company in companies.yaml)
+    python -m src.cli validate INFY           (re-run the checks, no network)
+    python -m src.cli show INFY               (print the cleaned table)
+    python -m src.cli metrics INFY            (Step 3 ratios, from the cache)
+    python -m src.cli metrics-all
+
+Add --data-dir to any of them to read from a folder other than ./data
+
+Exit code is 1 if a fatal validation check failed, so this can be used in a
+script.
+"""
+
+import argparse
+import sys
+
+from src import config, fetch, metrics, valuation
+from src.clean import validate_financials
+from src.schema import DataFileError, DataValidationError
+
+
+# Prints the cleaned table as a small text table: one line per financial year.
+def print_table(table):
+    print(f"\n{table.company_name} ({table.ticker})  -  all figures Rs crore")
+    print(f"source: {table.source_file} (downloaded {table.downloaded_on})")
+    header = (f"{'Year':<6}{'Revenue':>12}{'EBITDA':>12}{'Net profit':>12}"
+              f"{'Equity':>12}{'Debt':>10}{'Cash':>10}{'OCF':>12}{'Capex':>10}"
+              f"{'Shares(cr)':>12}")
+    print(header)
+    print("-" * len(header))
+    for row in table.years:
+        capex = "n/a" if row.capex is None else f"{row.capex:,.0f}"
+        print(f"{row.label:<6}{row.revenue:>12,.0f}{row.ebitda:>12,.0f}"
+              f"{row.net_profit:>12,.0f}{row.total_equity:>12,.0f}"
+              f"{row.total_debt:>10,.0f}{row.cash:>10,.0f}"
+              f"{row.operating_cash_flow:>12,.0f}{capex:>10}"
+              f"{row.shares_outstanding:>12,.2f}")
+    for note in table.notes:
+        print(f"note: {note}")
+
+
+# Prints the price snapshot that goes into the memo header, and says so if the
+# newest price we have is older than the limit in assumptions.yaml.
+def print_price(snapshot, assumptions):
+    if snapshot is None:
+        return
+    line = (f"\nprice {snapshot.close:,.2f} on {snapshot.as_of} "
+            f"| market cap Rs {snapshot.market_cap_cr:,.0f} cr")
+    if snapshot.week52_low is not None and snapshot.week52_high is not None:
+        line += f" | 52w {snapshot.week52_low:,.0f}-{snapshot.week52_high:,.0f}"
+    print(line)
+    print(f"source: {snapshot.source}")
+    if fetch.price_is_stale(snapshot, assumptions):
+        print(f"warning: that price is more than "
+              f"{assumptions['price']['max_staleness_days']} days old.")
+
+
+# Runs the whole data layer for one ticker and prints the result.
+# Returns True if the data passed every fatal check.
+def do_load(ticker, offline=False, with_prices=True, data_dir=None):
+    print(f"\n=== {ticker.upper()} ===")
+    try:
+        data = fetch.load_company(ticker, data_dir=data_dir, offline=offline,
+                                  with_prices=with_prices, raise_on_fail=False)
+    except DataFileError as error:
+        print(f"CANNOT LOAD: {error}")
+        if with_prices:
+            print("tip: add --no-prices to check the financials on their own.")
+        return False
+
+    print_table(data.financials)
+    print_price(data.price, config.load_assumptions())
+    print("\nvalidation:")
+    print(data.validation.summary())
+    print(f"cached in: {data.cache_dir}")
+
+    if not data.validation.ok:
+        print("\nNO MEMO: fix the data above first.")
+    return data.validation.ok
+
+
+# Gathers what the beta regression needs: the company's own price history and
+# the index's, both from the cache in offline mode. Returns None if either is
+# unavailable, and the metrics engine then reports beta as not computed rather
+# than guessing one.
+def beta_inputs(ticker, assumptions, data_dir=None, offline=True):
+    settings = assumptions["valuation"]["beta"]
+    years = settings["window_years"]
+    try:
+        company, company_source = fetch.load_price_history(
+            ticker, config.yahoo_symbol(ticker), years, data_dir, offline)
+        index, index_source = fetch.load_index_history(
+            settings["index_symbol"], years, data_dir, offline)
+    except Exception as error:
+        print(f"note: beta not computed ({error})")
+        return None
+
+    return {
+        "company_prices": company,
+        "index_prices": index,
+        "settings": settings,
+        "period": f"{years}y {settings['frequency']} returns",
+        "source": (f"{settings['frequency']} returns over {years} years against "
+                   f"{settings['index_name']} ({settings['index_symbol']}); "
+                   f"company prices via {company_source}, index via {index_source}"),
+    }
+
+
+# The per-year ratios the metrics table shows, in order.
+PER_YEAR_KEYS = ["ebitda_margin", "net_margin", "roe", "roce", "debt_to_equity",
+                 "interest_coverage", "net_debt", "cash_conversion",
+                 "free_cash_flow", "debtor_days", "eps", "historical_pe"]
+
+
+# Prints the metrics: growth first, then a year-by-year grid, then today's
+# valuation. "n/m" means the ratio is not meaningful, and the reason is in
+# metrics.csv.
+def print_metrics(result):
+    print(f"\n{result.company_name} ({result.ticker}) - metrics "
+          f"computed {result.computed_on}")
+
+    print("\ngrowth")
+    for metric in result.metrics:
+        if metric.key.endswith(("_cagr_3y", "_cagr_5y")) or metric.key == "revenue_growth_1y":
+            print(f"  {metric.name:<26}{metric.period:<14}{metric.display:>10}")
+
+    periods = [m.period for m in result.series("roe")]
+    print("\nby year")
+    print(f"  {'':<26}" + "".join(f"{p:>11}" for p in periods))
+    for key in PER_YEAR_KEYS:
+        series = result.series(key)
+        if not series:
+            continue
+        by_period = {m.period: m.display for m in series}
+        print(f"  {series[0].name:<26}"
+              + "".join(f"{by_period.get(p, '-'):>11}" for p in periods))
+
+    valuation = [result.get(k) for k in ("pe", "ev_ebitda", "pb", "dividend_yield")]
+    valuation = [m for m in valuation if m is not None]
+    if valuation:
+        print(f"\nvaluation ({valuation[0].period})")
+        for metric in valuation:
+            print(f"  {metric.name:<26}{metric.display:>10}")
+
+    for note in result.notes:
+        print(f"note: {note}")
+
+
+# Computes and caches the metrics for one company, then prints them.
+def do_metrics(ticker, data_dir=None, offline=True):
+    print(f"\n=== {ticker.upper()} ===")
+    assumptions = config.load_assumptions()
+    try:
+        data = fetch.load_company(ticker, data_dir=data_dir, offline=offline,
+                                  raise_on_fail=True)
+    except DataFileError as error:
+        print(f"CANNOT LOAD: {error}")
+        return False
+    except DataValidationError as error:
+        print(f"NO METRICS: {error}")
+        return False
+
+    result = metrics.compute_all(
+        data.financials, price=data.price,
+        window=assumptions["data"]["window_years"],
+        minority_threshold_share=assumptions["validation"]
+        ["minority_interest_check"]["min_share_of_net_profit"],
+        beta_inputs=beta_inputs(ticker, assumptions, data_dir, offline))
+    print_metrics(result)
+
+    folder = fetch.save_metrics(ticker, result, data_dir)
+    print(f"\ncached in: {folder}")
+    return True
+
+
+# Prints the DCF, the peer comparison and the sensitivity grid.
+def print_valuation(result):
+    base = result.base()
+    low, mid, high = result.fair_value_range()
+    print(f"\n{result.company_name} ({result.ticker}) - valuation "
+          f"{result.computed_on}")
+    if result.current_price:
+        print(f"price {result.current_price:,.2f}")
+    print(f"fair value   bear {low:,.0f}   base {mid:,.0f}   bull {high:,.0f}")
+    upside = result.upside_to_base()
+    if upside is not None:
+        print(f"upside to base case: {upside:+.1%}")
+    print("\nwhat the price implies, against what the company has done")
+    if result.implied_discount_rate:
+        print(f"  cost of equity   market {result.implied_discount_rate:>7.1%}"
+              f"   ours {result.base().discount_rate:>7.1%}"
+              f"   (implied beta {result.implied_beta:.2f} vs {base.beta:.2f})")
+    elif result.implied_rate_note:
+        print(f"  cost of equity   {result.implied_rate_note}")
+    if result.implied_average_growth is not None:
+        print(f"  growth           market {result.implied_average_growth:>7.1%}"
+              f" a year over 10 years, starting at "
+              f"{result.implied_start_growth:.1%}")
+        print(f"                   actual {result.historical_growth:>7.1%}"
+              f" over {result.historical_growth_period}")
+    elif result.implied_growth_note:
+        print(f"  growth           {result.implied_growth_note}")
+    for runway in result.runways:
+        if runway.years is not None:
+            detail = f"{runway.years:.1f} years needed at {runway.growth:.1%}"
+            if runway.note:
+                detail += f" - {runway.note}"
+        else:
+            detail = runway.note or "no answer"
+        print(f"  runway           {runway.label}: {detail}")
+
+    print(f"\nbase case DCF  ({base.beta_source})")
+    if result.riskless_rate is not None:
+        print(f"  riskless rate {result.riskless_rate:.2%} = bond yield less "
+              "India's default spread; see rate_sources in valuation.json")
+    print(f"  discount rate {base.discount_rate:.2%}   terminal growth "
+          f"{base.terminal_growth:.2%}   RONIC {base.ronic:.1%}"
+          f"   reinvestment {base.terminal_reinvestment_rate:.0%}")
+    print(f"  FCF margin {base.fcf_margin:.1%}   EBIT margin "
+          f"{base.ebit_margin:.1%}   tax {base.tax_rate:.1%}")
+    header = (f"  {'yr':>3}{'stage':>10}{'growth':>8}{'revenue':>11}"
+              f"{'NOPAT':>10}{'ROIC':>7}{'reinv':>7}{'FCF':>10}{'PV':>10}")
+    print(header)
+    for p in base.projections:
+        revenue = "-" if p.revenue is None else f"{p.revenue:,.0f}"
+        nopat = "-" if p.nopat is None else f"{p.nopat:,.0f}"
+        roic = "-" if p.roic is None else f"{p.roic:.1%}"
+        reinvest = "-" if p.reinvestment_rate is None else f"{p.reinvestment_rate:.0%}"
+        print(f"  {p.year:>3}{p.stage:>10}{p.growth:>8.1%}{revenue:>11}"
+              f"{nopat:>10}{roic:>7}{reinvest:>7}"
+              f"{p.free_cash_flow:>10,.0f}{p.present_value:>10,.0f}")
+    print(f"  PV explicit   {base.present_value_of_projections:>12,.0f}")
+    print(f"  PV fade       {base.present_value_of_fade:>12,.0f}")
+    print(f"  PV of terminal{base.present_value_of_terminal:>12,.0f}"
+          f"   ({base.terminal_share:.0%} of value)")
+    print(f"  enterprise    {base.enterprise_value:>12,.0f}")
+    print(f"  less net debt {base.net_debt:>12,.0f}")
+    print(f"  less minority {base.minority_interest:>12,.0f}")
+    print(f"  equity value  {base.equity_value:>12,.0f}"
+          f"  / {base.shares_outstanding:,.2f} cr shares"
+          f"  = {base.fair_value_per_share:,.2f} a share")
+
+    if result.peers:
+        peers = result.peers
+        print("\npeers")
+        for peer in peers.peers:
+            pe = "n/a" if peer.pe is None else f"{peer.pe:.1f}x"
+            ev = "n/a" if peer.ev_ebitda is None else f"{peer.ev_ebitda:.1f}x"
+            print(f"  {peer.ticker:<12}{peer.period:<7}P/E {pe:>8}"
+                  f"   EV/EBITDA {ev:>8}")
+        own_pe = "n/a" if peers.own_pe is None else f"{peers.own_pe:.1f}x"
+        median = "n/a" if peers.median_pe is None else f"{peers.median_pe:.1f}x"
+        own_avg = ("n/a" if peers.own_average_pe is None
+                   else f"{peers.own_average_pe:.1f}x")
+        print(f"  {'this company':<12}{'':<7}P/E {own_pe:>8}"
+              f"   peer median {median}   own 5y average {own_avg}")
+        if peers.implied_value_from_pe:
+            print(f"  implied by peer P/E:       "
+                  f"{peers.implied_value_from_pe:,.0f} a share")
+        if peers.implied_value_from_ev_ebitda:
+            print(f"  implied by peer EV/EBITDA: "
+                  f"{peers.implied_value_from_ev_ebitda:,.0f} a share")
+        for note in peers.notes:
+            print(f"  note: {note}")
+
+    if result.sensitivity:
+        grid = result.sensitivity
+        print("\nfair value per share by discount rate and terminal growth")
+        print("  " + " " * 8 + "".join(f"{g:>9.1%}" for g in grid.terminal_growths))
+        for rate, row in zip(grid.discount_rates, grid.values):
+            cells = "".join("        -" if v is None else f"{v:>9,.0f}"
+                            for v in row)
+            print(f"  {rate:>7.1%}{cells}")
+
+    for note in result.notes + base.notes:
+        print(f"note: {note}")
+
+
+# Values one company and caches the result.
+def do_valuation(ticker, data_dir=None, offline=True, with_peers=True):
+    print(f"\n=== {ticker.upper()} ===")
+    assumptions = config.load_assumptions()
+    try:
+        data = fetch.load_company(ticker, data_dir=data_dir, offline=offline,
+                                  raise_on_fail=True)
+        result = metrics.compute_all(
+            data.financials, price=data.price,
+            window=assumptions["data"]["window_years"],
+            minority_threshold_share=assumptions["validation"]
+            ["minority_interest_check"]["min_share_of_net_profit"],
+            beta_inputs=beta_inputs(ticker, assumptions, data_dir, offline))
+        valued = valuation.value_company(
+            data.financials, result, assumptions, price=data.price,
+            data_dir=data_dir, offline=offline, with_peers=with_peers)
+    except DataFileError as error:
+        print(f"CANNOT VALUE: {error}")
+        return False
+    except DataValidationError as error:
+        print(f"NO VALUATION: {error}")
+        return False
+
+    print_valuation(valued)
+    # Save the metrics this valuation was built from as well, so metrics.json
+    # and valuation.json can never be out of step with each other.
+    fetch.save_metrics(ticker, result, data_dir)
+    folder = fetch.save_valuation(ticker, valued, data_dir)
+    print(f"\ncached in: {folder}")
+    return True
+
+
+# Re-runs the checks on the downloaded file, without touching the network.
+def do_validate(ticker, data_dir=None):
+    print(f"\n=== {ticker.upper()} ===")
+    try:
+        table = fetch.load_financials(ticker, data_dir=data_dir)
+    except DataFileError as error:
+        print(f"CANNOT LOAD: {error}")
+        return False
+    report = validate_financials(table, config.load_assumptions())
+    print(report.summary())
+    return report.ok
+
+
+# Prints the cleaned table for a ticker, with no validation or prices.
+def do_show(ticker, data_dir=None):
+    try:
+        print_table(fetch.load_financials(ticker, data_dir=data_dir))
+        return True
+    except DataFileError as error:
+        print(f"CANNOT LOAD: {error}")
+        return False
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Investment memo data layer")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    # Every command can point at a different data folder; the default is the
+    # project's own data/ directory.
+    def add_data_dir(sub_parser):
+        sub_parser.add_argument("--data-dir", default=None,
+                                help="use this folder instead of ./data")
+
+    load = sub.add_parser("load", help="parse, validate, price and cache one company")
+    load.add_argument("ticker")
+    load.add_argument("--offline", action="store_true",
+                      help="use cached prices instead of downloading")
+    load.add_argument("--no-prices", action="store_true",
+                      help="skip prices altogether")
+    add_data_dir(load)
+
+    load_all = sub.add_parser("load-all", help="do the same for every company in config")
+    load_all.add_argument("--offline", action="store_true")
+    load_all.add_argument("--no-prices", action="store_true")
+    add_data_dir(load_all)
+
+    check = sub.add_parser("validate", help="re-run the checks on the download")
+    check.add_argument("ticker")
+    add_data_dir(check)
+
+    show = sub.add_parser("show", help="print the cleaned table")
+    show.add_argument("ticker")
+    add_data_dir(show)
+
+    metric_cmd = sub.add_parser("metrics", help="compute and cache the ratios")
+    metric_cmd.add_argument("ticker")
+    metric_cmd.add_argument("--live-prices", action="store_true",
+                            help="download prices instead of using the cache")
+    add_data_dir(metric_cmd)
+
+    metrics_all = sub.add_parser("metrics-all",
+                                 help="ratios for every company in config")
+    metrics_all.add_argument("--live-prices", action="store_true")
+    add_data_dir(metrics_all)
+
+    value_cmd = sub.add_parser("value", help="DCF, peers and sensitivity")
+    value_cmd.add_argument("ticker")
+    value_cmd.add_argument("--live-prices", action="store_true")
+    value_cmd.add_argument("--no-peers", action="store_true",
+                           help="skip the peer comparison")
+    add_data_dir(value_cmd)
+
+    value_all = sub.add_parser("value-all",
+                               help="value every company in config")
+    value_all.add_argument("--live-prices", action="store_true")
+    value_all.add_argument("--no-peers", action="store_true")
+    add_data_dir(value_all)
+
+    args = parser.parse_args(argv)
+
+    if args.command == "load":
+        ok = do_load(args.ticker, args.offline, not args.no_prices, args.data_dir)
+    elif args.command == "load-all":
+        tickers = list(config.load_companies().keys())
+        if not tickers:
+            print("No companies in config/companies.yaml yet.")
+            return 1
+        results = {t: do_load(t, args.offline, not args.no_prices, args.data_dir)
+                   for t in tickers}
+        print("\n=== summary ===")
+        for ticker, passed in results.items():
+            print(f"{ticker:<12}{'OK' if passed else 'FAILED'}")
+        ok = all(results.values())
+    elif args.command == "validate":
+        ok = do_validate(args.ticker, args.data_dir)
+    elif args.command == "metrics":
+        ok = do_metrics(args.ticker, args.data_dir, not args.live_prices)
+    elif args.command == "metrics-all":
+        tickers = list(config.load_companies().keys())
+        results = {t: do_metrics(t, args.data_dir, not args.live_prices)
+                   for t in tickers}
+        print("\n=== summary ===")
+        for ticker, passed in results.items():
+            print(f"{ticker:<12}{'OK' if passed else 'FAILED'}")
+        ok = all(results.values())
+    elif args.command == "value":
+        ok = do_valuation(args.ticker, args.data_dir, not args.live_prices,
+                          not args.no_peers)
+    elif args.command == "value-all":
+        tickers = list(config.load_companies().keys())
+        results = {t: do_valuation(t, args.data_dir, not args.live_prices,
+                                   not args.no_peers)
+                   for t in tickers}
+        print("\n=== summary ===")
+        for ticker, passed in results.items():
+            print(f"{ticker:<12}{'OK' if passed else 'FAILED'}")
+        ok = all(results.values())
+    else:
+        ok = do_show(args.ticker, args.data_dir)
+
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except DataValidationError as error:
+        print(error)
+        sys.exit(1)

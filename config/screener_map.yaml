@@ -1,0 +1,178 @@
+# Where each of our standard fields lives inside the Screener.in
+# "Export to Excel" file. Nothing about the file layout is written in Python
+# code - it all comes from here, so a change in the export only needs an edit
+# to this file.
+
+# The sheet that holds the 10-year numbers. First name that exists is used.
+sheet_names:
+  - "Data Sheet"
+  - "Data sheet"
+  - "DataSheet"
+
+# Section headings, as they appear in the label column of the Data Sheet.
+section_headings:
+  profit_loss:
+    - "PROFIT & LOSS"
+    - "PROFIT AND LOSS"
+  quarters:
+    - "Quarters"
+  balance_sheet:
+    - "BALANCE SHEET"
+  cash_flow:
+    - "CASH FLOW:"
+    - "CASH FLOW"
+  derived:
+    - "DERIVED:"
+    - "DERIVED"
+
+# The row inside each section that carries the year-end dates.
+date_row_labels:
+  - "Report Date"
+  - "Report date"
+
+# The DERIVED block has no "Report Date" row of its own. The Data Sheet is one
+# grid - every section's year columns line up - so a section without dates
+# borrows them from this one.
+fallback_date_section: profit_loss
+
+# The company name sits above the first section as a label/value pair:
+#   COMPANY NAME | INFOSYS LTD
+company_name_labels:
+  - "COMPANY NAME"
+  - "Company Name"
+
+# Indian financial year ends in March, so 31-Mar-2026 is FY26.
+fiscal_year_end_month: 3
+
+# Rows where an empty cell means nil, not unknown. A debt-free company has no
+# Borrowings and no Interest row values at all, and a services company holds no
+# Inventory; Screener leaves those cells blank rather than writing 0. Reading
+# them as zero keeps the year instead of dropping it.
+#
+# This applies only when the row EXISTS in the file. A row that is missing
+# altogether still fails loudly, because that means the export changed shape.
+blank_is_zero:
+  - interest
+  - total_debt
+  - inventory
+  - capital_work_in_progress
+  - dividend_amount
+
+# Rows read straight out of the file.
+# section = which section to look in, labels = spellings to try, in order.
+direct_fields:
+  revenue:
+    section: profit_loss
+    labels: ["Sales", "Net Sales", "Revenue", "Total Revenue"]
+  operating_profit:           # absent from most exports; used if present
+    section: profit_loss
+    labels: ["Operating Profit", "EBITDA"]
+  other_income:
+    section: profit_loss
+    labels: ["Other Income"]
+  depreciation:
+    section: profit_loss
+    labels: ["Depreciation", "Depreciation & Amortisation"]
+  interest:
+    section: profit_loss
+    labels: ["Interest", "Finance Cost", "Finance Costs"]
+  pbt:
+    section: profit_loss
+    labels: ["Profit before tax", "Profit Before Tax", "PBT"]
+  tax:
+    section: profit_loss
+    labels: ["Tax", "Tax Expense"]
+  net_profit:
+    section: profit_loss
+    labels: ["Net profit", "Net Profit", "PAT"]
+  dividend_amount:
+    section: profit_loss
+    labels: ["Dividend Amount", "Dividend"]
+  equity_share_capital:
+    section: balance_sheet
+    labels: ["Equity Share Capital", "Share Capital"]
+  reserves:
+    section: balance_sheet
+    labels: ["Reserves", "Reserves and Surplus"]
+  total_debt:
+    section: balance_sheet
+    labels: ["Borrowings", "Total Borrowings", "Debt"]
+  net_block:
+    section: balance_sheet
+    labels: ["Net Block", "Fixed Assets"]
+  capital_work_in_progress:
+    section: balance_sheet
+    labels: ["Capital Work in Progress", "Capital Work In Progress", "CWIP"]
+  debtors:
+    section: balance_sheet
+    labels: ["Receivables", "Debtors", "Trade Receivables"]
+  inventory:
+    section: balance_sheet
+    labels: ["Inventory", "Inventories"]
+  investments:                # one undifferentiated row: treasury and
+    section: balance_sheet    # strategic stakes together, so it is never
+    labels: ["Investments"]   # counted as cash without a manual split
+  cash:
+    section: balance_sheet
+    labels: ["Cash & Bank", "Cash and Bank", "Cash & Equivalents"]
+  share_count_raw:
+    section: balance_sheet
+    labels: ["No. of Equity Shares", "No of Equity Shares"]
+  face_value:
+    section: balance_sheet
+    labels: ["Face value", "Face Value"]
+  operating_cash_flow:
+    section: cash_flow
+    labels: ["Cash from Operating Activity", "Cash From Operating Activity"]
+  investing_cash_flow:
+    section: cash_flow
+    labels: ["Cash from Investing Activity", "Cash From Investing Activity"]
+  capex_reported:             # most exports do not have it; then capex is derived
+    section: cash_flow
+    labels: ["Fixed assets purchased", "Capital Expenditure", "Capex"]
+  adjusted_shares:
+    section: derived
+    labels: ["Adjusted Equity Shares in Cr"]
+  year_end_price:             # the PRICE: row, Rs per share at each year end
+    section: cash_flow
+    labels: ["PRICE:", "PRICE", "Price"]
+
+# Operating expenses, which give EBITDA:
+#     EBITDA = Sales - (sum of `labels`) + (sum of `subtract_labels`)
+# A blank cell in a row that exists is read as nil - a services company has no
+# raw material cost - but a year with no expense rows at all gets no EBITDA
+# rather than having it set equal to Sales.
+expense_fields:
+  section: profit_loss
+  labels:
+    - "Raw Material Cost"
+    - "Power and Fuel"
+    - "Other Mfr. Exp"
+    - "Employee Cost"
+    - "Selling and admin"
+    - "Other Expenses"
+  # Subtracted, not added. The row holds the INCREASE in inventory over the
+  # year, and goods produced but not yet sold are not a cost of this year's
+  # sales, so the figure reduces operating expenses.
+  #
+  # Checked against all ten companies: subtracting reconciles EBITDA to
+  # reported PBT to 0.0% in all 40 manufacturer-years tested, while adding is
+  # out by up to 31.8% (Cipla FY22). The two IT companies have no inventory
+  # row at all, which is why Infosys alone never showed the error.
+  subtract_labels:
+    - "Change in Inventory"
+
+# If any of these rows is missing from the file we refuse to build a table.
+required_fields:
+  - revenue
+  - depreciation
+  - interest
+  - pbt
+  - tax
+  - net_profit
+  - equity_share_capital
+  - reserves
+  - total_debt
+  - cash
+  - operating_cash_flow
+  - debtors
