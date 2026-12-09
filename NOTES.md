@@ -1593,3 +1593,47 @@ Things deliberately left for a second version, each with the reason:
   treatment.** Maruti's ROE stays on the standard method for comparability.
   The limitation is in `data_caveats.yaml`, so it prints in Maruti's memo.
 * From PLAN: learned scorecard weights, banks and NBFCs, and quarterly PDFs.
+
+## Step 6.1: the facts file
+
+`src/facts.py`, run with `python -m src.cli facts INFY`. It writes
+`data/<TICKER>/clean/facts.json`. The inputs come from `cli.analyse()`, which
+runs Steps 2–5 in one call; `score` and `score-all` use the same function, and
+their output was checked to be unchanged by the refactor.
+
+**Layout.**
+* `locked`: the header, verdict and fair value, which code fills into the
+  memo and the AI never writes (6.5).
+* `facts`: `{id: {value, unit, label, period, source, formula, note}}`.
+* `numbers`: the flat `{id: value}` map the number checker reads.
+* `text`: facts that are words, such as flag sentences, caveats, the verdict
+  reason and data warnings.
+* `must_mention`: the high-severity red flags (6.2).
+
+**Ids.**
+* Per-year facts are `<key>_<fy>`, e.g. `roe_fy26`, `revenue_fy26`.
+* Growth rates, today's multiples and model outputs use a bare key, e.g.
+  `revenue_cagr_5y`, `pe`, `pe_clean`, `fair_value_base`, `g_implied`,
+  `score_valuation`, with the period kept inside the entry.
+* A duplicate id raises, so one citation can never point at two numbers.
+
+**Units are what the memo prints.** Fractions held elsewhere are stored here
+as percentages: an upside of 0.1406 is stored as 14.06 with unit "%", and so
+are the discount rate, the premium to peers and the flag rises. The narrative
+will write "14%", and the number checker needs to find 14, not 0.14.
+
+**A value that could not be computed is not a fact.** It goes in as text
+(`<id>_nm`) with the reason, so the narrative can say "n/m" and why, but has
+no number to cite.
+
+**No local paths leave the machine.** The facts file goes to an outside AI
+service, so every source, note and text string is passed through
+`without_paths`. A file keeps its name ("TCS.xlsx"); a folder becomes
+"<data folder>". The project and home folders are matched as whole strings,
+because they contain spaces.
+
+**Known issue for the number checker (6.3), not yet built.** PLAN's regex
+will also pick up years and period labels ("FY26", "2026"), the "5" in
+"5-year", and so on. These are not in `numbers`, so they would fail the
+check. To be settled when the checker is built: either whitelist period
+tokens, or add the periods to the allowed numbers.

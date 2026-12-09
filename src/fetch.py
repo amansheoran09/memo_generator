@@ -474,6 +474,16 @@ def save_scorecard(ticker, card, data_dir=None):
     return folder
 
 
+# Writes the Step 6 facts file, a plain dict, as facts.json.
+def save_facts(ticker, facts, data_dir=None):
+    folder = clean_dir(ticker, data_dir)
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / "facts.json"
+    path.write_text(json.dumps(facts, indent=2, ensure_ascii=False),
+                    encoding="utf-8")
+    return path
+
+
 # ---------------------------------------------------------------------------
 # One call that does the whole data layer for one company
 # ---------------------------------------------------------------------------

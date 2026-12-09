@@ -13,6 +13,7 @@ Command line for the data layer, so Step 2 can be checked without the web app.
     python -m src.cli sotp LT --live-prices --show-unreconciled
     python -m src.cli score INFY              (Step 5 flags, scorecard, verdict)
     python -m src.cli score-all [--details]   (the verdict table for all ten)
+    python -m src.cli facts INFY              (Step 6 facts file, facts.json)
 
 Add --data-dir to any of them to read from a folder other than ./data
 
@@ -483,16 +484,16 @@ def do_sotp(ticker, data_dir=None, offline=True, include_unreconciled=False):
 # the SOTP base case at the headline holding discount, as upside to the price -
 # and the core (standalone, ex-investments) metric set the quality, balance
 # sheet and red-flag pillars are scored on.
-# Returns (upside, source, core metric set); upside is None with the reason in
-# `source` when there is no usable SOTP, and all three are None for a company
-# with no sum of the parts.
+# Returns (upside, source, core metric set, SumOfTheParts); upside is None with
+# the reason in `source` when there is no usable SOTP, and all four are None
+# for a company with no sum of the parts.
 def sotp_upside(ticker, data, metric_set, assumptions, data_dir=None,
                 offline=True):
     from src import sotp
 
     manual = config.manual_figures_for(ticker) or {}
     if "sum_of_the_parts" not in manual:
-        return None, None, None
+        return None, None, None, None
     try:
         standalone = fetch.load_financials(ticker, data_dir,
                                            subfolder="standalone")
@@ -504,16 +505,16 @@ def sotp_upside(ticker, data, metric_set, assumptions, data_dir=None,
                          if beta and beta.value is not None else None),
             data_dir=data_dir, offline=offline)
     except DataFileError as error:
-        return None, f"sum of the parts unavailable: {error}", None
+        return None, f"sum of the parts unavailable: {error}", None, None
     core = sotp.core_metric_set(standalone, result, assumptions)
     if result.per_share is None or not data.price:
         return None, (f"sum of the parts withheld: "
-                      f"{result.per_share_withheld_reason}"), core
+                      f"{result.per_share_withheld_reason}"), core, result
     key = f"{result.holding_company_discount:.0%}"
     value = result.per_share["base"][key]
     return (value / data.price.close - 1.0,
             f"sum of the parts, base case at the {key} holding discount "
-            f"(ASSUMPTION): {value:,.0f} a share", core)
+            f"(ASSUMPTION): {value:,.0f} a share", core, result)
 
 
 # Prints one scorecard: flags, then each pillar with every item's band, then
@@ -564,34 +565,30 @@ def print_scorecard(card):
         print(f"note: {note}")
 
 
-# Scores one company (Step 5) from the cache and saves scorecard.json.
-# Returns the scorecard, or None if the company could not be valued.
-def do_score(ticker, data_dir=None, offline=True, quiet=False):
+# Runs Steps 2 to 5 for one company from the cache and returns everything
+# they produce, as a dict: data, metrics, valuation, scorecard, sotp (or None),
+# core (the core metric set, or None), assumptions. Raises DataFileError or
+# DataValidationError when the company cannot be analysed.
+def analyse(ticker, data_dir=None, offline=True):
     from src import scorecard
 
-    if not quiet:
-        print(f"\n=== {ticker.upper()} ===")
     assumptions = config.load_assumptions()
-    try:
-        data = fetch.load_company(ticker, data_dir=data_dir, offline=offline,
-                                  raise_on_fail=True)
-        metric_set = metrics.compute_all(
-            data.financials, price=data.price,
-            window=assumptions["data"]["window_years"],
-            minority_threshold_share=assumptions["validation"]
-            ["minority_interest_check"]["min_share_of_net_profit"],
-            beta_inputs=beta_inputs(ticker, assumptions, data_dir, offline))
-        valued = valuation.value_company(
-            data.financials, metric_set, assumptions, price=data.price,
-            data_dir=data_dir, offline=offline)
-    except (DataFileError, DataValidationError) as error:
-        print(f"CANNOT SCORE {ticker}: {error}")
-        return None
+    data = fetch.load_company(ticker, data_dir=data_dir, offline=offline,
+                              raise_on_fail=True)
+    metric_set = metrics.compute_all(
+        data.financials, price=data.price,
+        window=assumptions["data"]["window_years"],
+        minority_threshold_share=assumptions["validation"]
+        ["minority_interest_check"]["min_share_of_net_profit"],
+        beta_inputs=beta_inputs(ticker, assumptions, data_dir, offline))
+    valued = valuation.value_company(
+        data.financials, metric_set, assumptions, price=data.price,
+        data_dir=data_dir, offline=offline)
 
     abnormal = any(c.name == "growth_base_year_is_normal" and not c.passed
                    for c in data.validation.checks)
-    upside, source, core = sotp_upside(ticker, data, metric_set, assumptions,
-                                       data_dir, offline)
+    upside, source, core, sotp_result = sotp_upside(
+        ticker, data, metric_set, assumptions, data_dir, offline)
     if upside is None and source:
         print(f"note: {source}; the consolidated DCF is used instead")
     card = scorecard.build_scorecard(
@@ -599,10 +596,47 @@ def do_score(ticker, data_dir=None, offline=True, quiet=False):
         upside_source=source, fundamentals=core,
         fundamentals_label=("the core (standalone, ex-investments) figures, not "
                             "consolidated" if core is not None else None))
+    return {"data": data, "metrics": metric_set, "valuation": valued,
+            "scorecard": card, "sotp": sotp_result, "core": core,
+            "assumptions": assumptions}
+
+
+# Scores one company (Step 5) from the cache and saves scorecard.json.
+# Returns the scorecard, or None if the company could not be valued.
+def do_score(ticker, data_dir=None, offline=True, quiet=False):
+    if not quiet:
+        print(f"\n=== {ticker.upper()} ===")
+    try:
+        card = analyse(ticker, data_dir, offline)["scorecard"]
+    except (DataFileError, DataValidationError) as error:
+        print(f"CANNOT SCORE {ticker}: {error}")
+        return None
     if not quiet:
         print_scorecard(card)
     fetch.save_scorecard(ticker, card, data_dir)
     return card
+
+
+# Builds and saves the Step 6 facts file for one company, and prints how many
+# facts it holds and where it went. Returns the path, or None.
+def do_facts(ticker, data_dir=None, offline=True):
+    from src import facts
+
+    print(f"\n=== {ticker.upper()} facts ===")
+    try:
+        bundle = analyse(ticker, data_dir, offline)
+    except (DataFileError, DataValidationError) as error:
+        print(f"CANNOT BUILD FACTS: {error}")
+        return None
+    sheet = facts.build_facts(bundle)
+    path = fetch.save_facts(ticker, sheet, data_dir)
+    locked = sheet["locked"]
+    print(f"{len(sheet['numbers'])} numeric facts, {len(sheet['text'])} text "
+          f"facts, {len(sheet['must_mention'])} high-severity flags to mention")
+    print(f"locked: {locked['verdict']}, fair value {locked['fair_value_base']:,.0f}"
+          f" against {locked['price']:,.2f}")
+    print(f"saved: {path}")
+    return path
 
 
 # One line per company: each pillar's score, the overall, the verdict and why.
@@ -731,6 +765,11 @@ def main(argv=None):
                            help="print every scorecard in full, not just the table")
     add_data_dir(score_all)
 
+    facts_cmd = sub.add_parser("facts", help="build the Step 6 facts file")
+    facts_cmd.add_argument("ticker")
+    facts_cmd.add_argument("--live-prices", action="store_true")
+    add_data_dir(facts_cmd)
+
     args = parser.parse_args(argv)
 
     if args.command == "load":
@@ -773,6 +812,8 @@ def main(argv=None):
     elif args.command == "sotp":
         ok = do_sotp(args.ticker, args.data_dir, not args.live_prices,
                      args.show_unreconciled)
+    elif args.command == "facts":
+        ok = do_facts(args.ticker, args.data_dir, not args.live_prices) is not None
     elif args.command == "score":
         ok = do_score(args.ticker, args.data_dir, not args.live_prices) is not None
     elif args.command == "score-all":
