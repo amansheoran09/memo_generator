@@ -109,7 +109,7 @@ answer in [comparison/](comparison/report_infy.md):
 python -m venv .venv
 .venv\Scripts\activate                 # Windows; source .venv/bin/activate elsewhere
 pip install -r requirements.txt
-python -m pytest -q                    # 499 tests, no network, no company data needed
+python -m pytest -q                    # 500 tests, no network, no company data needed
 ```
 
 **Browse the finished memos (no data or key needed):**
@@ -199,7 +199,7 @@ templates/   the memo's HTML template
 answers/     the narrative drafts, one file per section and attempt
 results/     per company: memo.md/.html/.pdf, facts.json, checks.json, log.jsonl
 comparison/  chatbot prompt, pasted answer and report
-tests/       pytest: formulas, rules, checkers, rendering, app (499 tests)
+tests/       pytest: formulas, rules, checkers, rendering, app (500 tests)
 app.py       the Streamlit app
 ```
 
