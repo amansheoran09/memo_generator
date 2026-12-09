@@ -1,180 +1,207 @@
 # Investment Memo Generator
 
-Type an Indian listed company's ticker, get a 2–3 page investment memo in under
-a minute. Every number in the memo is computed in Python and traceable to its
-source; the AI model only writes the prose around those numbers.
+An investment memo for an Indian listed company, in which **every number is
+computed in Python and checked before it reaches the page**. The AI writes
+only the prose around those numbers. A checker rejects any sentence that
+quotes a number it cannot trace to a fact, or that changes the verdict.
 
-See `PLAN.md` for the full build plan and `NOTES.md` for the design decisions.
+Ten companies are done: INFY, TCS, HINDUNILVR, NESTLEIND, MARUTI, EICHERMOT,
+SUNPHARMA, CIPLA, LT and BEL. Each has a memo in Markdown, HTML and PDF in
+[results/](results/), and a Streamlit app lets you browse them and move the
+valuation assumptions.
 
-**Status:** memos for all 10 companies are in `results/`, with 0
-unverified numbers. Narrative drafted by Claude via the answers interface and
-verified by the same checkers; the direct API path is implemented and tested,
-and needs an API key with credit.
+> **Status.** All 10 memos are generated with **0 unverified numbers** (482
+> checked). Narrative drafted by Claude via the answers interface and
+> verified by the same checkers; the direct API path is implemented and
+> tested, and needs an API key with credit.
+
+See [PLAN.md](PLAN.md) for the build plan, [NOTES.md](NOTES.md) for every
+design decision and [PROBLEMS.md](PROBLEMS.md) for the bugs found on the way.
 
 ---
 
-## Setup
+## Pipeline
+
+```
+Screener.in export ─► load + validate ─► metrics ─► valuation ─► scorecard ─► facts.json
+   (data/T/raw)        4 blocking checks   ratios     DCF, peers,   red flags,    every number,
+                                           with       reverse DCF,  4 pillars,    its display
+                                           formulas   sum of parts  verdict rule  string, source
+                                                                                       │
+        memo.md ◄── checkers ◄── AI prose, one section at a time ◄────────────────────┘
+          │        (numbers, citations, verdict lock, words; 2 retries, then a template)
+          ├─► memo.html + memo.pdf (charts)        python -m src.cli render T
+          └─► Streamlit app (cached results)       streamlit run app.py
+```
+
+## Why the numbers can be trusted
+
+1. **Code computes, the AI only writes.** Ratios, the DCF, the scorecard and
+   the verdict are Python, with a plain-English formula above every function.
+   The AI gets a list of facts with ids and display strings, such as
+   `revenue_fy26 | Revenue | FY26 | ₹1,78,650 cr`, and must cite one for
+   every number it writes: `₹1,78,650 cr [revenue_fy26]`.
+2. **Every number is checked.**
+   * The number has to equal the cited fact at the precision written, in a
+     fitting unit.
+   * The cited id has to be one the section was given.
+   * There are at most two numbers per sentence, and no scores in prose.
+   * A failing section is retried twice with the problems listed. It then
+     falls back to a template built from the facts, so nothing unverified is
+     ever printed.
+3. **The verdict is locked.** The header (price, fair value, upside, verdict)
+   and the reason for the verdict are filled in by code. The prose may not
+   use verdict words such as buy, sell or hold.
+4. **Everything is logged.** For every section and attempt, the log keeps
+   the prompt, the raw answer and the checker's findings
+   (`results/T/log.jsonl`, `checks.json`).
+5. **The data is validated first.** No memo is produced unless these hold:
+   * PBT − tax = net profit;
+   * no missing years;
+   * units in ₹ crore;
+   * no sudden 10× jumps.
+
+## Results
+
+| Company | Verdict | Score | Price | DCF base | Upside | Red flags fired | Numbers checked | Unverified |
+|---|---|---:|---:|---:|---|---|---:|---:|
+| INFY | Buy | 8.91/10 | ₹1,221.90 | ₹1,393.67 | 14% | none | 46 | 0 |
+| TCS | Buy | 8.34/10 | ₹2,667.10 | ₹2,440.24 | -9% | Growth slowing | 52 | 0 |
+| HINDUNILVR | Hold | 7.6/10 | ₹2,253.30 | ₹815.77 | -64% | none | 47 | 0 |
+| NESTLEIND | Hold | 7.9/10 | ₹1,306.00 | ₹321.78 | -75% | none | 49 | 0 |
+| MARUTI | Hold | 6.6/10 | ₹13,625.00 | ₹5,809.05 | -57% | none | 48 | 0 |
+| EICHERMOT | Hold | 7.2/10 | ₹8,246.00 | ₹2,161.54 | -74% | none | 47 | 0 |
+| SUNPHARMA | Hold | 7.45/10 | ₹1,920.00 | ₹905.78 | -53% | none | 47 | 0 |
+| CIPLA | Hold | 6.15/10 | ₹1,498.90 | ₹775.28 | -48% | Growth slowing | 49 | 0 |
+| LT | Hold | 7.7/10 | ₹4,155.10 | ₹1,194.00 | -49% (sum of the parts) | none | 46 | 0 |
+| BEL | Hold | 6.9/10 | ₹409.25 | ₹95.78 | -77% | Profit without cash, Receivables piling up | 51 | 0 |
+
+Prices are from 7-9 December 2026.
+* **Sections:** 70 in all. 69 passed on the first draft; one passed on its
+  retry; no fallbacks. Per-section detail is in
+  [results/narrative_summary.md](results/narrative_summary.md).
+* **Verdict rule:** Buy needs an overall score of at least 7.5 *and* a
+  valuation pillar of at least 6.
+* **DCF:** deliberately conservative, and one of four valuation signals. The
+  others are the P/E against its own history, the P/E against peers, and
+  the growth the P/E implies.
+* **TCS:** a Buy despite a DCF value 9% below the price. Its other three
+  valuation signals are favourable: a P/E of 19.6x against its own 27.7x
+  average.
+
+### Against a general chatbot
+
+`python -m src.compare` checks a chatbot's memo, pasted by a person, against
+the facts file. No model is called and no answer is made up. For the INFY
+answer in [comparison/](comparison/report_infy.md):
+* **Verdict:** the chatbot said Hold, against our Buy.
+* **Numbers:** of 139 read, 11 were headline metrics that could be compared.
+  * Revenue and net profit match ours exactly.
+  * Price and market cap are 2% apart: a different closing date.
+  * The fair values are 3% apart.
+  * Free cash flow is 25% higher: it looks like operating cash flow.
+* **Not checked:** 95 numbers were TTM, quarterly or guidance figures, which
+  this project does not hold.
+
+## How to run
 
 ```bash
 python -m venv .venv
-.venv\Scripts\activate            # Windows;  source .venv/bin/activate on Mac/Linux
+.venv\Scripts\activate                 # Windows; source .venv/bin/activate elsewhere
 pip install -r requirements.txt
+python -m pytest -q                    # 499 tests, no network, no company data needed
 ```
 
-## Adding a company
-
-1. On [screener.in](https://www.screener.in), open the company and click
-   **Export to Excel**.
-2. Save the file into `data/<TICKER>/raw/`, e.g. `data/INFY/raw/Infosys.xlsx`.
-   Create the folder if it is not there. Do not edit the file.
-3. Add the company to `config/companies.yaml`.
-
-## Running the data layer
+**Browse the finished memos (no data or key needed):**
 
 ```bash
-python -m src.cli load INFY          # parse, validate, price and cache
-python -m src.cli load INFY --no-prices
-python -m src.cli load INFY --offline     # use cached prices, no download
-python -m src.cli load-all                # every company in companies.yaml
-python -m src.cli validate INFY           # re-run the checks only
-python -m src.cli show INFY               # print the cleaned table
+streamlit run app.py
 ```
 
-## Running the metrics engine
+The app shows the memo with its charts, every fact behind it, the red-flag
+checklist, the checker log and a feedback form. It has PDF and facts-JSON
+downloads. Three sliders (discount rate, terminal growth and growth cap)
+re-run the valuation and verdict locally. They need the local data cache
+described below; the app never calls an AI model.
+
+**Rebuild a company from scratch:**
+
+1. Put Screener.in's *Export to Excel* file in `data/<TICKER>/raw/`.
+2. Add the company to `config/companies.yaml`.
+3. Run:
 
 ```bash
-python -m src.cli metrics INFY            # ratios, from the cached data
-python -m src.cli metrics-all
+python -m src.cli load INFY            # parse, validate, price and cache
+python -m src.cli metrics INFY         # ratios with formulas and inputs
+python -m src.cli value INFY           # DCF (bear/base/bull), peers, reverse DCF
+python -m src.cli score INFY           # red flags, pillars, verdict
+python -m src.cli facts INFY           # the facts file the narrative may use
+python -m src.cli narrate INFY         # AI narrative (needs ANTHROPIC_API_KEY in .env)
+python -m src.cli narrate INFY --answers answers/INFY   # or: reviewed drafts, no API
+python -m src.cli narrate INFY --dry-run                # or: log the prompts only
+python -m src.summary                  # results/ and the summary table
+python -m src.cli render INFY          # memo.html and memo.pdf
 ```
 
-Growth, profitability, balance sheet, cash quality and valuation ratios for
-each of the last 5 years, cached as `metrics.json` and `metrics.csv`. Every
-metric carries its formula, the inputs that produced it and its source, so any
-figure can be checked by hand:
+The API key is read from `.env` (git-ignored) by python-dotenv. It is never
+printed or logged. If the API refuses the key or the account (billing, auth,
+permission), `narrate` stops at the first refusal, leaves the existing memo
+untouched and exits with code 1.
 
-```
-roe_fy26  ROE  31.2%  "Net Profit / Average Equity x 100 (average of FY25 and FY26 equity)"
-          inputs: net_profit=29440.0; average_equity=94335.0
-```
-
-A ratio that is not meaningful shows `n/m` with the reason, never a misleading
-number — a CAGR out of a loss-making year, interest coverage with no interest
-cost, ROE on negative equity.
-
-Some figures are not in the Screener export at all (minority interest,
-exceptional items). Those live in
-[config/manual_figures.yaml](config/manual_figures.yaml), typed in from annual
-reports with a source for each, and the validation report says which ones are
-missing and what that weakens.
-
-`load` prints the 5-year table, the price snapshot and the result of every
-validation check, then caches everything under `data/<TICKER>/clean/`. The exit
-code is 1 if a fatal check failed.
-
-## Running the tests
+**Compare with a chatbot:**
 
 ```bash
-python -m pytest -q
+python -m src.compare prompt INFY                              # the prompt to paste
+python -m src.compare check INFY comparison/chatbot_infy.md    # the report
 ```
 
-The tests build their own fake Screener file, so they need no company data and
-no network connection.
+## Limitations
 
-## What the data layer produces
-
-```
-data/<TICKER>/raw/<your download>.xlsx    what you downloaded
-data/<TICKER>/clean/financials.csv        the cleaned 10-year table
-data/<TICKER>/clean/financials.json       what the later steps read
-data/<TICKER>/clean/prices.csv            daily closes from yfinance
-data/<TICKER>/clean/price_snapshot.json   price, market cap, 52-week range
-data/<TICKER>/clean/validation.json       every check, with its numbers
-data/<TICKER>/clean/manifest.json         source file, SHA-256, dates
-```
-
-One row per financial year, all figures in ₹ crore, with the source and the
-date attached to every row. Anything computed rather than read off the sheet
-(EBITDA, total equity, capex) carries the formula used.
-
-## Validation
-
-No memo is generated unless all four checks pass:
-
-| Check | What it catches |
-| --- | --- |
-| PBT − Tax = Net Profit | Rows read off the wrong line, or an edited file. A steady residual is accepted as minority interest in partly-owned subsidiaries (L&T runs at 15–17% every year) and recorded; a one-off or erratic gap still fails |
-| No missing years | A gap in, or fewer than, the 5 years the memo needs |
-| Units are ₹ crore | Figures in rupees or millions; a share count in the wrong unit |
-| No sudden 10× jumps | Units mistakes dressed up as growth |
-
-Two further checks are warnings — reported, but they do not block the memo,
-because in each case the data may be right and only unusual:
-
-| Warning | What it means |
-| --- | --- |
-| EBITDA + Other Income − Depreciation − Interest ≈ PBT | A gap usually means exceptional items are sitting in the P&L |
-| Derived capex positive and ≤ 3× depreciation | Capex is derived from the change in fixed assets, so anything that moves the asset base without cash being spent looks like capex — leases arriving under Ind AS 116 in FY20, an acquisition (HUL FY21, 43.9×), or a disposal showing up as negative capex (L&T FY26, −₹8,102 cr). Those years' free cash flow is unreliable |
-
-If a check fails, the CLI prints which one, the numbers behind it, and why it
-matters — and refuses to go further. `NOTES.md` explains the tolerances.
-
-## Running the valuation engine
-
-```bash
-python -m src.cli value INFY              # DCF, peers and sensitivity
-python -m src.cli value INFY --no-peers
-python -m src.cli value-all
-```
-
-Three DCF scenarios (bear / base / bull), a peer multiple comparison, and a
-sensitivity grid of fair value across discount rate and terminal growth. Every
-projected year is printed with its growth, revenue, free cash flow, discount
-factor and present value, so the whole DCF can be checked line by line against
-a spreadsheet — and is cached as `dcf_base_case.csv`.
-
-It also runs the DCF backwards: **the discount rate at which the model would
-agree with today's price**, and the beta that implies.
-
-```
-price 2,667.10
-fair value   bear 1,206   base 1,727   bull 2,472
-upside to base case: -35.2%
-the price implies a cost of equity of 10.7% (beta 0.56) against our 13.8%
-```
-
-That line matters more than the fair value, because it turns a conclusion you
-cannot argue with into an assumption you can.
-
-### The valuation assumptions are yours to set
-
-`config/assumptions.yaml` ships with a risk-free rate of 6.8%, an equity risk
-premium of 7.0%, terminal growth of 5% and **no company betas**, so every
-company is discounted at 13.8%. On those settings all ten test companies come
-out overvalued, which says more about the assumptions than the market — see
-`NOTES.md` for the diagnosis. Set the betas and check the two rates before
-treating any fair value as an answer.
-
-## Known data limitations
-
-Some data is right but not comparable — a demerger, a recent listing, a peer
-group of mismatched sizes — and no automated check can catch that. Those are
-recorded per company in [config/data_caveats.yaml](config/data_caveats.yaml)
-and printed in the memo's sources section, for the company **and** for every
-peer it is valued against.
+* **How the narrative was written.** Narrative drafted by Claude via the
+  answers interface and verified by the same checkers; the direct API path
+  is implemented and tested, and needs an API key with credit. The writer
+  knew the checker's rules, so the first-draft pass rate (69 of 70)
+  overstates what an API model would do. The 0-unverified result does not
+  depend on that: the checkers would reject any draft that fails.
+* **The DCF is conservative by design.** It puts 9 of the 10 companies below
+  their price, which is why the verdict reads four valuation signals instead
+  of the DCF alone. The resulting spread is 2 Buy and 8 Hold, with no Avoid.
+* **Company notes are written by hand.** The business descriptions and
+  business risks in `config/company_notes.yaml` were drafted with AI help,
+  for the owner to review. They contain no numbers, and the checker enforces
+  that.
+* **The data cache is not in git.** `data/` holds the Screener exports and is
+  not committed, so on a fresh clone the app's sliders are disabled. The
+  memos, facts and downloads still work.
+* **Not built yet.**
+  * The app is not deployed (PLAN 7.3).
+  * Rated sections are not yet fed back into prompts as examples.
+  * The PLAN 8 benchmark against a hand-written memo, with blind readability
+    ratings, has not been done. Only one chatbot comparison (INFY) exists.
+* **PDF engine.** WeasyPrint needs GTK/Pango, which Windows lacks. These PDFs
+  were printed by headless Chrome, which `render` falls back to
+  automatically.
+* **What the data cannot show.** No automated check can tell that data is
+  right but not comparable: a demerger (HUL's ice cream), a change of
+  financial year (Nestlé India), or a holding structure (L&T). These are
+  recorded in `config/data_caveats.yaml` and printed in each memo's
+  appendix.
 
 ## Project layout
 
 ```
-config/     all assumptions: thresholds, rates, row labels, peers, companies,
-            caveats, and hand-entered figures from annual reports
-src/        fetch (data layer), clean (parse + validate), schema (pydantic),
-            metrics (ratios), valuation (DCF + peers), cli
-tests/      pytest, using a fake Screener file - 186 tests, no network
-data/       cached raw and cleaned data, one folder per company (not in git)
+config/      every assumption: rates, thresholds, scorecard, verdict rule,
+             narrative rules, company notes, render, app and comparison settings
+src/         fetch, clean, metrics, valuation, sotp, scorecard, rules, facts,
+             narrative (prompts + checkers), summary, render, app_support,
+             compare, cli
+templates/   the memo's HTML template
+answers/     the narrative drafts, one file per section and attempt
+results/     per company: memo.md/.html/.pdf, facts.json, checks.json, log.jsonl
+comparison/  chatbot prompt, pasted answer and report
+tests/       pytest: formulas, rules, checkers, rendering, app (499 tests)
+app.py       the Streamlit app
 ```
-
-`PROBLEMS.md` records the bugs found while building this and what each one
-taught — most of them cases where the code ran fine and the numbers were wrong.
 
 ## Disclaimer
 
