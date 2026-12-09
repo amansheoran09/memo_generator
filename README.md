@@ -170,6 +170,18 @@ python -m src.compare check INFY comparison/chatbot_infy.md    # the report
   business risks in `config/company_notes.yaml` were drafted with AI help,
   for the owner to review. They contain no numbers, and the checker enforces
   that.
+* **Free cash flow is understated where capex is derived.** Capex comes
+  from balance-sheet changes (ΔNet Block + ΔCWIP + depreciation), which
+  include leased (Ind AS 116) and acquired assets.
+  * For INFY FY26 the derived ₹7,423 cr is 21.8% of operating cash flow.
+    Infosys's own figures put capex at 7.6% ($306M of $4,039M, FY26 20-F).
+  * So our capex is too high, and that explains most of the free-cash-flow
+    gap with the chatbot. The chatbot's figure (97% of operating cash flow)
+    sits above the company's reported FCF (92%).
+* **Net cash leaves out current investments** for companies whose
+  unclassified investments are under 10% of market cap. For INFY about
+  ₹13,000 cr of treasury investments is not counted, so net cash and the DCF
+  equity value are understated.
 * **The data cache is not in git.** `data/` holds the Screener exports and is
   not committed, so on a fresh clone the app's sliders are disabled. The
   memos, facts and downloads still work.

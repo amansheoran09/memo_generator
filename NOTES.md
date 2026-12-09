@@ -1593,6 +1593,42 @@ Things deliberately left for a second version, each with the reason:
   treatment.** Maruti's ROE stays on the standard method for comparability.
   The limitation is in `data_caveats.yaml`, so it prints in Maruti's memo.
 * From PLAN: learned scorecard weights, banks and NBFCs, and quarterly PDFs.
+* **Derived capex can overstate capital spending, so FCF can be understated.**
+  * How capex is derived: from the balance sheet, as ΔNet Block + ΔCWIP +
+    depreciation, not read from the cash flow statement. Screener's export
+    has no capex row.
+  * What that picks up: right-of-use assets from new leases (Ind AS 116) and
+    assets that arrive with an acquisition, neither of which is cash capex.
+  * INFY FY26 check:
+    * Ours: capex ₹7,423 cr, 21.8% of operating cash flow (₹33,986 cr),
+      giving FCF of ₹26,563 cr.
+    * Infosys's FY26 20-F and results release (IFRS, USD): operating cash
+      flow $4,039M, capex net of disposals $306M, FCF $3,733M. Capex is
+      7.6% of operating cash flow and FCF 92.4% of it.
+  * So our capex is too high, roughly three times the reported share of
+    operating cash flow, and that explains most of the gap with the chatbot.
+  * The chatbot's ₹33,097 cr is 97% of our operating cash flow, above the
+    92% the company reports. It looks closer to operating cash flow than to
+    the company's own FCF.
+  * Leases and acquisitions are the likely cause of the excess, but this was
+    not checked line by line.
+  * v2: read reported capex (purchase of PP&E and intangibles) from the cash
+    flow statement through `manual_figures.yaml` or a fuller data source.
+    Until then, FCF-based figures are conservative.
+* **Net cash leaves out current investments for companies under the 10%
+  investments threshold.**
+  * Screener gives one unsplit "Investments" row, so no investments count as
+    cash unless `manual_figures.yaml` splits them.
+  * A company is flagged only when its unclassified investments exceed 10%
+    of market cap.
+  * INFY's row is ₹21,880 cr at FY26, 4.4% of market cap, so it is neither
+    flagged nor counted. Net cash is cash and bank (₹22,201 cr) less debt
+    (₹9,176 cr), or ₹13,025 cr.
+  * About ₹13,000 cr of current (treasury) investments is not counted. The
+    chatbot's memo puts current investments at ₹13,761 cr on 30 Sep 2026.
+  * This understates net cash and the DCF equity value for INFY and for
+    other cash-rich companies under the threshold.
+  * v2: split investments for every company, not only those above 10%.
 
 ## Step 6.1: the facts file
 
