@@ -26,15 +26,13 @@ returns against the Nifty 50 with the Blume adjustment. INFY's DCF reproduced
 exactly by the user (TV ₹768,489 cr, FV ₹1,146 — note that was before the
 country-risk fix; current FV ₹1,374).
 
-**L&T sum-of-the-parts** — the core DCF and the listed stakes are both built.
-Run with `python -m src.cli sotp LT`. Base case, 20% holding discount,
-investments unsplit, statutory tax: **₹1,808 a share against ₹4,160**, or
-₹1,950 on the OCF − capex sensitivity. The figure is **withheld** by default
-until the three subsidiaries' Screener exports are in: without them a double
-count cannot be ruled out. `--show-unreconciled` prints it, labelled. Details
-in "L&T core DCF" below.
+**L&T sum-of-the-parts** — complete and run on confirmed annual report
+figures. Run with `python -m src.cli sotp LT --live-prices`. Base case, 20%
+holding discount: **₹2,095 a share against ₹4,153 (−49.6%)**, or ₹2,237 on
+the OCF − capex sensitivity. The revenue reconciliation runs, and WARNs: the
+parts fall short by 21.3%, as expected. Details in "L&T core DCF" below.
 
-257 tests pass (9 Dec 2026).
+260 tests pass (9 Dec 2026).
 
 ### Provisional, waiting on confirmation
 
@@ -44,13 +42,20 @@ with PROVISIONAL everywhere it prints:
 | | figure | needs |
 | --- | --- | --- |
 | Maruti treasury investments | ₹59,001 cr of ₹76,838 cr total | FY26 annual report investment note |
-| L&T stakes | LTTS 73.51%, LTF 65.93%, LTIM 68.6% | September 2026 NSE shareholding filings |
 | L&T holding company discount | 20% | it is a judgement, not a fact — kept provisional on purpose |
 | Nabha Power / Hyderabad Metro exclusions | both held for sale | confirmation that both are separate subsidiaries, so out of the standalone P&L |
-| L&T standalone investments split | all three lines null | FY26 standalone annual report investment note |
 
-Confirmed and no longer provisional: L&T's standalone FY26 exceptional items
-(−₹7,121.73 cr = Hyderabad Metro −6,013.00 + Labour Codes −1,108.73).
+Confirmed from the L&T FY26 annual report, standalone statements, and no
+longer provisional (each cited to its page in `manual_figures.yaml`):
+* exceptional items −₹7,121.73 cr, a separate line below EBITDA (p.498);
+* the investments split (pp.496, 525–527, 530);
+* listed holdings as exact share counts (Note 5, p.525);
+* the 25.17% tax rate (Note 44, p.555);
+* the impairment's nil tax effect (Note 44, p.555).
+
+Still open, and printed as a known gap: whether ₹1,399.99 cr of Hyderabad
+Metro sits in assets held for sale (balance sheet p.496). See "Run of 9 Dec,
+on confirmed figures".
 
 Also unverified but not provisional-flagged, because they are rates rather than
 company figures: the ERP's 1 July 2026 Damodaran update, still to be checked
@@ -62,45 +67,38 @@ against the January 2026 figures in use.
    overstated and its EV understated. The check says so on every run.
 2. ~~**The tax effect of L&T's standalone exceptionals is undisclosed.**~~
    Resolved 9 Dec: the core starts from EBIT and is taxed at the statutory
-   25.17%, so neither the exceptionals nor their tax effect enter it. **To
-   confirm:** that L&T has opted for section 115BAA (standalone annual report,
-   tax note).
+   25.17%, confirmed in Note 44 (p.555). Neither the exceptionals nor their
+   tax effect enter the core. The impairment's tax effect is in fact nil (no
+   DTA recognised, ₹1,513.35 cr).
 3. **Peer Screener exports are not downloaded** (20 files). Without them no peer
    median exists for any company, so the fourth Step 5 valuation signal cannot
    score. Infosys currently shows a peer section with TCS only.
 4. **Eight of ten companies remain 48–77% below the market price.** Agreed not
    to tune this further; it is reported, not smoothed.
 
-5. **Labour Codes location**: FY26 EBITDA is *likely clean*, to be confirmed
-   from the annual report P&L (see "Screener nets the standalone exceptional
-   into Other Income").
+5. ~~**Labour Codes location**~~: resolved. The standalone P&L (p.498) shows
+   both exceptional charges on a separate line below "Profit before
+   exceptional items and tax", so FY26 EBITDA is clean.
+6. **Hyderabad Metro remainder.** L&T's equity in it fell from ₹7,412.99 cr
+   (FY25) to nil in Note 5, against an impairment of ₹6,013.00 cr. If the
+   remaining ₹1,399.99 cr is in assets held for sale on the balance sheet
+   (p.496), it goes in `standalone.assets_held_for_sale` and is counted as
+   cash-like, labelled, worth about ₹10 a share. The Screener export cannot
+   show it: held-for-sale assets sit inside its "Other Assets".
+7. **InvITs as treasury.** The ₹6,577.43 cr of InvIT units are counted as cash
+   on your instruction, but shown as their own line. They are market-priced
+   and less liquid than the bonds and bills beside them, and worth ₹48 a share
+   of the result.
 
 ### The exact next step
 
-**Data, from you, for the L&T sum of the parts:**
+**Step 4 is done for L&T.** The one open figure is the Hyderabad Metro
+remainder (open decision 6), a ₹10-a-share question.
 
-1. Screener exports for LTIM, LTTS and LTF into `data/<TICKER>/raw/`. Without
-   them the revenue reconciliation cannot run and the combined value stays
-   withheld. They are also peers, so they serve two purposes.
-2. The three-way investments split from the FY26 standalone annual report, in
-   `standalone.investments_split` in `manual_figures.yaml`.
-
-**Expect a WARN, not a FAIL, once the three exports are in.** Standalone
-₹153,680 cr leaves ₹132,194 cr (46%) of consolidated revenue to the
-subsidiaries. The three listed ones are only part of that, so the parts should
-fall short. The shortfall is then printed as "revenue of unlisted subsidiaries
-and eliminations, not separately valued". Only parts *above* the group by more
-than 5% fail.
-
-**Before trusting the check, look at L&T Finance's export.** It is a lender.
-The reconciliation reads only its revenue row (labels "Sales", "Revenue", …)
-through `read_revenue`, so missing lender rows cannot block it. But if the row
-Screener calls revenue for an NBFC is not what L&T's consolidated accounts
-include for it, the check is comparing different things. That needs a look
-at the real file.
-
-After that: Step 5, with the four-signal valuation pillar agreed further down
-this file.
+Next: **Step 5**, with the four-signal valuation pillar agreed further down
+this file. LTIM and LTTS are now loaded and pass the peer checks, but they are
+not in any group in `peers.yaml`. Adding them to the IT groups is your call.
+Peer exports for the other companies are still missing (open decision 3).
 
 ---
 
@@ -1092,6 +1090,44 @@ case: EV ₹115,630 cr (54% terminal), less net debt ₹5,114 cr. The
 consolidated DCF gave ₹915. The SOTP roughly doubles that and is still 57%
 below the price, with the whole Investments row at zero. That is a named gap,
 not an error.
+
+**Run of 9 Dec, on confirmed figures** (live prices, LT at ₹4,153; all
+three subsidiary exports loaded):
+
+| | core equity (₹cr) | 0% | 20% | 30% |
+| --- | --- | --- | --- | --- |
+| bear | 90,246 | 1,983 | 1,734 | 1,609 |
+| base | 139,902 | 2,344 | **2,095** | 1,970 |
+| bull | 218,511 | 2,916 | 2,666 | 2,541 |
+
+Sensitivity on OCF − capex: ₹2,237. How the base case at 20% is built:
+
+| part | ₹ cr | ₹ a share |
+| --- | --- | --- |
+| core EV (55% terminal) | 115,847 | 842 |
+| + core net cash: treasury 29,169 + cash 7,544 − debt 12,658 | 24,055 | 175 |
+| = core equity | 139,902 | 1,017 |
+| + listed stakes 171,760 x 0.8 | 137,408 | 999 |
+| + unlisted subsidiaries, associates, JVs at book | 10,810 | 79 |
+| **total** | **288,120** | **2,095** |
+
+What moved it from ₹1,808: the treasury line (+₹212 a share) and the
+unlisted line at book (+₹79), against slightly lower subsidiary prices. Each
+stake is now `shares x price`. The implied stakes (73.51%, 65.93%, 68.52%)
+agree with the provisional percentages, which is a cross-check on both.
+
+**Revenue reconciliation: WARN.** Standalone 153,680 + LTTS 10,996 + LTF
+17,914 + LTIM 42,308 = ₹224,897 cr, against consolidated ₹285,874 cr. The
+parts are short by ₹60,977 cr (21.3%): revenue of unlisted subsidiaries and
+eliminations, not separately valued. No double count. L&T Finance's export
+turned out to use Screener's standard template ("Sales" row) and passes the
+full parse; the revenue-only reader stays as a guard.
+
+**Still 50% below the price.** Every remaining choice was made
+conservatively: the EBIT basis over the cash margin, unlisted holdings at
+book, a 20% holding discount, and the 21.3% of group revenue not separately
+valued. The reverse-DCF view of that gap is a Step 5 input, not a reason to
+tune anything here.
 
 ### Adjustments recorded before the core was built
 

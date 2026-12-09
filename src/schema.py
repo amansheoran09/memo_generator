@@ -583,6 +583,9 @@ class InvestmentsSplit(BaseModel):
     unclassified_cr: float = 0.0            # in none of the three: valued at zero
     provisional: bool = True
     sources: dict[str, str] = {}
+    # What each line is made of, from the annual report note: {line: [{name,
+    # value}]}. Treasury lists InvITs separately, being less liquid.
+    components: dict[str, list[dict]] = {}
     gap_note: Optional[str] = None
     notes: list[str] = []
 
@@ -612,6 +615,10 @@ class SumOfTheParts(BaseModel):
     holding_company_discount: float             # the headline one, from config
     holding_discounts_shown: list[float] = []
     investments: InvestmentsSplit
+    # Cash-like, netted off core debt beside treasury, under its own label.
+    held_for_sale_cr: Optional[float] = None
+    held_for_sale_label: Optional[str] = None
+    held_for_sale_source: Optional[str] = None
     excluded_from_core: list[str] = []
     reconciliation: CheckResult
     # fair value per share by scenario, then by holding discount. None when

@@ -7,6 +7,8 @@ All on the fake Screener table from conftest.py, with figures changed by hand
 where a test needs a particular number. No real company data is read.
 """
 
+import copy
+
 import pytest
 
 from src import sotp, valuation
@@ -293,7 +295,76 @@ def test_the_core_uses_the_statutory_tax_rate(fake_table, assumptions):
                                           sector="capital_goods")
     statutory = assumptions["valuation"]["sum_of_the_parts"]["core_tax_rate"]
     assert drivers["tax_rate"] == statutory
-    assert any("TO CONFIRM" in note for note in notes)
+    assert not any("TO CONFIRM" in note for note in notes)
+
+    # While a rate is unconfirmed, every run says so.
+    pending = copy.deepcopy(assumptions)
+    pending["valuation"]["sum_of_the_parts"]["core_tax_rate_to_confirm"] = "x"
+    _, notes, _ = sotp.core_drivers(table, pending, beta=1.0,
+                                    sector="capital_goods")
+    assert any("TO CONFIRM: x" in note for note in notes)
+
+
+# Components must add up to their line: 600 + 400 = 1,000 is accepted and
+# kept; 600 + 300 against 1,000 means one was typed wrongly.
+def test_split_components_must_add_up_to_their_line(fake_table):
+    row = with_latest(fake_table, investments=1000.0).latest()
+    spec = split_spec(row.label, treasury=1000)
+    spec[row.label]["treasury"]["components"] = [
+        {"name": "Bonds", "value": 600.0}, {"name": "InvITs", "value": 400.0}]
+    split = sotp.split_investments(row, spec, 0.02)
+    assert [c["name"] for c in split.components["treasury"]] == ["Bonds", "InvITs"]
+
+    spec[row.label]["treasury"]["components"][1]["value"] = 300.0
+    with pytest.raises(DataFileError, match="components"):
+        sotp.split_investments(row, spec, 0.02)
+
+
+# Assets held for sale are netted off debt beside treasury: 500 - 100 - 150
+# - 80 = 170. Until a figure is supplied, nothing is counted.
+def test_assets_held_for_sale_are_cash_like(fake_table):
+    table = with_latest(fake_table, investments=1000.0, total_debt=500.0,
+                        cash=100.0)
+    split = sotp.split_investments(
+        table.latest(), split_spec(table.latest().label, treasury=150), 0.02)
+    label = table.latest().label
+
+    value, name, source, question = sotp.held_for_sale(
+        {label: {"label": "Metro", "value": 80.0, "source": "BS p.1"}}, label)
+    core = sotp.core_table(table, split, value, source).latest()
+    assert core.net_debt == pytest.approx(170.0)
+    assert "assets held for sale: BS p.1" in core.field_sources["treasury_investments"]
+
+    value, _, _, question = sotp.held_for_sale(
+        {label: {"value": None, "open_question": "is it there?"}}, label)
+    assert value is None and question == "is it there?"
+    with pytest.raises(DataFileError, match="no source"):
+        sotp.held_for_sale({label: {"value": 80.0}}, label)
+
+
+# --------------------------------------------------------------- listed stakes
+
+
+# An exact share count is valued at the price, in Rs crore:
+#   203,169,279 shares x Rs 4,546.80 / 10^7 = Rs 92,377.0 cr
+# and the stake it implies is that over the market cap.
+def test_a_share_count_is_valued_at_the_price(monkeypatch):
+    from src import fetch
+
+    record = {"name": "LTM", "price": 4546.8, "market_cap_cr": 134811.24,
+              "source": "quote"}
+    monkeypatch.setattr(fetch, "load_market_caps",
+                        lambda symbols, *args, **kwargs:
+                        ({s: dict(record) for s in symbols}, {}))
+    manual = {"sum_of_the_parts": {"listed_subsidiaries": [
+        {"ticker": "LTIM", "shares": 203169279, "yahoo_symbol": "LTM.NS"}]}}
+
+    parts, totals, _ = valuation.listed_stakes_value("LT", manual)
+    expected = 203169279 * 4546.8 / 1e7
+    assert parts[0]["stake_value_cr"] == pytest.approx(expected)
+    assert expected == pytest.approx(92377.0, abs=0.1)
+    assert parts[0]["stake"] == pytest.approx(expected / 134811.24)
+    assert totals[0.0] == pytest.approx(expected)
 
 
 # ------------------------------------------------------------- the combination

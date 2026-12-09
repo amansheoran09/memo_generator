@@ -43,6 +43,11 @@ from src.schema import (
     SumOfTheParts,
 )
 
+# How far the components of a split line may be from the line itself: the
+# annual report prints both to two decimals, so anything beyond rounding is a
+# typing error.
+COMPONENT_ROUNDING_CR = 0.5
+
 # The three lines of the investments split, in the order they are printed.
 SPLIT_LINES = {
     "listed_subsidiaries_at_cost": "listed subsidiaries at cost",
@@ -95,7 +100,7 @@ def split_investments(row, split_spec, tolerance):
     spec = (split_spec or {}).get(row.label) or {}
     provisional = bool(spec.get("provisional", True))
 
-    values, sources = {}, {}
+    values, sources, components = {}, {}, {}
     for key, name in SPLIT_LINES.items():
         entry = spec.get(key) or {}
         value = entry.get("value")
@@ -112,6 +117,19 @@ def split_investments(row, split_spec, tolerance):
             source = f"PROVISIONAL - {source}"
         values[key] = float(value)
         sources[key] = source
+
+        # The items a line is made of, printed beneath it. They must add up
+        # to the line, or one of the two was typed wrongly.
+        parts = entry.get("components") or []
+        if parts:
+            added = sum(float(p["value"]) for p in parts)
+            if abs(added - values[key]) > COMPONENT_ROUNDING_CR:
+                raise DataFileError(
+                    f"{row.label} investments split: the components of '{key}' "
+                    f"add up to Rs {added:,.2f} cr, not the Rs "
+                    f"{values[key]:,.2f} cr given for the line.")
+            components[key] = [{"name": p["name"], "value": float(p["value"])}
+                               for p in parts]
 
     classified = sum(v for v in values.values() if v is not None)
     allowed = tolerance * total
@@ -165,6 +183,7 @@ def split_investments(row, split_spec, tolerance):
         unclassified_cr=unclassified,
         provisional=provisional,
         sources=sources,
+        components=components,
         gap_note=gap_note,
         notes=notes,
     )
@@ -282,14 +301,33 @@ def check_revenue_reconciliation(standalone_row, consolidated_row, subsidiaries,
 # ---------------------------------------------------------------------------
 
 
+# Assets held for sale on the parent's balance sheet, counted as cash-like
+# (expected sale proceeds) under their own label. Returns (value, label,
+# source, open question). Value is None until it has been read from the
+# balance sheet; the open question is then printed as a known gap.
+def held_for_sale(spec, label):
+    entry = (spec or {}).get(label) or {}
+    value = entry.get("value")
+    if value is not None and not entry.get("source"):
+        raise DataFileError(f"{label} assets held for sale has a value but no "
+                            "source.")
+    source = entry.get("source")
+    if source and entry.get("provisional"):
+        source = f"PROVISIONAL - {source}"
+    return (None if value is None else float(value),
+            entry.get("label", "assets held for sale"), source,
+            entry.get("open_question"))
+
+
 # The standalone table as the core DCF sees it: the latest year carries the
-# treasury part of the investments split (netted off debt as cash) and a
-# minority interest of zero, because a parent-company statement has none.
+# cash-like items netted off debt - the treasury part of the investments split
+# and any assets held for sale - and a minority interest of zero, because a
+# parent-company statement has none.
 #
 # Refuses a table that already carries `treasury_investments`: on the
 # standalone export that mechanism would net the subsidiary stakes off as cash
 # and count them twice.
-def core_table(table, split):
+def core_table(table, split, held_for_sale_cr=None, held_for_sale_source=None):
     for row in table.years:
         if row.treasury_investments is not None:
             raise DataFileError(
@@ -302,11 +340,17 @@ def core_table(table, split):
     sources = dict(latest.field_sources)
     sources["minority_interest"] = ("standalone (parent-company) statement: "
                                     "there is no minority interest at this level")
+    cash_like = [v for v in (split.treasury_cr, held_for_sale_cr) if v is not None]
+    named = []
     if split.treasury_cr is not None:
-        sources["treasury_investments"] = split.sources["treasury"]
+        named.append(f"treasury: {split.sources['treasury']}")
+    if held_for_sale_cr is not None:
+        named.append(f"assets held for sale: {held_for_sale_source}")
+    if named:
+        sources["treasury_investments"] = "; ".join(named)
     updated = latest.model_copy(update={
         "minority_interest": 0.0,
-        "treasury_investments": split.treasury_cr,
+        "treasury_investments": sum(cash_like) if cash_like else None,
         "field_sources": sources,
     })
     return table.model_copy(update={"years": table.years[:-1] + [updated]})
@@ -349,12 +393,12 @@ def core_drivers(table, assumptions, beta=None, beta_source=None, sector=None,
     # by tax relief on subsidiary dividends, which the core leaves out.
     tax_rate = sotp_settings["core_tax_rate"]
     effective, _ = valuation.effective_tax_rate(table, settings, window)
-    notes.append(f"Core tax rate {tax_rate:.2%}: "
-                 f"{sotp_settings['core_tax_rate_source']}. The parent's "
-                 f"{window}-year effective rate of {effective:.1%} is not used, "
-                 "because tax relief on subsidiary dividends - income the core "
-                 "excludes - depresses it. TO CONFIRM: "
-                 f"{sotp_settings['core_tax_rate_to_confirm']}")
+    tax_note = (f"Core tax rate {tax_rate:.2%}: "
+                f"{sotp_settings['core_tax_rate_source']}. The parent's "
+                f"{window}-year effective rate of {effective:.1%} is not used")
+    if sotp_settings.get("core_tax_rate_to_confirm"):
+        tax_note += f". TO CONFIRM: {sotp_settings['core_tax_rate_to_confirm']}"
+    notes.append(tax_note)
 
     history = [core_roce(row) for row in table.last_n(window)]
     history = [value for value in history if value is not None]
@@ -447,9 +491,13 @@ def value_sum_of_the_parts(standalone, consolidated, assumptions, price=None,
                               standalone_manual.get("investments_split"),
                               sotp_settings["investments_split_tolerance"])
     known_gaps = [split.gap_note] if split.gap_note else []
+    sale_value, sale_label, sale_source, sale_question = held_for_sale(
+        standalone_manual.get("assets_held_for_sale"), latest.label)
+    if sale_value is None and sale_question:
+        known_gaps.append(sale_question)
 
     # 2. The core business.
-    core = core_table(standalone, split)
+    core = core_table(standalone, split, sale_value, sale_source)
     drivers, core_notes, (cash_margin, cash_years) = core_drivers(
         standalone, assumptions, beta, beta_source, config_dir=config_dir)
     scenarios = {name: valuation.run_dcf(core, name, settings, drivers)
@@ -510,8 +558,10 @@ def value_sum_of_the_parts(standalone, consolidated, assumptions, price=None,
             notes.append("UNRECONCILED - shown on request only, because "
                          + " and ".join(withheld))
     if spec.get("provisional"):
-        known_gaps.append(f"Stakes and the {headline:.0%} holding company "
-                          "discount are PROVISIONAL")
+        known_gaps.append("Listed stakes are PROVISIONAL")
+    if spec.get("holding_company_discount_provisional", spec.get("provisional")):
+        known_gaps.append(f"The {headline:.0%} holding company discount is an "
+                          "assumption, not a fact (PROVISIONAL)")
 
     sensitivity = {
         "label": "explicit stage on the historical OCF - capex margin instead "
@@ -540,6 +590,9 @@ def value_sum_of_the_parts(standalone, consolidated, assumptions, price=None,
         holding_company_discount=headline,
         holding_discounts_shown=discounts,
         investments=split,
+        held_for_sale_cr=sale_value,
+        held_for_sale_label=sale_label,
+        held_for_sale_source=sale_source,
         excluded_from_core=excluded,
         reconciliation=reconciliation,
         per_share=per_share,

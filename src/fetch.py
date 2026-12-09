@@ -273,7 +273,8 @@ def download_market_cap(symbol):
         "market_cap_cr": float(market_cap) / 1e7,
         "price": info.get("currentPrice") or info.get("previousClose"),
         "currency": info.get("currency", "INR"),
-        "source": f"Yahoo Finance marketCap for {symbol}",
+        "fetched_on": dt.date.today().isoformat(),
+        "source": f"Yahoo Finance price and marketCap for {symbol}",
     }
 
 

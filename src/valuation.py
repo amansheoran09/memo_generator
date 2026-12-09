@@ -642,9 +642,13 @@ def implied_years_of_growth(table, settings, drivers, price, ticker=None,
 
 
 # Values a company's holdings in its listed subsidiaries at
+#     shares held x the subsidiary's share price / 10^7   (Rs crore)
+# when the exact share count is given (from the parent's investment note),
+# otherwise at
 #     stake x the subsidiary's market cap
 # and applies the holding company discounts asked for, because the market
-# rarely pays full value for a stake held through a parent.
+# rarely pays full value for a stake held through a parent. The share count is
+# the better input: it needs no estimate of the subsidiary's total shares.
 #
 # This is the half of a sum-of-the-parts that needs no modelling: the market's
 # own price for each subsidiary is the right input, and nothing here is our
@@ -664,40 +668,67 @@ def listed_stakes_value(ticker, manual, data_dir=None, offline=False,
 
     if spec.get("provisional"):
         notes.append(f"PROVISIONAL stakes - {spec.get('source', 'no source')}")
+    else:
+        notes.append(f"Holdings: {spec.get('source', 'no source')}")
 
     # A subsidiary may carry its own `yahoo_symbol` (when the default
-    # <TICKER>.NS does not resolve) or a hand-entered `market_cap_cr` with a
-    # source, for one that Yahoo does not cover at all.
+    # <TICKER>.NS does not resolve), or a hand-entered `price` (with shares) or
+    # `market_cap_cr` (with stake), each with a source, for one that Yahoo
+    # does not cover at all.
+    def entered_by_hand(entry):
+        if entry.get("shares") is not None:
+            return entry.get("price") is not None
+        return entry.get("market_cap_cr") is not None
+
     symbols = {entry["ticker"]: entry.get("yahoo_symbol",
                                           f"{entry['ticker']}.NS")
-               for entry in subsidiaries
-               if entry.get("market_cap_cr") is None}
+               for entry in subsidiaries if not entered_by_hand(entry)}
     caps, missing = fetch.load_market_caps(list(symbols.values()), ticker,
                                            data_dir, offline) if symbols else ({}, {})
     for symbol, why in missing.items():
-        notes.append(f"No market cap for {symbol}: {why}")
+        notes.append(f"No market data for {symbol}: {why}")
 
     parts = []
     for entry in subsidiaries:
-        if entry.get("market_cap_cr") is not None:
-            record = {"market_cap_cr": float(entry["market_cap_cr"]),
-                      "name": entry.get("name", entry["ticker"]),
-                      "source": entry.get("market_cap_source",
-                                          "market cap entered by hand")}
-            if entry.get("provisional"):
-                record["source"] = f"PROVISIONAL - {record['source']}"
+        provisional = "PROVISIONAL - " if entry.get("provisional") else ""
+        if entered_by_hand(entry):
+            record = {"name": entry.get("name", entry["ticker"]),
+                      "price": entry.get("price"),
+                      "market_cap_cr": entry.get("market_cap_cr"),
+                      "source": provisional + entry.get(
+                          "price_source" if entry.get("shares") is not None
+                          else "market_cap_source", "entered by hand")}
         else:
             record = caps.get(symbols[entry["ticker"]])
         if record is None:
             continue
-        stake_value = record["market_cap_cr"] * entry["stake"]
+
+        market_cap = record.get("market_cap_cr")
+        if entry.get("shares") is not None:
+            price = record.get("price")
+            if not price:
+                notes.append(f"No share price for {entry['ticker']}, so its "
+                             f"{entry['shares']:,} shares cannot be valued")
+                continue
+            stake_value = entry["shares"] * float(price) / 1e7
+            stake = stake_value / market_cap if market_cap else None
+            basis = f"{entry['shares']:,} shares x Rs {float(price):,.2f}"
+        else:
+            stake = entry["stake"]
+            stake_value = market_cap * stake
+            price = record.get("price")
+            basis = f"{stake:.2%} x market cap Rs {market_cap:,.0f} cr"
+
         parts.append({
             "ticker": entry["ticker"],
             "name": entry.get("name") or record["name"],
-            "stake": entry["stake"],
+            "shares": entry.get("shares"),
+            "price": float(price) if price else None,
+            "stake": stake,
             "stake_as_of": entry.get("as_of"),
-            "market_cap_cr": record["market_cap_cr"],
+            "market_cap_cr": market_cap,
             "stake_value_cr": stake_value,
+            "basis": basis,
             "source": record["source"],
             "note": entry.get("note"),
         })

@@ -57,28 +57,45 @@ manual:
       exceptional_items:
         FY26:
           value: -7121.73
-          source: "L&T FY26 results filing, standalone: exceptional items of -Rs 7,121.73 cr pre-tax = Hyderabad Metro impairment -Rs 6,013.00 cr (investment written down to net realisable value ahead of sale) plus Labour Codes -Rs 1,108.73 cr. Note the consolidated figure of -Rs 1,155 cr is net of tax and non-controlling interests and is a different measure"
+          source: "L&T Annual Report FY26, standalone statement of profit and loss (p.498): exceptional items of -Rs 7,121.73 cr pre-tax, shown as a separate line below 'Profit before exceptional items and tax' = Hyderabad Metro impairment -Rs 6,013.00 cr plus Labour Codes -Rs 1,108.73 cr. EBITDA is therefore clean of both. Note the consolidated figure of -Rs 1,155 cr is net of tax and non-controlling interests and is a different measure"
       # Added back when setting the core base year, because a write-down of an
       # investment is not a cost of running the engineering business and does
-      # not repeat. Added back at the PBT level: the filing does not disclose
-      # the tax effect, so no after-tax figure can be computed honestly.
+      # not repeat. It carries no tax effect: no deferred tax asset was
+      # recognised on the impairment, so the add-back is the same before and
+      # after tax. (The core starts from EBIT, which the impairment never
+      # touched, so this entry serves the reported-profit comparison only.)
       add_back_to_core_base_year:
         FY26:
           value: 6013.00
           at_level: "pbt"
-          source: "L&T FY26 results filing, standalone: Hyderabad Metro impairment of Rs 6,013.00 cr, added back to the core base year at the PBT level only. The filing does not disclose the tax effect of the exceptional items, so the after-tax impact is UNDISCLOSED and the core NOPAT base is correspondingly approximate"
+          tax_effect: 0.0
+          source: "L&T Annual Report FY26, standalone: Hyderabad Metro impairment of Rs 6,013.00 cr (p.498). Tax effect nil: the tax reconciliation in Note 44 (p.555) shows 'DTA not recognised on impairment provision' of Rs 1,513.35 cr, i.e. the full 25.17% on 6,013 was not recognised"
       # Businesses held for sale, so their cash flows do not belong in a going
       # concern projection of the core. `basis` says HOW each is kept out; an
       # entry without one is reported as unconfirmed.
       exclude_from_core:
         - name: "Nabha Power"
           reason: "held for sale"
-          basis: "separate subsidiary (Nabha Power Ltd), so its results are not in the standalone P&L the core is built from; L&T's investment in it sits in standalone Investments, which the core does not count"
+          basis: "separate subsidiary (Nabha Power Ltd), so its results are not in the standalone P&L the core is built from; L&T's investment in it appears only in the standalone investment notes, valued through the investments split and never as core cash flow"
           provisional: true
         - name: "Hyderabad Metro"
           reason: "held for sale; its investment was written down in FY26"
-          basis: "separate subsidiary (L&T Metro Rail (Hyderabad) Ltd), so its results are not in the standalone P&L the core is built from; L&T's written-down investment sits in standalone Investments, which the core does not count"
+          basis: "separate subsidiary (L&T Metro Rail (Hyderabad) Ltd), so its results are not in the standalone P&L the core is built from. L&T's equity in it is nil in Note 5 after the impairment; its NCDs (Rs 443.63 cr) are valued at book in the unlisted line of the investments split"
           provisional: true
+
+      # Assets classified as held for sale on the standalone balance sheet,
+      # counted as cash-like (expected sale proceeds) and labelled as such.
+      # Open: L&T's Hyderabad Metro equity went from Rs 7,412.99 cr (FY25) to
+      # nil in Note 5, against an impairment of Rs 6,013.00 cr. The remaining
+      # Rs 1,399.99 cr may have been reclassified to "assets held for sale".
+      # Fill this in ONLY if the balance sheet (p.496) and its note show it.
+      assets_held_for_sale:
+        FY26:
+          label: "Hyderabad Metro, expected sale proceeds (assets held for sale)"
+          value: null
+          source: null
+          # Printed as a known gap while value is null.
+          open_question: "Hyderabad Metro: L&T's equity fell from Rs 7,412.99 cr (FY25) to nil in Note 5 against an impairment of Rs 6,013.00 cr. The remaining Rs 1,399.99 cr may sit in assets held for sale; until confirmed from the balance sheet (p.496) it is not counted"
 
       # The standalone Investments row (Rs 56,606 cr in FY26) split three
       # ways, from the investment note of the standalone annual report. Each
@@ -87,34 +104,59 @@ manual:
       #                                 are valued at market in
       #                                 sum_of_the_parts below; counting their
       #                                 cost as well would count them twice
-      #   unlisted_subsidiaries_and_jvs a sum-of-the-parts line at BOOK value.
-      #                                 Leave the held-for-sale entities above
-      #                                 out of it unless you decide to value
-      #                                 them at expected sale proceeds
+      #   unlisted_subsidiaries_and_jvs a sum-of-the-parts line at BOOK value,
+      #                                 with no holding discount (book value is
+      #                                 already conservative)
       #   treasury                      CASH - netted off the core's debt
       # A null line is valued at zero, which understates the answer, and the
       # memo says so. Do NOT use `treasury_investments` for the standalone
       # export: the code refuses it, because pointing it at this row would
       # net the subsidiary stakes off as cash.
+      #
+      # A line may list `components`; they must add up to its value (within
+      # Rs 0.5 cr of rounding) and are printed beneath it.
       investments_split:
         FY26:
-          provisional: true
+          provisional: false
+          # Balance sheet p.496: Note 5 non-current 26,993.91 + Note 10
+          # current 29,612.56 = 56,606.47, which is Screener's figure exactly.
           listed_subsidiaries_at_cost:
-            value: null
-            source: null
+            value: 16627.65
+            source: "L&T Annual Report FY26, standalone Note 5 (p.525): investments in listed subsidiaries at cost"
+            components:
+              - {name: "LTM (LTIMindtree)", value: 9675.98}
+              - {name: "L&T Technology Services", value: 805.25}
+              - {name: "L&T Finance", value: 6146.42}
           unlisted_subsidiaries_and_jvs:
-            value: null
-            source: null
+            value: 10809.89
+            source: "L&T Annual Report FY26, standalone Notes 5 and 10 (pp.525-527, 530): unlisted subsidiaries, associates, joint ventures and other companies at book value, plus Hyderabad Metro NCDs"
+            components:
+              - {name: "Other subsidiaries", value: 8343.30}
+              - {name: "Associates", value: 1292.81}
+              - {name: "Joint ventures", value: 512.46}
+              - {name: "Other companies", value: 217.69}
+              - {name: "Hyderabad Metro NCDs", value: 443.63}
           treasury:
-            value: null
-            source: null
+            value: 29168.93
+            source: "L&T Annual Report FY26, standalone Note 10 (p.530): current investments"
+            components:
+              - {name: "Government securities", value: 6661.55}
+              - {name: "Other bonds", value: 10537.04}
+              - {name: "Mutual funds", value: 2202.55}
+              - {name: "Commercial paper", value: 587.79}
+              - {name: "Certificates of deposit", value: 2602.57}
+              # Units in infrastructure investment trusts: market-priced and
+              # less liquid than the lines above, so shown separately.
+              - {name: "InvITs (units in infrastructure investment trusts)", value: 6577.43}
 
     # Sum-of-the-parts. The plan and its three traps are in NOTES.md.
-    # Stakes are promoter holding, which for these three is effectively L&T.
+    # Each stake is the exact number of shares L&T holds, valued at the
+    # subsidiary's current share price:  value = shares x price.
     sum_of_the_parts:
-      provisional: true
-      source: "Shareholding data sites, November 2026; to be confirmed against the September 2026 NSE shareholding filings"
+      provisional: false
+      source: "L&T Annual Report FY26, standalone Note 5 (p.525): number of shares held in each listed subsidiary at 31 March 2026"
       holding_company_discount: 0.20    # an assumption, not a fact
+      holding_company_discount_provisional: true
       # No minority interest is deducted anywhere in the sum of the parts:
       # the core is the parent alone (it has none), listed subsidiaries enter
       # as L&T's stake only, and unlisted ones at the book value of L&T's own
@@ -126,24 +168,22 @@ manual:
       listed_subsidiaries:
         - ticker: "LTTS"
           name: "L&T Technology Services"
-          stake: 0.7351
-          as_of: "2026-11"
+          shares: 77986899
+          as_of: "2026-03-31"
         - ticker: "LTF"
           name: "L&T Finance"
-          stake: 0.6593
-          as_of: "2026-11"
+          shares: 1652530125
+          as_of: "2026-03-31"
         - ticker: "LTIM"
           name: "LTIMindtree"
-          stake: 0.686
-          as_of: "2026-11"
-          note: "approximate - the least firm of the three"
+          shares: 203169279
+          as_of: "2026-03-31"
           # LTIMindtree's NSE symbol changed to LTM, which is why every LTIM
-          # variant failed on Yahoo. If LTM.NS stops resolving, uncomment the
-          # hand-entered market cap below.
+          # variant failed on Yahoo. If LTM.NS stops resolving, enter a
+          # current price by hand with its source:
+          #   price: 4546.8
+          #   price_source: "..."
           yahoo_symbol: "LTM.NS"
-          # market_cap_cr: 126139.0
-          # market_cap_source: "Value Research, 13 Nov 2026"
-          # provisional: true
 
   HINDUNILVR:
     exceptional_items:

@@ -349,7 +349,7 @@ def print_sotp(result):
               f"   ({base.terminal_share:.0%} of value)")
         print(f"  enterprise    {base.enterprise_value:>12,.0f}")
         print(f"  less net debt {base.net_debt:>12,.0f}   (standalone debt - "
-              "cash - treasury from the split)")
+              "cash - treasury - assets held for sale; negative is net cash)")
         print(f"  core equity   {base.equity_value:>12,.0f}")
         for name, scenario in result.core.items():
             print(f"    {name:<5} core equity {scenario.equity_value:>10,.0f}"
@@ -359,21 +359,30 @@ def print_sotp(result):
 
     print("\nlisted stakes, at market")
     for part in result.listed_stakes:
-        print(f"  {part['name']:<26}{part['stake']:>8.2%} x "
-              f"{part['market_cap_cr']:>10,.0f} = {part['stake_value_cr']:>10,.0f}"
-              f"   [{part['source']}]")
-    print(f"  {'total, before discount':<48}{result.listed_stakes_gross_cr:>11,.0f}")
+        stake = "" if part.get("stake") is None else f" ({part['stake']:.2%})"
+        print(f"  {part['name']:<26}{part['basis']:<38}"
+              f"= {part['stake_value_cr']:>10,.0f}{stake}")
+        print(f"  {'':<26}[{part['source']}]")
+    print(f"  {'total, before discount':<64}{result.listed_stakes_gross_cr:>11,.0f}")
 
     split = result.investments
-    print(f"\nstandalone investments {split.period}: Rs {split.total_cr:,.0f} cr")
-    for label, value in (("listed subsidiaries at cost (excluded)",
-                          split.listed_at_cost_cr),
-                         ("unlisted subsidiaries and JVs (at book)",
-                          split.unlisted_at_book_cr),
-                         ("treasury (as cash)", split.treasury_cr)):
-        shown = "not yet split" if value is None else f"{value:,.0f}"
-        print(f"  {label:<42}{shown:>14}")
-    print(f"  {'unclassified, valued at zero':<42}{split.unclassified_cr:>14,.0f}")
+    print(f"\nstandalone investments {split.period}: Rs {split.total_cr:,.2f} cr")
+    for key, label, value in (
+            ("listed_subsidiaries_at_cost",
+             "listed subsidiaries at cost (excluded)", split.listed_at_cost_cr),
+            ("unlisted_subsidiaries_and_jvs",
+             "unlisted subsidiaries and JVs (at book)", split.unlisted_at_book_cr),
+            ("treasury", "treasury (as cash)", split.treasury_cr)):
+        shown = "not yet split" if value is None else f"{value:,.2f}"
+        print(f"  {label:<44}{shown:>14}")
+        for item in split.components.get(key, []):
+            print(f"      {item['name']:<40}{item['value']:>14,.2f}")
+        if key in split.sources:
+            print(f"      [{split.sources[key]}]")
+    print(f"  {'unclassified, valued at zero':<44}{split.unclassified_cr:>14,.2f}")
+    if result.held_for_sale_cr is not None:
+        print(f"\n  {result.held_for_sale_label} (cash-like): "
+              f"{result.held_for_sale_cr:,.2f}   [{result.held_for_sale_source}]")
 
     if result.excluded_from_core:
         print("\nkept out of the core")
