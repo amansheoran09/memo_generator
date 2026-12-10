@@ -1,4 +1,4 @@
-"""Step 7.2: the Investment Memo Generator app.
+"""The Investment Memo Generator app.
 
     streamlit run app.py
 

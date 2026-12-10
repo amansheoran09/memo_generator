@@ -1,41 +1,17 @@
-# Every assumption used by the code lives in this file.
-# Step 2 only uses the "data" and "validation" sections. The valuation rates,
-# red-flag thresholds and scorecard weights get added here in Steps 4 and 5.
-
 data:
-  # All figures in the Screener export are in Rs crore and we keep them that way.
   units: "INR_crore"
-  # The memo looks at the last 5 financial years.
   window_years: 5
-  # We keep up to this many years in the cached table (Screener gives ~10).
   max_years: 12
 
 validation:
-  # Check: PBT - Tax = Net Profit. Screener rounds to 0.01 crore, and small
-  # items like share of profit from associates can sit between the two lines,
-  # so we allow a small absolute and relative tolerance.
   pbt_tax_check:
     abs_tolerance_cr: 2.0
     rel_tolerance: 0.02
-    # In consolidated accounts the identity does not hold exactly. Screener's
-    # "Net profit" is after minority interest and after the share of profit of
-    # associates, while PBT and Tax are before, so PBT - Tax - Net Profit is
-    # the profit that does not belong to shareholders. L&T runs at 15-17% of
-    # after-tax profit every year because LTIMindtree, LTTS and L&T Finance are
-    # only partly owned; Sun Pharma runs at 1-4% because of Taro.
-    #
-    # A residual is accepted as minority interest when it keeps the same sign
-    # in at least `min_consistent_years` of the window and never exceeds
-    # `max_minority_share` of after-tax profit. A one-off or erratic residual
-    # is a parse error and still fails.
     max_minority_share: 0.30
     min_consistent_years: 3
 
-  # Check: no sudden jumps. A year-on-year change bigger than this almost
-  # always means a units mistake, not real business performance.
   jump_check:
     max_ratio: 10.0
-    # Ignore tiny bases: going from 0.5 cr to 8 cr is a 16x jump but harmless.
     ignore_below_cr: 25.0
     fields:
       - revenue
@@ -43,93 +19,29 @@ validation:
       - total_equity
       - shares_outstanding
 
-  # Check: units are Rs crore.
   units_check:
-    # A Nifty 100 non-lender should sit inside this revenue band in Rs crore.
     revenue_min_cr: 50.0
     revenue_max_cr: 2000000.0
-    # Equity Share Capital (Rs cr) / Shares (cr) must equal the face value
-    # (Rs per share). If it is off by a factor of 10 or more, the share count
-    # is in the wrong unit.
     face_value_rel_tolerance: 0.10
 
-  # Warning only: Operating Profit + Other Income - Depreciation - Interest
-  # should roughly equal PBT. Exceptional items legitimately break this, so it
-  # is reported but does not block the memo.
   pl_bridge_check:
     rel_tolerance: 0.05
 
-  # Warning only: capex is derived from the change in fixed assets, so anything
-  # that moves the asset base without money being spent looks like capex -
-  # leases arriving on the balance sheet under Ind AS 116 in FY20, a
-  # revaluation, an acquisition. Real maintenance-plus-growth capex rarely runs
-  # at more than a few times depreciation for long, so a year above this ratio
-  # is flagged as probably an accounting step-up. Only derived capex is tested;
-  # a capex figure read straight from a cash flow row is left alone.
   capex_check:
     max_capex_to_depreciation: 3.0
 
-  # Warning only: a year distorted by an exceptional item. The figures come
-  # from config/manual_figures.yaml - the Screener export has no exceptional
-  # items row - so this flags what you have told it about rather than
-  # discovering anything. Reported profit is still used for ROE and EPS, to
-  # match the company's own return-on-net-worth definition; the point is that
-  # the memo must say the year was distorted. L&T FY26 is 7.2% of net profit.
   exceptional_items_check:
     max_share_of_net_profit: 0.05
 
-  # Warning only: the company shares profit with minorities but nobody has
-  # supplied the balance sheet figure, so ROCE is overstated and EV understated.
-  #
-  # A company counts as having minorities when PBT - Tax - Net Profit is
-  # POSITIVE and above this share of net profit in any year of the window.
-  # Measured across the ten test companies, the separation is clean:
-  #     L&T 17-21%, Sun Pharma 4.1% (Taro), Cipla 1.7%
-  #     against 0.0-0.5% for the six with no material minority interest
-  # A negative residual is profit added below the tax line - the share of
-  # associates, as at BEL - which needs no addition to capital employed.
   minority_interest_check:
     min_share_of_net_profit: 0.01
 
-  # Warning only: the 5-year CAGR window starts in an abnormal year, which
-  # flatters every growth rate measured from it. Maruti's and Eicher's 5-year
-  # revenue CAGRs both start from FY21, a COVID-depressed base, and come out at
-  # 21% against 12-16% over longer windows.
-  #
-  # Two tests, because a slump can arrive in one step or two:
-  #   * the base year's revenue is below the year before it by more than
-  #     max_decline_from_prior_year;
-  #   * the base year's revenue is below the highest earlier year in the file by
-  #     more than max_decline_from_peak - which catches a decline spread over
-  #     two years, as Maruti's FY19 to FY21 was.
-  # A third test catches it by its effect instead of its cause: how far the
-  # window's own CAGR sits above the one measured over the whole file. Across
-  # the ten test companies that separates cleanly - Maruti 9.5 points and
-  # Eicher 7.5, against 4.7 for the next highest and under 1 point for six of
-  # them. The level tests above catch Maruti but miss Eicher; this one catches
-  # both. Any of the three firing raises the warning.
   growth_base_check:
     max_decline_from_prior_year: 0.15
     max_decline_from_peak: 0.15
     max_cagr_dispersion_points: 5.0
 
-# ---------------------------------------------------------------------------
-# Step 4: valuation
-# ---------------------------------------------------------------------------
 valuation:
-  # Discount rate by CAPM, following Damodaran's method:
-  #
-  #     riskless INR rate = government bond yield - India default spread
-  #     r                 = riskless INR rate + beta x equity risk premium
-  #
-  # The subtraction matters and is easy to miss. A rupee G-sec yield is not a
-  # riskless rate: it contains India's own default risk. Damodaran's India ERP
-  # already includes the country risk premium. Using the raw G-sec yield with
-  # that ERP charges India's country risk twice, which inflated the discount
-  # rate here by about 1.9 points and made every company look expensive.
-  #
-  # Three separate inputs, each with its own source and date, because they come
-  # from different places and go stale at different speeds.
   government_bond_yield: 0.0730
   government_bond_yield_source: "India 10-year G-sec benchmark yield: 7.289% on 27 Nov 2026, around 7.38% after the RBI decision of 4 Dec 2026"
   government_bond_yield_as_of: "2026-12"
@@ -143,63 +55,34 @@ valuation:
   equity_risk_premium_as_of: "2026-01"
   equity_risk_premium_note: "July 2026 update not applied: likely small reduction in ERP; confirm from Damodaran's July country-risk spreadsheet"
 
-  # Beta is computed from our own price data: 3 years of weekly returns against
-  # the index, then the Blume adjustment towards 1
-  #     adjusted = blume_weight x raw + (1 - blume_weight)
-  # because a raw regression beta is a noisy estimate that reverts over time.
-  # The calculation and both betas are kept in the metrics output.
   beta:
     window_years: 3
-    frequency: "weekly"           # weekly returns: ~156 points, less noisy than daily
-    index_symbol: "^NSEI"         # Nifty 50
+    frequency: "weekly"
+    index_symbol: "^NSEI"
     index_name: "Nifty 50"
     blume_weight: 0.67
-    # A computed beta outside this band is more likely a data problem than a
-    # real risk measure, so it is clamped and the clamping is reported.
     min_beta: 0.30
     max_beta: 2.50
 
-  # Used only when a beta cannot be computed (no index data, or a company
-  # listed too recently). Per-company entries here override the computed beta.
   default_beta: 1.0
   betas: {}
 
-  # --- Terminal value: the value driver formula ------------------------------
-  # Instead of assuming a cash flow grows for ever, this says what growth
-  # costs: a company growing at g while earning RONIC on new capital must
-  # reinvest g / RONIC of its profit, so
-  #     TV = NOPAT(n+1) x (1 - g / RONIC) / (r - g)
-  # A company that earns exactly its cost of capital on new investment gets no
-  # value from growth at all, which the old FCF perpetuity could not express.
-  terminal_growth: 0.055          # long-run nominal growth for India
-  min_spread_over_growth: 0.020   # r must exceed g by this much
+  terminal_growth: 0.055
+  min_spread_over_growth: 0.020
 
-  # Return on newly invested capital. Defaults to the company's own 5-year
-  # average ROCE, capped - above the cap we would be assuming a competitive
-  # advantage that never erodes. Override per company where you have a view.
   ronic_cap: 0.250
-  ronic_floor_spread: 0.005       # RONIC must exceed g, or growth destroys value
+  ronic_floor_spread: 0.005
   ronic_overrides: {}
-  # e.g.
-  #   BEL: 0.22
 
-  # Effective tax rate for NOPAT = EBIT x (1 - t), averaged over the window and
-  # held inside this band.
   tax_rate_min: 0.150
   tax_rate_max: 0.400
   tax_rate_fallback: 0.250
 
-  # Stage 1: explicit forecast. Stage 2: growth and return fade linearly to
-  # their long-run levels before the terminal value is taken.
   projection_years: 5
   fade_years: 5
 
-  # Revenue growth starts from the company's own 5-year CAGR and fades in a
-  # straight line to the industry figure below by the final projected year.
-  # No company grows at its historical rate forever; nor does it drop to the
-  # industry average overnight.
-  growth_cap: 0.200              # no projected year grows faster than this
-  growth_floor: -0.050           # nor shrinks faster than this
+  growth_cap: 0.200
+  growth_floor: -0.050
   industry_growth:
     it: 0.090
     fmcg: 0.080
@@ -208,16 +91,10 @@ valuation:
     capital_goods: 0.100
     default: 0.080
 
-  # Free cash flow is projected as a margin on revenue. The base margin is the
-  # average of FCF / Revenue over the window, leaving out any year whose capex
-  # failed the plausibility check - a lease year or an acquisition year would
-  # otherwise set the margin far too high.
   min_clean_years_for_margin: 2
-  # A sanity band on that margin, so one odd year cannot produce a silly path.
   max_fcf_margin: 0.400
   min_fcf_margin: -0.100
 
-  # Bear / base / bull, as deltas on the base case (Step 4.2).
   scenarios:
     bear:
       growth_delta: -0.030
@@ -232,91 +109,29 @@ valuation:
       margin_delta: 0.020
       discount_delta: -0.010
 
-  # Sensitivity grid (Step 4.4): deltas on the base discount rate and terminal
-  # growth.
   sensitivity:
     discount_rate_steps: [-0.020, -0.010, 0.0, 0.010, 0.020]
     terminal_growth_steps: [-0.010, -0.005, 0.0, 0.005, 0.010]
 
-  # Peer multiples (Step 4.3). A median needs at least this many peers with
-  # usable data before it is used for anything.
   min_peers_for_median: 2
 
-  # Reverse DCF, a permanent output rather than a diagnostic: what the market
-  # price implies, held against what the company has actually done.
-  #   * the cost of equity that makes the base case equal today's price, with
-  #     everything else at base;
-  #   * the starting revenue growth that does the same, with the cost of equity
-  #     at its CAPM value - reported beside the company's own historical CAGR.
-  # Outside these ranges the answer would not be a number anyone would
-  # recognise, and "no rate explains this price" is itself worth printing.
   implied_rate_bounds: [0.075, 0.600]
   implied_growth_bounds: [-0.200, 0.600]
 
-  # Investments on the balance sheet.
-  #
-  # Screener's export has a single "Investments" row with no split between
-  # current (treasury, effectively cash) and non-current (strategic stakes in
-  # subsidiaries and joint ventures, which are not cash and may need valuing
-  # separately). So nothing here is counted as cash automatically: the split
-  # comes from manual_figures.yaml per company, cited to the annual report.
-  #
-  # Any company whose unclassified investments exceed this share of market cap
-  # is named in the output, because at that size the omission moves the answer.
   flag_investments_above_market_cap_share: 0.10
 
-  # Sum of the parts (L&T): the parent's own business by DCF on the standalone
-  # export, plus its stakes. Company-specific inputs (stakes, the holding
-  # discount, the investments split) are in manual_figures.yaml.
   sum_of_the_parts:
-    # Standalone revenue + the listed subsidiaries' revenue, against
-    # consolidated revenue. One-sided:
-    #   * parts ABOVE consolidated by more than this share means something is
-    #     counted twice - FAIL, and the combined fair value is withheld;
-    #   * parts BELOW consolidated is expected (unlisted subsidiaries, net of
-    #     intercompany eliminations) - WARN, and the memo prints the shortfall
-    #     as "revenue of unlisted subsidiaries and eliminations, not
-    #     separately valued". No line is invented to close it.
     max_parts_above_consolidated: 0.05
-    # The three parts of the investments split must add up to Screener's
-    # Investments row within this share of it, or the split is rejected.
     investments_split_tolerance: 0.02
-    # Holding company discounts the combined value is shown at, beside the
-    # headline one from manual_figures.yaml.
     holding_discounts_shown: [0.0, 0.20, 0.30]
-    # The core's tax rate: the statutory rate, not the historical effective
-    # one. The parent's effective rate (18-21% over FY22-FY25) is depressed by
-    # tax relief on dividends received from subsidiaries - income the core
-    # excludes - so it understates the tax on core EBIT. 25.17% is the rate
-    # under the new regime (section 115BAA: 22% + 10% surcharge + 4% cess).
-    # Add `core_tax_rate_to_confirm: "<what to check>"` while a rate is
-    # unconfirmed, and the output prints it on every run.
     core_tax_rate: 0.2517
     core_tax_rate_source: "L&T Annual Report FY26, standalone Note 44 (p.555): corporate tax rate of 25.17% (section 115BAA, 22% + 10% surcharge + 4% cess). The same reconciliation shows a -Rs 866.22 cr effect from the deduction on dividend income, which is why the parent's effective rate is lower and is not used for the core"
 
-# ---------------------------------------------------------------------------
-# Step 5: red flags
-# ---------------------------------------------------------------------------
-# Each rule says triggered / not triggered / not evaluated (with the reason it
-# could not be), its severity, the numbers it looked at and one plain sentence.
-# A rule with missing inputs is NOT EVALUATED, never quietly "passed".
 red_flags:
-  # Pooled over the last `years` years:
-  #     sum of operating cash flow / sum of net profit < max_cash_conversion
-  # Pooling (revised 9 Dec, review of the first run) instead of "every year
-  # below": one good year no longer hides two very weak ones - BEL's 1.17x,
-  # 0.11x, 0.25x - while a single timing blip still averages out. The per-year
-  # figures stay in the output.
   profit_without_cash:
     max_cash_conversion: 0.70
     years: 3
     severity: medium
-  # Two triggers, with different weights:
-  #   * the level: D/E above max_debt_to_equity is HIGH;
-  #   * the trend: D/E up by more than max_rise over rise_years is MEDIUM, but
-  #     only once D/E is above min_debt_to_equity_for_rise. Without that floor
-  #     a company going from 0.02 to 0.04 on new office leases "doubles its
-  #     debt", which is noise.
   rising_debt:
     max_debt_to_equity: 1.5
     level_severity: high
@@ -324,55 +139,27 @@ red_flags:
     rise_years: 2
     min_debt_to_equity_for_rise: 0.25
     rise_severity: medium
-  # Latest EBIT / interest. A company with no interest cost cannot trigger it.
   weak_interest_cover:
     min_coverage: 3.0
     severity: high
-  # EBITDA margin, latest year against `years` years earlier, in points.
   shrinking_margins:
     max_decline_points: 3.0
     years: 3
     severity: medium
-  # Last-year revenue growth below this share of the 5-year CAGR. When the
-  # 5-year window starts in an abnormal year (growth_base_year_is_normal
-  # warned: Maruti, Eicher), the 3-year CAGR is the yardstick instead, or a
-  # COVID rebound would make every later year look like a slowdown.
   growth_slowing:
     min_share_of_cagr: 0.50
     severity: medium
-  # P/E more than max_premium above the peer median, AND neither ROE nor
-  # 3-year revenue growth above the peer median. A premium earned by better
-  # returns or faster growth is not a red flag. Peers whose growth figure is
-  # known to be distorted (config/data_caveats.yaml) are left out of the
-  # growth median only.
   expensive_vs_peers:
     max_premium: 0.30
     severity: medium
     exclude_from_growth_leg: ["SIEMENS"]
-  # Debtor days up by more than this over `years` years.
   receivables_piling_up:
     max_rise_days: 20
     years: 2
     severity: medium
-  # Latest ROCE below the base-case discount rate. Lenient by construction:
-  # ROCE is pre-tax and the discount rate is a cost of equity, so a company
-  # that fails this is earning well below its cost of capital.
   low_return_on_capital:
     severity: medium
 
-# ---------------------------------------------------------------------------
-# Step 5: scorecard
-# ---------------------------------------------------------------------------
-# Every metric is scored 0-10 on fixed bands, averaged within its pillar, and
-# the pillars weighted into the overall score. A metric or signal that cannot
-# be computed DROPS OUT of its pillar's average; it never scores zero, because
-# missing data is not evidence of a bad company. A pillar with nothing left in
-# it drops out of the overall score, and the weights of the rest are scaled
-# back up to 100%; the scorecard says so.
-#
-# Bands: `higher_is_better: true` reads each [threshold, score] as "value at
-# least threshold"; false reads it as "value at most threshold". The first band
-# that matches wins; `otherwise` is the score below (or above) the last one.
 scorecard:
   weights:
     growth: 0.20
@@ -382,45 +169,22 @@ scorecard:
     red_flags: 0.10
 
   growth:
-    # Revenue and net profit CAGR over the window, in percent. When the window
-    # starts in an abnormal year (growth_base_year_is_normal warned: Maruti,
-    # Eicher) the full-file CAGRs are scored instead - the longest record, and
-    # one that does not start from the COVID trough.
     cagr: {higher_is_better: true, bands: [[15, 10], [10, 7], [5, 4]], otherwise: 1}
 
   quality:
-    # Averages over the window, in percent.
     roe: {higher_is_better: true, bands: [[20, 10], [15, 7], [10, 4]], otherwise: 1}
     roce: {higher_is_better: true, bands: [[20, 10], [15, 7], [10, 4]], otherwise: 1}
-    # Standard deviation of the EBITDA margin over the window, in points.
     margin_stability: {higher_is_better: false, bands: [[1.5, 10], [3.0, 7], [5.0, 4]], otherwise: 1}
 
   balance_sheet:
     debt_to_equity: {higher_is_better: false, bands: [[0.3, 10], [0.7, 7], [1.5, 4]], otherwise: 1}
     interest_coverage: {higher_is_better: true, bands: [[10, 10], [5, 7], [3, 4]], otherwise: 1}
-    # No interest cost at all: coverage is unbounded, which is the best case.
     no_interest_score: 10
-    # Average over the window.
     cash_conversion: {higher_is_better: true, bands: [[1.0, 10], [0.8, 7], [0.6, 4]], otherwise: 1}
 
-  # Four signals, agreed in NOTES.md, each shown with its contribution.
   valuation:
-    # Upside to the base-case fair value (for L&T, the sum of the parts at the
-    # headline holding discount), as a fraction of price.
     dcf_gap: {higher_is_better: true, bands: [[0.15, 10], [0.0, 7], [-0.15, 4]], otherwise: 1}
-    # Margin-free implied growth, from the value driver formula
-    #     P/E = (1 - g / ROE) / (r - g)
-    # solved for g:
-    #     g_implied = (P/E x r - 1) / (P/E - 1 / ROE)
-    # with trailing P/E, the CAPM cost of equity and the window-average ROE,
-    # capped at valuation.ronic_cap. It needs no cash-flow margin, so unlike
-    # the DCF gap it does not inherit the model's assumptions. Scored on
-    # g_implied minus the full-file revenue CAGR, in points: well below what
-    # the company has done is cheap, well above is expensive.
-    # (Replaced the DCF-based reverse-DCF signal, 9 Dec: that search used our
-    # FCF margin and so repeated the DCF gap for eight of ten companies.)
     implied_growth_gap: {higher_is_better: false, bands: [[-3.0, 10], [0.0, 7], [3.0, 4]], otherwise: 1}
-    # Premium of today's P/E to its own 5-year average, and to the peer median.
     pe_premium: {higher_is_better: false, bands: [[-0.10, 10], [0.10, 7], [0.30, 4]], otherwise: 1}
 
   red_flags:
@@ -430,17 +194,6 @@ scorecard:
     per_low: 0
     floor: 0
 
-  # Replaces PLAN 5.3 (revised 9 Dec after the first run gave ten Holds; see
-  # NOTES.md). Checked in this order, first match wins:
-  #   Avoid / Sell: overall < avoid_below
-  #                 OR any high-severity flag
-  #                 OR (valuation pillar <= avoid_valuation_at_most
-  #                     AND quality pillar <= avoid_quality_at_most)
-  #   Buy:          overall >= buy_overall_at_least
-  #                 AND valuation pillar >= buy_valuation_at_least
-  #   Hold:         everything else
-  # There is no separate DCF-upside gate: the DCF gap is one of the four
-  # valuation signals and reaches the verdict only through that pillar.
   verdict:
     avoid_below: 5.5
     avoid_valuation_at_most: 2.0
@@ -449,9 +202,6 @@ scorecard:
     buy_valuation_at_least: 6.0
 
 price:
-  # Years of daily closing prices to download from yfinance.
   history_years: 5
-  # Warn if the newest price is older than this.
   max_staleness_days: 7
-  # NSE tickers on Yahoo Finance end in .NS
   yahoo_suffix: ".NS"

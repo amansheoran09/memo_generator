@@ -1,5 +1,5 @@
 """
-Tests for the data layer plumbing (Step 2.4): finding the download, caching the
+Tests for the data layer plumbing: finding the download, caching the
 cleaned data, and the price snapshot.
 
 None of these tests touch the network: prices are either hand-made DataFrames

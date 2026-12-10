@@ -1,9 +1,6 @@
 """
-Step 2: the data layer.
-
-Finds the Screener export you downloaded, parses it, validates it, fetches the
-share price history, and caches everything under data/<TICKER>/ with the date
-it was downloaded.
+The data layer: parse and validate the Screener export, fetch prices, and cache
+everything under data/<TICKER>/ with its download date.
 
 Folder layout per company:
     data/<TICKER>/raw/<whatever you downloaded>.xlsx
@@ -36,25 +33,21 @@ from src.schema import (
 # ---------------------------------------------------------------------------
 
 
-# data/<TICKER>/ for one company.
 def company_dir(ticker, data_dir=None):
     base = Path(data_dir) if data_dir else config.DATA_DIR
     return base / ticker.upper()
 
 
-# The folder you drop the Screener export into.
 def raw_dir(ticker, data_dir=None):
     return company_dir(ticker, data_dir) / "raw"
 
 
-# The folder the code writes its cleaned output to.
 def clean_dir(ticker, data_dir=None):
     return company_dir(ticker, data_dir) / "clean"
 
 
-# Finds the Screener export for a ticker: the most recently saved .xlsx in
-# data/<TICKER>/raw/, ignoring Excel's temporary "~$" files. Raises with
-# instructions if there is none, instead of carrying on without data.
+# The newest .xlsx in data/<TICKER>/raw/ (ignoring Excel's "~$" temp files);
+# raises with instructions if there is none.
 def find_raw_export(ticker, data_dir=None, subfolder="raw"):
     folder = company_dir(ticker, data_dir) / subfolder
     if not folder.exists():
@@ -92,12 +85,8 @@ def file_checksum(path):
 # ---------------------------------------------------------------------------
 
 
-# Parses the cached Screener export for one ticker into the standard table.
-#
-# `subfolder` chooses which export: "raw" is the consolidated file every step
-# uses, "standalone" is the parent-company-only export that a sum-of-the-parts
-# needs for the core business. Same parser either way - Screener's standalone
-# export has the same shape as the consolidated one.
+# Parses one ticker's Screener export into the standard table. `subfolder`
+# "raw" = consolidated; "standalone" = parent-only, for the sum of the parts.
 def load_financials(ticker, data_dir=None, config_dir=None, fetched_on=None,
                     subfolder="raw"):
     path = find_raw_export(ticker, data_dir, subfolder)
@@ -105,11 +94,8 @@ def load_financials(ticker, data_dir=None, config_dir=None, fetched_on=None,
     assumptions = config.load_assumptions(config_dir)
     info = config.company_info(ticker, config_dir)
 
-    # The hand-entered figures must match the export they are attached to. The
-    # company's top-level entries (minority interest, exceptional items) are
-    # CONSOLIDATED figures; a standalone export reads only the `standalone:`
-    # block. A parent-only statement has no minority interest at all, and its
-    # exceptional items are different numbers from the consolidated ones.
+    # Top-level manual figures are consolidated; a standalone export reads only
+    # the `standalone:` block (no minority interest, different exceptionals).
     manual = config.manual_figures_for(ticker, config_dir)
     if subfolder == "standalone":
         manual = manual.get("standalone") or {}
@@ -138,9 +124,8 @@ def load_revenue(ticker, data_dir=None, config_dir=None, subfolder="raw"):
 # ---------------------------------------------------------------------------
 
 
-# Downloads daily closing prices from Yahoo Finance for the given symbol.
-# Returns a DataFrame with columns date and close. yfinance is imported here so
-# the rest of the data layer works without a network connection.
+# Daily closes from Yahoo Finance as a DataFrame (date, close). yfinance is
+# imported here so the rest works offline.
 def download_price_history(symbol, years):
     try:
         import yfinance
@@ -157,8 +142,7 @@ def download_price_history(symbol, years):
         )
     prices = history.reset_index()[["Date", "Close"]]
     prices.columns = ["date", "close"]
-    # yfinance returns Indian prices with a timezone attached; drop it so the
-    # cached CSV holds plain dates.
+    # yfinance attaches a timezone; the cache holds plain dates.
     dates = pd.to_datetime(prices["date"])
     if dates.dt.tz is not None:
         dates = dates.dt.tz_localize(None)
@@ -176,9 +160,8 @@ def read_cached_prices(ticker, data_dir=None):
     return prices
 
 
-# Gets the price history: from Yahoo Finance normally, from the cache when
-# offline=True or when the download fails and a cache exists. Raises if there is
-# neither, because a memo without a price is not a memo.
+# Price history from Yahoo, or from the cache when offline or the download
+# fails; raises if there is neither.
 def load_price_history(ticker, symbol, years, data_dir=None, offline=False):
     if offline:
         cached = read_cached_prices(ticker, data_dir)
@@ -198,17 +181,14 @@ def load_price_history(ticker, symbol, years, data_dir=None, offline=False):
         raise
 
 
-# Where the index history is cached. It is shared by every company, so it sits
-# beside the company folders rather than inside one of them.
+# The index history cache, shared by every company, beside the company folders.
 def index_cache_path(symbol, data_dir=None):
     base = Path(data_dir) if data_dir else config.DATA_DIR
     safe = symbol.replace("^", "").replace("/", "_")
     return base / "_index" / f"{safe}.csv"
 
 
-# Index closing prices, for the beta regression. Cached like company prices,
-# with the same offline behaviour: the cache is used when offline, or when a
-# download fails and a cache exists.
+# Index closes for the beta regression, cached like company prices.
 def load_index_history(symbol, years, data_dir=None, offline=False):
     path = index_cache_path(symbol, data_dir)
 
@@ -239,12 +219,8 @@ def load_index_history(symbol, years, data_dir=None, offline=False):
         raise
 
 
-# Market capitalisation for one symbol, from Yahoo Finance, in Rs crore.
-#
-# Used only for valuing a stake in a listed subsidiary, where the market's own
-# price is the right answer and there is nothing for us to model. Unlike every
-# other figure in this project it cannot be recomputed from our data, so the
-# source is recorded with it.
+# Market cap in Rs crore from Yahoo, used only to value listed stakes (the
+# market price is the right answer there); the source is recorded with it.
 def download_market_cap(symbol):
     try:
         import yfinance
@@ -310,10 +286,9 @@ def load_market_caps(symbols, ticker, data_dir=None, offline=False):
     return found, missing
 
 
-# Builds the price snapshot used by the memo header.
+# The price snapshot for the memo header.
 #   market cap (Rs cr) = close (Rs/share) x shares outstanding (cr shares)
-# 52-week high and low are computed from the downloaded history rather than
-# taken from Yahoo's summary fields, so they can be recomputed and checked.
+# The 52-week range comes from the downloaded history, so it can be checked.
 def build_price_snapshot(ticker, symbol, prices, table, source, fetched_on=None):
     fetched_on = fetched_on or dt.date.today()
     prices = prices.sort_values("date")
@@ -349,19 +324,17 @@ def price_is_stale(snapshot, assumptions, today=None):
 
 
 # ---------------------------------------------------------------------------
-# Cache (Step 2.4)
+# Cache
 # ---------------------------------------------------------------------------
 
 
-# Writes a pydantic model to a JSON file.
 def write_json(path, model):
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write(model.model_dump_json(indent=2))
 
 
-# Turns the table into a flat DataFrame, one row per financial year, so the
-# cleaned data can be eyeballed in Excel and read by the later steps.
+# The table as a flat DataFrame, one row per year (readable in Excel).
 def financials_to_frame(table):
     rows = []
     for year in table.years:
@@ -371,9 +344,8 @@ def financials_to_frame(table):
     return pd.DataFrame(rows)
 
 
-# Saves everything for one company under data/<TICKER>/clean/ and returns the
-# folder. The manifest records the source file, its checksum and both dates, so
-# a cached memo can always be traced to one exact download.
+# Saves one company under data/<TICKER>/clean/ and returns the folder; the
+# manifest (source file, checksum, dates) traces it to one exact download.
 def save_company(ticker, table, report, snapshot=None, prices=None, data_dir=None):
     folder = clean_dir(ticker, data_dir)
     folder.mkdir(parents=True, exist_ok=True)
@@ -409,8 +381,7 @@ def save_company(ticker, table, report, snapshot=None, prices=None, data_dir=Non
     return folder
 
 
-# Saves the computed metrics (Step 3) next to the cleaned data, as JSON for the
-# later steps and as a CSV that can be checked against a spreadsheet.
+# Saves the metrics as JSON, plus a CSV to check against a spreadsheet.
 def save_metrics(ticker, metric_set, data_dir=None):
     folder = clean_dir(ticker, data_dir)
     folder.mkdir(parents=True, exist_ok=True)
@@ -428,9 +399,7 @@ def save_metrics(ticker, metric_set, data_dir=None):
     return folder
 
 
-# Saves the valuation (Step 4) next to the cleaned data: the full JSON for the
-# later steps, plus the base case projection as a CSV that can be checked
-# against a spreadsheet DCF line by line.
+# Saves the valuation as JSON, plus the base-case projection as a CSV.
 def save_valuation(ticker, result, data_dir=None):
     folder = clean_dir(ticker, data_dir)
     folder.mkdir(parents=True, exist_ok=True)
@@ -443,9 +412,7 @@ def save_valuation(ticker, result, data_dir=None):
     return folder
 
 
-# Caches a sum of the parts beside the company's other outputs: the whole
-# result as sotp.json, and the core's base case projection as a CSV so the
-# working can be checked in Excel like any other DCF.
+# Saves the sum of the parts as sotp.json, plus the core's base-case CSV.
 def save_sotp(ticker, result, data_dir=None):
     folder = clean_dir(ticker, data_dir)
     folder.mkdir(parents=True, exist_ok=True)
@@ -457,8 +424,7 @@ def save_sotp(ticker, result, data_dir=None):
     return folder
 
 
-# Caches the Step 5 scorecard: the whole thing as scorecard.json, and one row
-# per scored item as scorecard.csv so every point can be checked by hand.
+# Saves the scorecard as JSON, plus one CSV row per scored item.
 def save_scorecard(ticker, card, data_dir=None):
     folder = clean_dir(ticker, data_dir)
     folder.mkdir(parents=True, exist_ok=True)
@@ -474,7 +440,7 @@ def save_scorecard(ticker, card, data_dir=None):
     return folder
 
 
-# Writes the Step 6 facts file, a plain dict, as facts.json.
+# Saves the facts file (a plain dict) as facts.json.
 def save_facts(ticker, facts, data_dir=None):
     folder = clean_dir(ticker, data_dir)
     folder.mkdir(parents=True, exist_ok=True)
@@ -489,18 +455,15 @@ def save_facts(ticker, facts, data_dir=None):
 # ---------------------------------------------------------------------------
 
 
-# Parses, validates, prices and caches one company.
-# The validation report is always saved, then DataValidationError is raised if a
-# fatal check failed - so the app can show which check failed and why, and no
-# memo is built on bad data.
+# Parses, validates, prices and caches one company. The validation report is
+# always saved; a fatal check then raises DataValidationError.
 def load_company(ticker, data_dir=None, config_dir=None, offline=False,
                  with_prices=True, raise_on_fail=True):
     assumptions = config.load_assumptions(config_dir)
     table = load_financials(ticker, data_dir, config_dir)
     report = validate_financials(table, assumptions)
 
-    # Cache the financials and the report before anything that can fail, so a
-    # price download problem never costs us the validation result.
+    # Saved before the price download, so a network failure keeps the report.
     folder = save_company(ticker, table, report, data_dir=data_dir)
 
     if raise_on_fail and not report.ok:

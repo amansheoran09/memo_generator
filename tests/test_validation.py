@@ -1,5 +1,5 @@
 """
-Tests for the validation checks (Step 2.3).
+Tests for the validation checks.
 
 Each check has to pass on clean data and fail on data broken in exactly the way
 it is meant to catch.

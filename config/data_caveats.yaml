@@ -1,13 +1,3 @@
-# Known problems with a company's data, one list per ticker.
-#
-# These are things the validation checks cannot catch, because the numbers are
-# correct - it is their comparability that is broken. Every caveat listed here
-# is printed in the memo's "Sources and assumptions" section and in the README
-# limitations, for the company itself and for any peer used in its valuation.
-#
-# Written by hand, because knowing that a company demerged a division is not
-# something the code can work out from the spreadsheet.
-
 caveats:
   BEL:
     - >-

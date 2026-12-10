@@ -1,27 +1,22 @@
 """
-The facts file (Step 6.1): everything Steps 2 to 5 produced for one company,
-merged into one JSON document in which every number has an id.
+The facts file: every output of the analysis for one company in one JSON
+document, in which every number has an id.
 
-Step 6 hands this file, and nothing else, to the AI. Every number the narrative
-may use must be a fact here, cited by its id in square brackets ([roe_fy26]);
-the number checker compares the text against `numbers`, and the citation
-checker against the ids.
+This file, and nothing else, goes to the AI. Every number the narrative uses
+must be a fact here, cited as [roe_fy26]; the checkers compare the text against
+`numbers` and the ids.
 
 Layout:
-  locked      the header, verdict and fair value. Filled into the memo by code
-              and never by the AI (the verdict lock, Step 6.5); they are also
-              ordinary facts, so the narrative may cite them.
+  locked      the header, verdict and fair value, printed by code, never by the
+              AI; also ordinary facts, so the narrative may cite them.
   facts       {id: {value, unit, label, period, source, formula, note}}
   numbers     {id: value} - the flat map the number checker reads
   text        facts that are words, not numbers: flag reasons, caveats,
               sources, the verdict reason
   must_mention  high-severity red flags, which every memo has to name
 
-Units are what the memo prints. A ratio the engine holds as a fraction (an
-upside of 0.14, a discount rate of 0.111) is stored here as a percentage
-(14.0, 11.1), because the narrative will write "14%" and the number checker
-compares the 14 it sees with the stored value. Every fact keeps the unit it is
-in, so nothing is ambiguous.
+Units are what the memo prints: a fraction (upside 0.14) is stored as a
+percentage (14.0), because the narrative writes "14%".
 """
 
 import datetime as dt
@@ -48,13 +43,9 @@ def pct(value):
     return None if value is None else value * 100.0
 
 
-# Strips local file paths out of text before it goes in the facts file, which
-# is sent to an outside AI service: the folder layout of this machine is
-# neither a fact about the company nor anyone else's business. A path to a
-# file keeps its file name ("TCS.xlsx"); a path to a folder becomes
-# "<data folder>". Folder names can contain spaces, so the project and home
-# folders are replaced first as whole strings; any other drive path left is
-# cut at the first space.
+# Strips local paths from text bound for an outside AI service: a file keeps
+# its name ("TCS.xlsx"), a folder becomes "<data folder>". The project and home
+# folders go first as whole strings, since they may contain spaces.
 def without_paths(message):
     if message is None:
         return None
@@ -80,9 +71,8 @@ def without_paths(message):
 PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
-# Rounds half away from zero, as people do (9.25 -> 9.3), not to the nearest
-# even digit as Python's round() does. The number checker uses the same
-# function, so a display string always matches its own fact.
+# Rounds half away from zero (9.25 -> 9.3), unlike Python's round(); the
+# number checker uses the same function.
 def round_half_up(value, decimals):
     step = Decimal(1).scaleb(-decimals)
     return Decimal(str(value)).quantize(step, rounding=ROUND_HALF_UP)
@@ -114,7 +104,7 @@ def display(value, unit, fact=None, settings=None):
         spec = [0, "", "%", False, False]
     else:
         spec = settings.get(key)
-    if spec is None:                       # a unit with no format: plain
+    if spec is None:                       # no format for this unit
         spec = [2, "", f" {unit}", False, True]
     decimals, prefix, suffix, grouped, strip = spec
     number = round_half_up(abs(value), decimals)
@@ -130,10 +120,8 @@ def display(value, unit, fact=None, settings=None):
 DISPLAY = config.load_narrative().get("display", {})
 
 
-# Unit and label for one number a red-flag rule recorded. The rules keep their
-# numbers in the metric's own unit, except the two that are fractions (a P/E
-# premium, a rise in debt), which become percentages as everywhere else here.
-# Returns (value, unit, label).
+# (value, unit, label) for one red-flag number; the two fractions (P/E premium,
+# rise in debt) become percentages.
 def flag_number(rule, key, value):
     words = key.replace("_", " ")
     if key in ("premium", "rise"):
@@ -165,15 +153,10 @@ def decimals_of(value):
     return len(fraction.rstrip("0"))
 
 
-# The existing fact a red-flag number is a rounded copy of, if there is one,
-# so the flag refers to the canonical fact instead of keeping its own copy
-# (two copies rounded differently printed 0.09x and 0.10x for the same
-# number). Candidates, in order: an alias above; the key itself ("discount_rate",
-# "revenue_cagr_5y"); "<metric>_FYnn" -> "<metric>_fynn"; a year of the
-# cash-conversion rule -> "cash_conversion_fynn". The candidate is used only
-# when it is in the same unit and equals the flag's number to the decimals
-# the rule kept: for L&T the rules read core figures, which are not the
-# consolidated facts, and keep their own copies.
+# The existing fact a red-flag number copies, so one number is never printed
+# rounded two ways. Candidates: an alias; the key itself; "<metric>_FYnn" ->
+# "<metric>_fynn"; "cash_conversion_fynn". Used only if the unit matches and
+# the value agrees to the rule's decimals (L&T's core figures keep their own).
 def canonical_flag_fact(rule, key, value, unit, facts):
     lower = key.lower()
     candidates = [FLAG_ALIASES.get((rule, key)), lower]
@@ -198,8 +181,7 @@ class FactSheet:
         self.text = {}
         self.flag_refs = {}        # {rule: {key: fact id}}
 
-    # Adds one numeric fact. A None value is skipped: a number the engine
-    # could not compute is not a fact (its reason goes in as text instead).
+    # Adds one numeric fact; None is skipped (its reason goes in as text).
     def add(self, id_, value, unit, label, period=None, source=None,
             formula=None, note=None):
         if id_ in self.facts or id_ in self.text:
@@ -217,7 +199,6 @@ class FactSheet:
                 entry[key] = without_paths(item)
         self.facts[id_] = entry
 
-    # Adds one fact that is words.
     def add_text(self, id_, value):
         if id_ in self.facts or id_ in self.text:
             raise ValueError(f"duplicate fact id: {id_}")
@@ -255,8 +236,8 @@ def add_financials(sheet, table, window):
                   period=row.label, source=row.source)
 
 
-# Every Step 3 metric. Per-year ones are <key>_<fy>; growth and today's
-# multiples are <key> alone, with the period in the entry.
+# Every metric. Per-year ones are <key>_<fy>; growth and today's multiples are
+# <key> alone, with the period in the entry.
 def add_metrics(sheet, metric_set):
     for m in metric_set.metrics:
         per_year = re.fullmatch(r"FY\d\d", m.period) is not None
@@ -322,7 +303,6 @@ def add_valuation(sheet, valued, settings):
               "Net debt used in the DCF (negative = net cash)")
     sheet.add("equity_value", base.equity_value, "Rs cr", "Equity value (base)")
 
-    # The reverse DCF
     sheet.add("implied_discount_rate", pct(valued.implied_discount_rate), "%",
               "Cost of equity implied by the price", note=valued.implied_rate_note)
     sheet.add("implied_beta", valued.implied_beta, "x",
@@ -373,7 +353,7 @@ def add_valuation(sheet, valued, settings):
             f"{t}: {without_paths(why)}" for t, why in peers.unavailable.items()))
 
 
-# Step 5: the pillars, every scored item, the flags and the verdict.
+# The pillars, every scored item, the flags and the verdict.
 def add_scorecard(sheet, card):
     sheet.add("score_overall", card.overall, "score /10", "Overall score")
     for pillar in card.pillars:
@@ -390,7 +370,7 @@ def add_scorecard(sheet, card):
                 continue
             sheet.add(fact_id("score_item", item.key), item.score, "score /10",
                       f"Score: {item.name}", note=item.basis)
-    # The scored values that are not already Step 3 metrics.
+    # Scored values that are not already metrics.
     scored = {i.key: i for p in card.pillars for i in p.items}
     for key, unit, label in (
             ("roe_average", "%", "ROE, 5-year average"),
@@ -440,7 +420,7 @@ def add_scorecard(sheet, card):
 
 
 # ---------------------------------------------------------------------------
-# The verdict reason (6.5): written by code from the facts, never by the AI
+# The verdict reason: written by code from the facts, never by the AI
 # ---------------------------------------------------------------------------
 
 
@@ -513,9 +493,8 @@ def pillar_words(pillar, facts):
     return f"{name} pillar {fact['display']}" if fact else f"{name} pillar n/m"
 
 
-# The verdict reason, naming the signals that drove it (the user's decision,
-# Step 6). Built only from the facts file and the verdict thresholds in
-# assumptions.yaml, so it can be re-derived from facts.json by hand:
+# The verdict reason, naming the signals that drove it. Built only from the
+# facts and the verdict thresholds, so it can be re-derived by hand:
 #   Buy    the two tests it passed, then the valuation signals scoring at
 #          least `driver_at_least` (they made it a Buy) and any scoring at
 #          most `drag_at_most` (what held it back).
@@ -603,7 +582,7 @@ def verdict_reason(verdict, facts, verdict_settings, high_flags,
     return text
 
 
-# The upside line of the locked header (the user's wording, Step 6).
+# The upside line of the locked header.
 def upside_label(upside_display, upside_source):
     basis = ("our conservative DCF" if "DCF" in (upside_source or "")
              else "our sum-of-the-parts value")
@@ -641,9 +620,7 @@ def add_sotp(sheet, card, sotp_result):
             "Sum-of-the-parts upside used in the valuation pillar")
 
 
-# The data caveats as memo lines. memo_caveats() gives {ticker: [notes]} for
-# the company and each peer it is valued against: the company's own notes are
-# printed as they are, a peer's are prefixed "Peer NESTLEIND: ".
+# The data caveats as memo lines; a peer's are prefixed "Peer NESTLEIND: ".
 def caveat_lines(ticker, caveats):
     lines = []
     for name, notes in (caveats or {}).items():
@@ -652,7 +629,7 @@ def caveat_lines(ticker, caveats):
     return lines
 
 
-# Builds the facts file for one company from the output of cli.analyse().
+# The facts file for one company, from the output of cli.analyse().
 # `bundle` is {data, metrics, valuation, scorecard, sotp, core, assumptions}.
 def build_facts(bundle, generated_on=None):
     data, metric_set = bundle["data"], bundle["metrics"]

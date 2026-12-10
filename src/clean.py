@@ -1,10 +1,8 @@
 """
-Step 2: parsing, cleaning and validation.
+Parsing, cleaning and validation of one Screener.in "Export to Excel" file into
+the standard table (one row per financial year).
 
-Takes one Screener.in "Export to Excel" file and turns it into our standard
-table (one row per financial year), then runs the validation checks.
-
-Rules this file follows:
+Rules:
   * no number is ever invented - if a row is missing we raise DataFileError;
   * anything computed instead of read is recorded in the row's `derived` dict
     together with the formula used;
@@ -32,8 +30,7 @@ from src.schema import (
 # ---------------------------------------------------------------------------
 
 
-# Turns a Screener "Report Date" cell into a date. Handles real date cells and
-# the usual text forms. Returns None if the cell is not a date at all.
+# A Screener "Report Date" cell (date or text) as a date, or None.
 def parse_period_end(value):
     if isinstance(value, dt.datetime):
         return value.date()
@@ -65,12 +62,8 @@ def fy_label(fiscal_year):
 
 # Compound annual growth rate over n years, as a percent:
 #     CAGR = (Value_latest / Value_n_years_ago) ^ (1 / n) - 1
-# Returns None unless both ends are positive. A root of a negative number is
-# not a real growth rate, and growth "from" a loss has no meaning - the plan
-# calls for "n/m" here rather than a number that looks usable.
-#
-# Lives here rather than in metrics.py because the validation checks need it
-# too, and metrics.py already imports from this module.
+# None unless both ends are positive: growth "from" a loss is shown as "n/m".
+# Here, not in metrics.py, because the validation checks need it too.
 def cagr(start, end, years):
     if start is None or end is None or years <= 0:
         return None
@@ -79,9 +72,8 @@ def cagr(start, end, years):
     return ((end / start) ** (1.0 / years) - 1.0) * 100.0
 
 
-# Revenue CAGR over the last n financial years of a table, using the years that
-# actually elapsed between the two period ends. Returns None when the table is
-# too short or either end is not positive.
+# Revenue CAGR over the last n years, using the time actually elapsed between
+# the period ends; None if the table is too short or an end is not positive.
 def revenue_cagr_over(table, years):
     rows = table.years
     if len(rows) < years + 1:
@@ -92,17 +84,14 @@ def revenue_cagr_over(table, years):
                 end_row.revenue * end_row.annual_factor, elapsed)
 
 
-# Whole months from one period end to the next, which is how long the later
-# period ran for: 31-Dec-2022 to 31-Mar-2024 is 15 months.
-# Day-of-month differences (28, 30, 31) are rounding noise and ignored.
+# Whole months between period ends (31-Dec-2022 to 31-Mar-2024 = 15), ignoring
+# the day of the month.
 def months_between(earlier, later):
     return (later.year - earlier.year) * 12 + (later.month - earlier.month)
 
 
-# Splits one spreadsheet row into its text label and its numbers.
-# The label is the first non-empty text cell; the values are the cells to the
-# right of it, kept against their column number. Returns (None, {}) for a row
-# with no text label.
+# (label, {column: number}) for one row: the first text cell and the numbers to
+# its right; (None, {}) if the row has no label.
 def split_label_and_values(row):
     label = None
     values = {}
@@ -139,8 +128,7 @@ def match_section_heading(label, section_headings):
     return None
 
 
-# True if this label is the one that carries the company name, e.g.
-#   COMPANY NAME | INFOSYS LTD
+# True for the label that carries the company name (COMPANY NAME | INFOSYS LTD).
 def is_company_name_label(label, screener_map):
     wanted = [s.strip().lower()
               for s in screener_map.get("company_name_labels", [])]
@@ -178,9 +166,7 @@ def read_data_sheet(path, screener_map):
             sections.setdefault(heading, {"dates": {}, "rows": {}})
             continue
 
-        # Above the first section heading sits the company name and a few
-        # summary rows. The name is a label/value pair; if this export does not
-        # use one, fall back to the first line of text.
+        # Before the first section: the company name, else the first text line.
         if current is None:
             if is_company_name_label(label, screener_map):
                 for value in values.values():
@@ -209,9 +195,8 @@ def read_data_sheet(path, screener_map):
 
     workbook.close()
 
-    # The DERIVED block has no "Report Date" row of its own. The Data Sheet is
-    # one grid, so a section without dates borrows them from the section named
-    # in config. Without this, every row in DERIVED is unreadable.
+    # DERIVED has no "Report Date" row, so it borrows the dates of the section
+    # named in config (the Data Sheet is one grid).
     fallback = screener_map.get("fallback_date_section")
     if fallback and sections.get(fallback, {}).get("dates"):
         for data in sections.values():
@@ -221,9 +206,8 @@ def read_data_sheet(path, screener_map):
     return company_name, sections
 
 
-# Finds one row and returns it as {fiscal_year: value}, using the date row of
-# its own section to work out which column is which year. Tries each spelling
-# in `labels` in order. Returns None if no spelling is in the file.
+# One row as {fiscal_year: value}, trying each spelling in `labels`; None if
+# none is in the file.
 def row_series(sections, section, labels, end_month):
     section_data = sections.get(section)
     if not section_data or not section_data["dates"]:
@@ -256,14 +240,9 @@ def period_ends(sections, end_month):
 
 # Total operating expenses per year, so that EBITDA = Sales - this:
 #     total = sum of the `labels` rows - sum of the `subtract_labels` rows
-# "Change in Inventory" is subtracted because the row holds the increase in
-# inventory, and goods made but not sold are not a cost of this year's sales.
-#
-# A blank cell in a row that exists counts as nil: TCS reports Change in
-# Inventory in FY17 only, and a services company has no raw material cost at
-# all. A year with no expense rows whatsoever gets no total, so EBITDA stays
-# unknown rather than being set equal to Sales.
-#
+# "Change in Inventory" is subtracted: goods made but unsold are not a cost of
+# this year's sales. A blank cell counts as nil (TCS has the row in FY17 only),
+# but a year with no expense rows at all gets no total, so EBITDA stays unknown.
 # Returns (totals, labels used, years where some row was blank).
 def expense_series(sections, screener_map, end_month):
     spec = screener_map["expense_fields"]
@@ -306,17 +285,14 @@ def expense_series(sections, screener_map, end_month):
 # ---------------------------------------------------------------------------
 
 
-# Fills blank cells with zero for the fields listed under `blank_is_zero` in
-# screener_map.yaml. A debt-free company's Borrowings and Interest cells are
-# empty rather than 0, and dropping those years would throw away good history.
-# Only rows that exist in the file are filled: a row that is missing altogether
-# still fails loudly, because that means the export changed shape.
-# Returns the list of fields that actually had a blank filled, for the notes.
+# Fills blanks with zero for the `blank_is_zero` fields (a debt-free company's
+# Borrowings cells are empty, not 0). A row missing altogether still fails.
+# Returns the fields that had a blank filled.
 def fill_blanks_with_zero(series, years, screener_map):
     filled = []
     for field in screener_map.get("blank_is_zero", []):
         values = series.get(field)
-        if values is None:          # row absent from the file - leave it alone
+        if values is None:
             continue
         gaps = [year for year in years if year not in values]
         if not gaps:
@@ -327,20 +303,10 @@ def fill_blanks_with_zero(series, years, screener_map):
     return filled
 
 
-# Works out whether a share count is in crore or in absolute numbers, and
-# converts if needed.
-#
-# Screener reports "Adjusted Equity Shares in Cr" in crore but
-# "No. of Equity Shares" as an absolute count (2,285,655,150 for Infosys). The
-# test is the identity that must hold in the accounts:
-#     Equity Share Capital (Rs crore) / Shares (crore) = Face Value (Rs/share)
-# If the implied face value is out by a power of ten, the share count is in the
-# wrong unit and is divided by that power of ten.
-#
-# Only the latest year is used to decide, because an adjusted share count is
-# restated for later bonuses and splits while Equity Share Capital is not, so
-# the identity legitimately breaks in earlier years.
-# Returns (shares, note) where note is None if nothing was changed.
+# Converts an absolute share count to crore if needed, using
+#     Equity Share Capital (Rs cr) / Shares (cr) = Face Value (Rs/share)
+# in the latest year only (later bonuses and splits break it in earlier
+# years). Returns (shares, note or None).
 def fix_share_units_if_needed(shares, equity_capital, face_value):
     usable = [y for y in sorted(shares, reverse=True)
               if shares.get(y) and equity_capital.get(y) and face_value.get(y)]
@@ -357,8 +323,8 @@ def fix_share_units_if_needed(shares, equity_capital, face_value):
     if power == 0:
         return shares, None
 
-    # Only convert if the gap really is a clean power of ten; anything else is
-    # a problem the units check should report rather than something to patch.
+    # Only a clean power of ten is converted; anything else is for the units
+    # check to report.
     if abs(ratio - 10 ** power) > 0.05 * (10 ** power):
         return shares, None
 
@@ -369,11 +335,9 @@ def fix_share_units_if_needed(shares, equity_capital, face_value):
     return converted, note
 
 
-# Screener normally reports Tax as an amount in Rs crore, but a few exports give
-# it as a percentage of PBT. Decides which it is by seeing which reading
-# satisfies PBT - Tax = Net Profit in more years, and converts if needed using
-# Tax amount = PBT x Tax% / 100.
-# Returns (tax_series, note) where note is None if nothing was changed.
+# Some exports give Tax as % of PBT: whichever reading satisfies
+# PBT - Tax = Net Profit in more years wins, converting by Tax = PBT x Tax% / 100.
+# Returns (tax_series, note or None).
 def fix_tax_units_if_needed(tax, pbt, net_profit, abs_tol, rel_tol):
     years = [y for y in tax if y in pbt and y in net_profit]
     if not years:
@@ -395,12 +359,10 @@ def fix_tax_units_if_needed(tax, pbt, net_profit, abs_tol, rel_tol):
     return tax, None
 
 
-# Capex for one year, in Rs crore.
-# Screener's export has no capex row, so unless the file has one we derive it:
+# Capex for one year (Rs cr), derived when the file has no capex row:
 #   Capex = (Net Block + CWIP) this year - (Net Block + CWIP) last year
 #           + Depreciation this year
-# The oldest year has no previous year, so its capex stays None rather than
-# being guessed.
+# None for the oldest year.
 def derive_capex(year, series):
     reported = series.get("capex_reported") or {}
     if year in reported:
@@ -422,31 +384,22 @@ def derive_capex(year, series):
     return capex, formula
 
 
-# Pulls one hand-entered figure for one year out of config/manual_figures.yaml.
-# Returns (value, source), both None when nothing was supplied - which is not
-# the same as a figure of zero, and the checks treat it differently.
+# (value, source) of one hand-entered figure; (None, None) if not supplied,
+# which the checks treat differently from zero.
 def manual_figure(manual, field, label):
     entry = ((manual or {}).get(field) or {}).get(label)
     if not isinstance(entry, dict) or entry.get("value") is None:
         return None, None
     source = entry.get("source") or "manual entry, source not recorded"
-    # An entry not yet confirmed from a filing says so everywhere its source is
-    # printed, so it cannot pass quietly into a finished memo.
+    # An unconfirmed entry says so wherever its source is printed.
     if entry.get("provisional"):
         source = f"PROVISIONAL - {source}"
     return float(entry["value"]), source
 
 
-# Reads only the revenue row and its year-end dates from a Screener export.
-# Returns {FY label: {"revenue", "period_end", "months"}}, months being None
-# for the oldest year (nothing to measure it from).
-#
-# For uses that need one figure, such as the sum-of-the-parts revenue
-# reconciliation. A lender's export (L&T Finance is an NBFC) can lack rows the
-# full schema requires - receivables, operating expense lines - so
-# build_financials may rightly refuse it, while its revenue is perfectly
-# readable. The revenue row is still found by the same labels from
-# screener_map.yaml ("Sales", "Revenue", ...), so nothing is guessed.
+# Only the revenue row: {FY label: {"revenue", "period_end", "months"}}.
+# For the sum-of-the-parts reconciliation, where a lender's export (L&T
+# Finance) lacks rows build_financials requires.
 def read_revenue(path, screener_map):
     _, sections = read_data_sheet(Path(path), screener_map)
     end_month = screener_map["fiscal_year_end_month"]
@@ -468,10 +421,8 @@ def read_revenue(path, screener_map):
     return out
 
 
-# Builds the standard table for one company from its Screener export.
-# Raises DataFileError if a required row is missing - it never fills a gap.
-# `manual` holds the hand-entered figures for this company (minority interest,
-# exceptional items) from config/manual_figures.yaml.
+# The standard table for one company; raises DataFileError if a required row
+# is missing. `manual` = its hand-entered figures from manual_figures.yaml.
 def build_financials(path, ticker, screener_map, assumptions,
                      company_name=None, downloaded_on=None, fetched_on=None,
                      manual=None):
@@ -483,7 +434,6 @@ def build_financials(path, ticker, screener_map, assumptions,
     end_month = screener_map["fiscal_year_end_month"]
     notes = []
 
-    # Read every row named in the config. Missing rows come back as None.
     series = {}
     for field, spec in screener_map["direct_fields"].items():
         series[field] = row_series(sections, spec["section"], spec["labels"], end_month)
@@ -503,10 +453,8 @@ def build_financials(path, ticker, screener_map, assumptions,
             "Re-download the Screener 'Export to Excel' file without editing it."
         )
 
-    # Shares outstanding: the DERIVED sheet's split-adjusted count if present,
-    # otherwise the balance sheet count. The adjusted row is in crore; the
-    # balance sheet row is an absolute count, so the unit is checked against
-    # the face value and converted if needed.
+    # Shares: the split-adjusted DERIVED count (crore) if present, else the
+    # balance sheet count (absolute, so its unit is checked).
     adjusted_shares = series.get("adjusted_shares") or {}
     raw_shares = series.get("share_count_raw") or {}
     if not adjusted_shares and not raw_shares:
@@ -528,7 +476,6 @@ def build_financials(path, ticker, screener_map, assumptions,
     if share_note:
         notes.append(share_note)
 
-    # Operating expenses, for EBITDA.
     expenses, expense_labels_used, partial_expense_years = expense_series(
         sections, screener_map, end_month)
     operating_profit = series.get("operating_profit") or {}
@@ -550,7 +497,6 @@ def build_financials(path, ticker, screener_map, assumptions,
             + ", ".join(fy_label(y) for y in partial_expense_years)
             + " (not every company reports every expense line)")
 
-    # Tax units.
     tolerances = assumptions["validation"]["pbt_tax_check"]
     series["tax"], tax_note = fix_tax_units_if_needed(
         series["tax"], series["pbt"], series["net_profit"],
@@ -565,8 +511,7 @@ def build_financials(path, ticker, screener_map, assumptions,
     skipped = []
     ordered_years = sorted(ends)
     for index, year in enumerate(ordered_years):
-        # How long this period ran for, measured from the previous period end.
-        # Unknown for the oldest year in the file.
+        # Period length in months; unknown for the oldest year.
         if index > 0:
             period_months = months_between(ends[ordered_years[index - 1]],
                                            ends[year])
@@ -577,7 +522,6 @@ def build_financials(path, ticker, screener_map, assumptions,
         reserves = (series.get("reserves") or {}).get(year)
         shares = share_source.get(year)
 
-        # Everything we cannot do without, for this year.
         needed = {
             "revenue": series["revenue"].get(year),
             "depreciation": series["depreciation"].get(year),
@@ -691,9 +635,8 @@ def build_financials(path, ticker, screener_map, assumptions,
     max_years = assumptions["data"]["max_years"]
     rows = rows[-max_years:]
 
-    # Say so when the bottom line is not simply PBT minus tax, because every
-    # per-share figure and ROE downstream uses net profit attributable to
-    # shareholders while the balance sheet may not be split the same way.
+    # Note when net profit is not simply PBT - tax: per-share figures and ROE
+    # use profit attributable to shareholders.
     latest = rows[-1]
     residual = latest.minority_and_associates or 0.0
     if abs(residual) > max(tolerances["abs_tolerance_cr"],
@@ -718,24 +661,15 @@ def build_financials(path, ticker, screener_map, assumptions,
 
 
 # ---------------------------------------------------------------------------
-# Validation (Step 2.3). Each check is its own function so it can be tested
-# on its own, and each returns the numbers that made it pass or fail.
+# Validation. Each check returns the numbers that made it pass or fail.
 # ---------------------------------------------------------------------------
 
 
 # PBT - Tax = Net Profit, within the tolerance in assumptions.yaml.
-#
-# In consolidated accounts the identity does not hold exactly: Screener's
-# "Net profit" is after minority interest and after the share of profit of
-# associates, while PBT and Tax are before. So a group with partly-owned
-# subsidiaries has a real residual - L&T's is 15-17% of after-tax profit in
-# every year, because LTIMindtree, LTTS and L&T Finance are not wholly owned.
-#
-# A residual is therefore accepted as minority interest when it behaves like
-# ownership rather than like a mistake: the same sign in at least
-# `min_consistent_years` of the window, and never more than
-# `max_minority_share` of after-tax profit. A one-off, a sign flip or anything
-# larger is a parse error and still fails.
+# Consolidated net profit is after minorities and associates, so a residual
+# is accepted as minority interest if it has the same sign in at least
+# `min_consistent_years` and never exceeds `max_minority_share` of after-tax
+# profit (L&T: 15-17%).
 def check_pbt_minus_tax(table, assumptions):
     settings = assumptions["validation"]["pbt_tax_check"]
     abs_tol = settings["abs_tolerance_cr"]
@@ -747,7 +681,7 @@ def check_pbt_minus_tax(table, assumptions):
 
     details = {}
     breaches = []          # years outside the per-year tolerance
-    material = []          # years with a residual worth explaining at all
+    material = []          # years with a residual worth explaining
     for row in rows:
         after_tax = row.pbt - row.tax
         residual = after_tax - row.net_profit
@@ -848,12 +782,8 @@ def check_no_missing_years(table, assumptions):
 #      year of the window;
 #   2. Equity Share Capital (Rs cr) / Shares (cr) = Face Value (Rs per share),
 #      in the latest year, which catches a share count in the wrong unit.
-#
-# The face value test is applied to the latest year only. Screener's adjusted
-# share count is restated for later bonuses and splits while Equity Share
-# Capital is reported as it stood, so the identity legitimately breaks in
-# earlier years - Infosys' 1:1 bonus in FY19 is one example. In the latest year
-# there is nothing left to restate for, so it must hold.
+# Face value is tested in the latest year only: later bonuses and splits
+# restate the share count but not Equity Share Capital (Infosys' FY19 bonus).
 def check_units_are_crore(table, assumptions):
     settings = assumptions["validation"]["units_check"]
     window = assumptions["data"]["window_years"]
@@ -1000,24 +930,15 @@ def minority_share_of_profit(row):
     return residual / max(abs(row.net_profit), 1.0)
 
 
-# Warning only: capex is derived from the change in fixed assets, so anything
-# that moves the asset base without cash being spent looks like capex. The
-# clearest case is FY20, when Ind AS 116 put leases on the balance sheet and
-# Net Block jumped for every company with leased offices.
-#
-# Capex far above depreciation in a single year is the signature of that, so it
-# is flagged. The year's figures are still kept - this is a warning, because a
-# genuine factory build looks the same - but free cash flow for that year
-# should not be trusted, and the memo must say so. Every year in the table is
-# checked, not just the 5-year window, because Step 3 reads the longer history.
-# Is this year's capex believable as money actually spent?
-# Returns (ok, reason) - reason is None when it is fine. Shared by the capex
-# check and by Step 4, which must leave the bad years out of the free cash flow
+# Is this year's capex believable as money spent? Derived capex far above
+# depreciation usually means assets arrived without cash (Ind AS 116 leases in
+# FY20).
+# Returns (ok, reason or None); the valuation drops failing years from the FCF
 # margin it projects from.
 def capex_looks_like_spending(row, limit):
     if row.capex is None:
         return False, "capex is unknown for this year"
-    # A figure read from a real cash flow row is actual spending, however large.
+    # Capex read from a real cash flow row is actual spending, however large.
     if "capex" not in row.derived:
         return True, None
     if row.capex < 0:
@@ -1075,13 +996,7 @@ def check_derived_capex_is_plausible(table, assumptions):
 
 
 # Warning only: years distorted by an exceptional item.
-#
-# The Screener export has no exceptional items row and its PBT reconciles
-# exactly without one, so there is nothing here to discover from the file: the
-# figures come from config/manual_figures.yaml, typed in from annual reports.
-# This check turns what you recorded there into something the memo has to
-# mention, so a one-off charge is never read as a change in the business.
-#
+# The figures come from manual_figures.yaml (the export has no such row).
 # Reported profit stays the basis for ROE and EPS, matching the company's own
 # return-on-net-worth definition.
 def check_exceptional_items(table, assumptions):
@@ -1127,12 +1042,8 @@ def check_exceptional_items(table, assumptions):
 
 # Warning only: the company clearly has minority interest, but nobody has
 # supplied the balance sheet figure.
-#
-# We know it exists because PBT - Tax - Net Profit is consistently positive.
-# Without the balance sheet amount, ROCE is overstated (capital employed is
-# missing the minority's share while EBIT includes all of the subsidiary's
-# profit) and EV is understated. Both are fixed by adding the figure to
-# config/manual_figures.yaml, so the check names the years it needs.
+# Without it ROCE is overstated and EV understated; the check names the years
+# to add to manual_figures.yaml.
 def check_minority_interest_supplied(table, assumptions):
     threshold = assumptions["validation"]["minority_interest_check"]["min_share_of_net_profit"]
     window = assumptions["data"]["window_years"]
@@ -1161,9 +1072,7 @@ def check_minority_interest_supplied(table, assumptions):
             details=details,
         )
 
-    # Minority interest sits on the balance sheet in every year, not only the
-    # years where its share of profit happened to be large, so ask for all of
-    # them once the company is known to have minorities.
+    # Once a company has minorities, every year needs the balance sheet figure.
     gaps = [row.label for row in rows if row.minority_interest is None]
     if gaps:
         return CheckResult(
@@ -1190,18 +1099,11 @@ def check_minority_interest_supplied(table, assumptions):
 
 # Warning only: periods that are not ordinary 12-month years ending in the
 # usual month.
-#
-# Two separate problems, both of which make a figure look like business
-# performance when it is not:
-#
-#   * a long or short period. Nestle India moved its year end from December to
-#     March, so the period ending March 2024 is 15 months: revenue, profit and
-#     ROE are all inflated for that year, and the drop to the next 12-month
-#     year reads as a 17% decline when the business did not shrink. Ratios are
-#     annualised where that matters (Step 3) and the memo has to say so.
-#   * a year end in a different month from everyone else. Nestle's pre-change
-#     years end in December and Siemens' end in September, so their FY labels
-#     are months out of step with a March-ending company's.
+#   * a long or short period: Nestle India's period to March 2024 is 15 months
+#     (December to March year-end change), inflating that year and making the
+#     next look like a 17% decline. Ratios are annualised in the metrics.
+#   * a different year-end month (Nestle pre-change, Siemens), so FY labels are
+#     out of step with March-ending companies.
 def check_reporting_periods(table, assumptions):
     expected_month = table.fiscal_year_end_month
     odd_length = {}
@@ -1250,13 +1152,8 @@ def check_reporting_periods(table, assumptions):
 
 # Warning only: the year the 5-year CAGR is measured from is an abnormal one,
 # so every growth rate taken from that window is flattered.
-#
-# Maruti and Eicher both show 21% five-year revenue CAGRs measured from FY21, a
-# COVID-depressed base; over longer windows they grow at 12-16%. A growth rate
-# is only as good as the year it starts from, and that year is chosen by the
-# window rather than by the business.
-#
-# Two tests, because a slump can arrive in one step or spread over two.
+# E.g. Maruti and Eicher show 21% five-year CAGRs from the COVID-hit FY21,
+# against 12-16% over longer windows.
 def check_growth_base_year_is_normal(table, assumptions):
     settings = assumptions["validation"]["growth_base_check"]
     window = assumptions["data"]["window_years"]
@@ -1281,11 +1178,8 @@ def check_growth_base_year_is_normal(table, assumptions):
     from_prior = base.revenue / prior.revenue - 1 if prior.revenue else 0.0
     from_peak = base.revenue / peak.revenue - 1 if peak.revenue else 0.0
 
-    # The third test, and the sharpest: how much the window's own CAGR exceeds
-    # the one measured over the whole file. Across the ten test companies this
-    # separates cleanly - Maruti 9.5 points and Eicher 7.5, against 4.7 for the
-    # next highest and under 1 point for six of them. It catches a flattering
-    # window directly, by its effect, rather than by guessing at the cause.
+    # Third test: the window CAGR's excess over the whole-file CAGR (Maruti 9.5
+    # points, Eicher 7.5, next highest 4.7).
     window_cagr = revenue_cagr_over(table, window)
     full_cagr = revenue_cagr_over(table, len(rows) - 1)
     dispersion = (None if window_cagr is None or full_cagr is None
@@ -1335,7 +1229,7 @@ def check_growth_base_year_is_normal(table, assumptions):
     )
 
 
-# All the checks, in the order the app should show them.
+# All the checks, in display order.
 ALL_CHECKS = [
     check_pbt_minus_tax,
     check_no_missing_years,
@@ -1350,7 +1244,6 @@ ALL_CHECKS = [
 ]
 
 
-# Runs every check and collects the results into one report.
 def validate_financials(table, assumptions, checked_on=None):
     results = [check(table, assumptions) for check in ALL_CHECKS]
     return ValidationReport(
@@ -1360,9 +1253,7 @@ def validate_financials(table, assumptions, checked_on=None):
     )
 
 
-# The checks that apply to a peer company (Step 4). Only its latest year is
-# used, for a multiple, so the 5-year window check would reject a peer for no
-# reason. The arithmetic and units checks still have to pass.
+# Checks for a peer: only its latest year is used, so no 5-year window check.
 PEER_CHECKS = [
     check_pbt_minus_tax,
     check_units_are_crore,
@@ -1370,7 +1261,6 @@ PEER_CHECKS = [
 ]
 
 
-# Validates a company that is only being used as a peer.
 def validate_peer(table, assumptions, checked_on=None):
     results = [check(table, assumptions) for check in PEER_CHECKS]
     return ValidationReport(
@@ -1380,8 +1270,7 @@ def validate_peer(table, assumptions, checked_on=None):
     )
 
 
-# Runs the checks and raises DataValidationError if a fatal one failed, so a
-# caller that wants "clean data or nothing" can use this instead.
+# Runs the checks; raises DataValidationError if a fatal one failed.
 def validate_or_raise(table, assumptions, checked_on=None):
     report = validate_financials(table, assumptions, checked_on)
     if not report.ok:

@@ -1,20 +1,12 @@
 """
-Step 4: the valuation engine.
-
-Produces a fair value *range*, not a number: a discounted cash flow in three
-scenarios, a comparison against peer multiples, and a sensitivity grid showing
-how much the answer moves when the two assumptions it rests on are changed.
-
-Rules this file follows:
+The valuation engine: a fair value range from a three-scenario DCF, peer
+multiples and a sensitivity grid.
 
   * every rate, cap and delta comes from the `valuation` block of
-    config/assumptions.yaml. Nothing is written into the code;
-  * every intermediate figure is kept - the projected revenue, the margin, the
-    discount factor and the present value of each year - so the memo can print
-    the whole working rather than a conclusion;
-  * years whose free cash flow is known to be unreliable (Step 2's capex check:
-    a lease year, an acquisition, a disposal) are left out of the margin the
-    projection is built from, and the exclusion is reported.
+    config/assumptions.yaml;
+  * every intermediate figure is kept, so the memo can print the working;
+  * years failing the capex check (a lease year, an acquisition) are left out of
+    the FCF margin, and the exclusion is reported.
 """
 
 import datetime as dt
@@ -40,24 +32,17 @@ from src.schema import (
 
 # The riskless rupee rate, Damodaran's way:
 #     riskless rate = government bond yield - India's default spread
-#
-# A G-sec yield is not riskless: it carries India's own default risk. Since the
-# India ERP already includes the country risk premium, leaving the default
-# spread in the bond yield would charge that country risk twice.
+# The India ERP already includes country risk, so leaving the default spread in
+# the G-sec yield would charge it twice.
 def riskless_rate(settings):
     return settings["government_bond_yield"] - settings["country_default_spread"]
 
 
 # Discount rate from the capital asset pricing model:
 #     r = riskless INR rate + beta x equity risk premium
-#
-# Beta comes from the first of these that is available, so a hand-set view wins
-# over the regression and the regression wins over a blanket 1.0:
-#   1. a per-company entry in assumptions.yaml;
-#   2. the Blume-adjusted beta computed from 3 years of weekly returns;
-#   3. the default.
-# A rate set directly in `discount_rate_overrides` (the app's slider) wins over
-# all three; the beta it implies, (r - riskless) / ERP, is reported with it.
+# Beta: a per-company entry, else the Blume-adjusted 3-year weekly regression,
+# else the default. A `discount_rate_overrides` rate (the app's slider) wins
+# over all three; its implied beta, (r - riskless) / ERP, is reported.
 def capm_discount_rate(settings, ticker, drivers=None):
     chosen = (settings.get("discount_rate_overrides") or {}).get(ticker.upper())
     if chosen is not None:
@@ -86,8 +71,7 @@ def capm_discount_rate(settings, ticker, drivers=None):
 # Revenue growth for each projected year, fading in a straight line from the
 # company's own recent growth to the industry figure by the final year:
 #     growth_t = start + (start - fade_to) x (t - 1) / (years - 1)  [reversed]
-# Every year is held inside the cap and floor from config, because no company
-# compounds at its best historical rate for ever.
+# Each year is held inside the configured cap and floor.
 def growth_path(start_growth, fade_to_growth, years, cap, floor):
     path = []
     for year in range(1, years + 1):
@@ -100,13 +84,9 @@ def growth_path(start_growth, fade_to_growth, years, cap, floor):
     return path
 
 
-# Average free cash flow margin (FCF / Revenue) over the window, using only
-# years whose capex looks like real spending.
-#
-# This is the link back to Step 2's capex check: Infosys FY20, HUL FY21 and
-# L&T FY26 all have free cash flow distorted by something that was not cash
-# being spent, and projecting from them would carry that straight into the fair
-# value. Returns (margin, years used, notes).
+# Average FCF margin (FCF / Revenue) over the window, using only years whose
+# capex looks like real spending (excludes e.g. Infosys FY20, HUL FY21, L&T
+# FY26). Returns (margin, years used, notes).
 def average_fcf_margin(table, settings, capex_limit, window):
     rows = table.last_n(window)
     notes = []
@@ -118,8 +98,7 @@ def average_fcf_margin(table, settings, capex_limit, window):
         if not ok or row.free_cash_flow is None or row.revenue <= 0:
             excluded.append(f"{row.label} ({reason or 'no free cash flow'})")
             continue
-        # Both halves come from the same period, so a long or short year needs
-        # no adjustment here - the margin is already a ratio.
+        # A ratio of one period, so a long or short year needs no adjustment.
         clean.append(row.free_cash_flow / row.revenue)
 
     if excluded:
@@ -127,8 +106,7 @@ def average_fcf_margin(table, settings, capex_limit, window):
                      + "; ".join(excluded))
 
     if len(clean) < settings["min_clean_years_for_margin"]:
-        # Fall back to every year that has a free cash flow at all, and say so
-        # loudly - this is a weak base for a projection.
+        # Fall back to every year with an FCF, and say so: a weak base.
         fallback = [row.free_cash_flow / row.revenue for row in rows
                     if row.free_cash_flow is not None and row.revenue > 0]
         if not fallback:
@@ -151,9 +129,7 @@ def average_fcf_margin(table, settings, capex_limit, window):
     return capped, len(clean), notes
 
 
-# Average EBIT margin over the window, for the NOPAT the terminal value needs.
-# Both halves of the ratio come from the same period, so a long or short year
-# needs no adjustment.
+# Average EBIT margin over the window, for the terminal value's NOPAT.
 def average_ebit_margin(table, window):
     margins = [row.ebit / row.revenue for row in table.last_n(window)
                if row.revenue > 0]
@@ -161,8 +137,7 @@ def average_ebit_margin(table, window):
 
 
 # Effective tax rate, averaged over the window and held inside the band from
-# config, for NOPAT = EBIT x (1 - t). Loss-making years are skipped: a tax rate
-# on a loss says nothing about the rate on future profits.
+# config, for NOPAT = EBIT x (1 - t). Loss-making years are skipped.
 def effective_tax_rate(table, settings, window):
     rates = [row.tax / row.pbt for row in table.last_n(window) if row.pbt > 0]
     if not rates:
@@ -179,20 +154,16 @@ def effective_tax_rate(table, settings, window):
     return clamped, note
 
 
-# Return on newly invested capital, for the terminal value.
-#
-# Defaults to the company's own average ROCE over the window, capped by
-# `ronic_cap` - above that we would be assuming a competitive advantage that
-# never erodes, which is the single easiest way to make a DCF say anything you
-# like. A per-company override in config wins over both.
+# RONIC for the terminal value: a per-company override, else average ROCE over
+# the window capped at `ronic_cap` (above it we would assume an advantage that
+# never erodes).
 def ronic_for(ticker, metric_set, settings):
     history = [m.value for m in metric_set.series("roce") if m.value is not None]
     return ronic_from_history(ticker, history, settings)
 
 
-# The same rule on any ROCE history given in percent, so a valuation that
-# measures return on capital differently (the L&T core, whose capital excludes
-# the subsidiary stakes) still shares the cap and the override.
+# The same rule on any ROCE history in percent (e.g. the L&T core, whose
+# capital excludes the subsidiary stakes).
 def ronic_from_history(ticker, history, settings, label="ROCE"):
     override = (settings.get("ronic_overrides") or {}).get(ticker.upper())
     if override is not None:
@@ -218,11 +189,8 @@ def ronic_from_history(ticker, history, settings, label="ROCE"):
 
 
 # The terminal growth rate actually usable, given the discount rate and RONIC.
-#
-# Two constraints, both of which produce nonsense if ignored:
-#   * g must be below r, or the perpetuity denominator goes negative;
-#   * g must be below RONIC, or the reinvestment rate g / RONIC exceeds 1 and
-#     the company would have to reinvest more than it earns to grow.
+#   * g < r, or the perpetuity denominator goes negative;
+#   * g < RONIC, or the reinvestment rate g / RONIC exceeds 1.
 # Both are reported when they bite.
 def usable_terminal_growth(wanted, rate, ronic, settings):
     notes = []
@@ -248,33 +216,23 @@ def usable_terminal_growth(wanted, rate, ronic, settings):
 
 # Terminal value by the value driver formula:
 #     TV = NOPAT(n+1) x (1 - g / RONIC) / (r - g)
-#
-# The term (1 - g / RONIC) is the share of profit left after paying for growth:
-# a company growing at g while earning RONIC on new capital must reinvest
-# g / RONIC of its profit. A company earning exactly its cost of capital on new
-# investment therefore gets no value at all from growing, which the plain
-# FCF perpetuity could not express - it rewarded growth regardless of the
-# return earned on it.
+# (1 - g / RONIC) is the profit left after reinvesting for growth, so growth at
+# RONIC = r adds no value.
 def terminal_value(next_year_nopat, growth, rate, ronic):
     reinvestment_rate = growth / ronic
     free_cash_flow = next_year_nopat * (1 - reinvestment_rate)
     return free_cash_flow / (rate - growth), reinvestment_rate
 
 
-# One DCF scenario, start to finish.
-#
+# One DCF scenario:
 #   1. project revenue for 5 years on the faded growth path
 #   2. free cash flow = revenue x the margin
 #   3. discount each year at r:  PV = FCF_t / (1 + r) ^ t
 #   4. terminal value on the final year's cash flow, discounted back
 #   5. fair value per share =
 #        (PV of years + PV of terminal - net debt - minority interest) / shares
-#
-# Net debt and minority interest are both taken off because the projected cash
-# flows belong to the whole business: debt holders and the minorities in
-# partly-owned subsidiaries have a claim on them before shareholders do. That
-# is the same reason minority interest is added when computing EV from a market
-# price, just read in the other direction.
+# Debt holders and minorities have a claim on the whole business's cash flows
+# before shareholders, mirroring EV = market cap + debt - cash + minorities.
 def run_dcf(table, scenario, settings, drivers, ticker=None,
             rate_override=None, terminal_growth_override=None,
             start_growth_override=None, explicit_path_override=None):
@@ -286,8 +244,7 @@ def run_dcf(table, scenario, settings, drivers, ticker=None,
 
     rate, beta, beta_source = capm_discount_rate(settings, ticker, drivers)
     rate += deltas["discount_delta"]
-    # The sensitivity grid and the reverse DCF each ask for one exact input at
-    # a time, instead of the value the model would choose.
+    # The sensitivity grid and the reverse DCF fix one input at a time.
     if rate_override is not None:
         rate = rate_override
         beta_source = f"discount rate of {rate:.2%} set directly"
@@ -302,9 +259,7 @@ def run_dcf(table, scenario, settings, drivers, ticker=None,
     start_growth = (drivers["start_growth"] if start_growth_override is None
                     else start_growth_override)
     if explicit_path_override is not None:
-        # The "how many years of this growth?" calculation supplies its own
-        # path: a flat run at the historical rate, however long, instead of the
-        # usual five fading years.
+        # The years-of-growth search: a flat run at the historical rate.
         path = [max(settings["growth_floor"], min(settings["growth_cap"], g))
                 for g in explicit_path_override]
         explicit_years = len(path)
@@ -315,8 +270,7 @@ def run_dcf(table, scenario, settings, drivers, ticker=None,
                            settings["growth_floor"])
 
     latest = table.latest()
-    # A long or short final year is annualised first, or the whole projection
-    # starts from a base that is not a year.
+    # A long or short final year is annualised first.
     revenue = latest.revenue * latest.annual_factor
     if not latest.is_full_year:
         notes.append(f"{latest.label} covers {latest.months} months; its "
@@ -327,9 +281,8 @@ def run_dcf(table, scenario, settings, drivers, ticker=None,
     #   "fcf_margin" (default):  FCF = revenue x the historical FCF margin
     #   "nopat":                 FCF = revenue x EBIT margin x (1 - t)
     #                                  x (1 - growth / ROIC)
-    # The second is built from EBIT, so nothing below it - Other Income,
-    # dividends from subsidiaries - can enter the cash flow. ROIC is held at
-    # the company's current return; the fade stage then moves it to RONIC.
+    # "nopat" keeps Other Income and subsidiary dividends out of the cash flow.
+    # ROIC is held at the current return; the fade then moves it to RONIC.
     basis = drivers.get("explicit_basis", "fcf_margin")
     projections = []
     for index, growth in enumerate(path, start=1):
@@ -358,8 +311,7 @@ def run_dcf(table, scenario, settings, drivers, ticker=None,
         ))
     pv_explicit = sum(p.present_value for p in projections)
     if basis == "nopat" and projections:
-        # Reported as the first projected year's cash flow margin, which is
-        # the figure comparable with the historical FCF margin.
+        # The first projected year's margin, comparable with the historical one.
         fcf_margin = projections[0].fcf_margin
 
     # ---- The terminal growth and return the fade aims at -------------------
@@ -376,16 +328,14 @@ def run_dcf(table, scenario, settings, drivers, ticker=None,
     # each year's growth for the capital it needs.
     nopat = revenue * ebit_margin * (1 - tax_rate)
     current_roic = drivers["current_roic"]
-    # With no explicit years at all (the zero-year case of the sustained-growth
-    # search) the fade starts from the company's own growth rate.
+    # With no explicit years the fade starts from the company's own growth.
     last_growth = path[-1] if path else start_growth
     fade_projections = []
     for step in range(1, fade_years + 1):
         weight = step / fade_years
         growth = last_growth + (terminal_growth - last_growth) * weight
         roic = current_roic + (ronic - current_roic) * weight
-        # Keep the return above the growth rate, or the reinvestment this year
-        # would exceed the profit earned.
+        # Return above growth, or reinvestment would exceed profit.
         roic = max(roic, growth + settings["ronic_floor_spread"])
 
         nopat = nopat * (1 + growth)
@@ -451,9 +401,7 @@ def run_dcf(table, scenario, settings, drivers, ticker=None,
 
 
 # Fair value per share across a grid of discount rates and terminal growth
-# rates (Step 4.4), which is the honest way to show how much of the answer is
-# assumption. Cells where terminal growth is too close to the discount rate are
-# left empty rather than filled with a number the formula cannot support.
+# rates. Cells where g is too close to r are left empty.
 def sensitivity_grid(table, settings, drivers, ticker=None):
     base_rate, _, _ = capm_discount_rate(settings, ticker or table.ticker,
                                          drivers)
@@ -470,7 +418,6 @@ def sensitivity_grid(table, settings, drivers, ticker=None):
             if growth > rate - settings["min_spread_over_growth"]:
                 row_values.append(None)
                 continue
-            # Re-run the base case with these two assumptions swapped in.
             result = run_dcf(table, "base", settings, drivers, ticker,
                              rate_override=rate,
                              terminal_growth_override=growth)
@@ -481,18 +428,10 @@ def sensitivity_grid(table, settings, drivers, ticker=None):
                        values=values)
 
 
-# The discount rate at which the base case DCF gives exactly today's price -
-# a reverse DCF. Found by bisection between the bounds in config.
-#
-# This is the most useful single line in the valuation, because it turns "our
-# model says the share is 19% expensive" into "the market is pricing a 12.1%
-# cost of equity against our 13.8%". The reader can then judge the assumption
-# instead of the conclusion. The implied beta that goes with it is
+# Reverse DCF: the discount rate at which the base case gives today's price,
+# by bisection between the configured bounds. Implied beta =
 #     (implied rate - risk free rate) / equity risk premium
-#
-# Returns (rate, beta, note). The rate is None when no rate inside the bounds
-# produces today's price, which is itself informative: the cash flows being
-# projected cannot justify the price at any sensible discount rate.
+# Returns (rate, beta, note); rate is None if no rate in the bounds works.
 def implied_discount_rate(table, settings, drivers, price, ticker=None):
     if not price:
         return None, None, "no price, so no implied discount rate"
@@ -503,8 +442,7 @@ def implied_discount_rate(table, settings, drivers, price, ticker=None):
         return run_dcf(table, "base", settings, drivers, ticker,
                        rate_override=rate).fair_value_per_share
 
-    # Fair value falls as the discount rate rises, so the price has to sit
-    # between the two ends for a solution to exist.
+    # Fair value falls as r rises, so the price must sit between the ends.
     if fair_value_at(low) < price:
         return None, None, (
             f"even at a discount rate of {low:.1%} the projected cash flows are "
@@ -528,17 +466,10 @@ def implied_discount_rate(table, settings, drivers, price, ticker=None):
     return rate, beta, None
 
 
-# The other half of the reverse DCF: the starting revenue growth that makes the
-# base case equal today's price, with the discount rate left at its CAPM value.
-#
-# Reported beside the company's own historical CAGR, this is the question the
-# memo actually wants answered - "the price needs 18% growth and the company
-# has managed 11%" says far more than a fair value does. Also returns the
-# average growth across the ten projected years, which is the honest headline
-# because the first year's figure fades away.
-#
-# With `with_side=True` a fourth value says which end of the range the price
-# fell off ("above" or "below"), or None when a rate was found.
+# Reverse DCF: the starting revenue growth that makes the base case equal
+# today's price at the CAPM rate, plus the 10-year average growth (the headline,
+# since the first year fades). `with_side=True` adds which end the price fell
+# off ("above"/"below"), or None.
 def implied_growth_rate(table, settings, drivers, price, ticker=None,
                         with_side=False):
     start, average, note, side = _implied_growth(table, settings, drivers,
@@ -587,23 +518,10 @@ def _implied_growth(table, settings, drivers, price, ticker=None):
     return start, average, None, None
 
 
-# The third reverse-DCF question, and the most robust of them: **how long would
-# the company have to keep doing what it has been doing** to be worth today's
-# price?
-#
-# It holds the company's own 5-year growth rate and its current return on
-# capital flat for N years, then applies the usual fade and terminal value, and
-# finds the N at which the fair value reaches the market price. Unlike the
-# implied growth search this is almost always answerable, because value keeps
-# rising with N - the growth rate itself is capped, but the number of years it
-# runs for is not.
-#
-# "The price needs 14 years of 12% growth; the company has managed 5" is a
-# sentence an analyst can argue with.
-#
-# Returns (years, note, ceiling). Years is fractional, interpolated between the
-# two whole years that bracket the price; it is None when no runway reaches the
-# price, and `ceiling` then says what the value converges to.
+# Reverse DCF: the years N of flat historical growth and current ROIC (then the
+# usual fade and terminal value) at which fair value reaches today's price.
+# Returns (years, note, ceiling): years interpolated, or None with `ceiling`
+# the value it converges to.
 def implied_years_of_growth(table, settings, drivers, price, ticker=None,
                             max_years=40, growth=None):
     if not price:
@@ -625,7 +543,6 @@ def implied_years_of_growth(table, settings, drivers, price, ticker=None,
     for years in range(1, max_years + 1):
         value = fair_value_after(years)
         if value >= price:
-            # Straight-line interpolation between the two bracketing years.
             span = value - previous
             fraction = 0.0 if span == 0 else (price - previous) / span
             exact = years - 1 + fraction
@@ -636,11 +553,8 @@ def implied_years_of_growth(table, settings, drivers, price, ticker=None,
             return exact, note, None
         previous = value
 
-    # A runway only reaches any price when the sustained growth rate is above
-    # the discount rate. Below it, each extra year is discounted harder than it
-    # grows, the sum converges to roughly FCF1 / (r - g), and no length of
-    # runway gets past that ceiling. Worth saying precisely, because it locates
-    # the gap for the reader.
+    # With g below r the value converges to about FCF1 / (r - g), so no runway
+    # gets past that ceiling.
     rate, _, _ = capm_discount_rate(settings, ticker or table.ticker, drivers)
     ceiling = fair_value_after(max_years)
     if capped < rate:
@@ -663,19 +577,10 @@ def implied_years_of_growth(table, settings, drivers, price, ticker=None,
 
 # Values a company's holdings in its listed subsidiaries at
 #     shares held x the subsidiary's share price / 10^7   (Rs crore)
-# when the exact share count is given (from the parent's investment note),
-# otherwise at
+# when the share count is given (from the parent's investment note), else at
 #     stake x the subsidiary's market cap
-# and applies the holding company discounts asked for, because the market
-# rarely pays full value for a stake held through a parent. The share count is
-# the better input: it needs no estimate of the subsidiary's total shares.
-#
-# This is the half of a sum-of-the-parts that needs no modelling: the market's
-# own price for each subsidiary is the right input, and nothing here is our
-# estimate. The other half - a DCF on the core business - needs the standalone
-# financials and is kept separate so the two cannot be confused.
-#
-# Returns (parts, total_by_discount, notes).
+# then applies the holding company discounts. Market prices, no modelling; the
+# core DCF lives in sotp.py. Returns (parts, total_by_discount, notes).
 def listed_stakes_value(ticker, manual, data_dir=None, offline=False,
                         discounts=(0.0,)):
     from src import fetch
@@ -691,10 +596,9 @@ def listed_stakes_value(ticker, manual, data_dir=None, offline=False,
     else:
         notes.append(f"Holdings: {spec.get('source', 'no source')}")
 
-    # The Yahoo symbol comes from config.yahoo_symbol (so LTIM -> LTM.NS is set
-    # once, in peers.yaml), unless the entry carries its own `yahoo_symbol`.
-    # A hand-entered `price` (with shares) or `market_cap_cr` (with stake),
-    # each with a source, covers a subsidiary Yahoo does not cover at all.
+    # Symbol from config.yahoo_symbol unless the entry has its own. A
+    # hand-entered `price` or `market_cap_cr`, with a source, covers a
+    # subsidiary Yahoo lacks.
     def entered_by_hand(entry):
         if entry.get("shares") is not None:
             return entry.get("price") is not None
@@ -765,14 +669,12 @@ def listed_stakes_value(ticker, manual, data_dir=None, offline=False,
 
 
 # ---------------------------------------------------------------------------
-# Peers (Step 4.3)
+# Peers
 # ---------------------------------------------------------------------------
 
 
-# Loads one peer and computes its two multiples from its latest year.
-# Peers go through the same parser as the company, with a lighter set of checks
-# (only the latest year is used, so a 5-year window is not required).
-# Returns (PeerMultiple, None) or (None, reason it could not be used).
+# One peer's multiples from its latest year, after the lighter peer checks.
+# Returns (PeerMultiple, None) or (None, reason).
 def load_peer(ticker, assumptions, data_dir=None, config_dir=None, offline=True):
     from src import fetch                      # imported here to avoid a cycle
     from src.clean import validate_peer
@@ -800,8 +702,7 @@ def load_peer(ticker, assumptions, data_dir=None, config_dir=None, offline=True)
 
     latest = table.latest()
     market_cap = snapshot.market_cap_cr
-    # Clean earnings: a peer's one-off gain or charge would distort the median
-    # as much as the company's own would distort its multiple.
+    # Clean earnings: a peer's one-off would distort the median.
     profit, clean_note = clean_profit(latest)
     annual_profit = annualise(profit, latest)
     annual_ebitda = annualise(latest.ebitda, latest)
@@ -815,8 +716,7 @@ def load_peer(ticker, assumptions, data_dir=None, config_dir=None, offline=True)
         note = "; ".join(filter(None, [
             note, f"{latest.label} covers {latest.months} months; flows annualised"]))
 
-    # The same ROE and CAGR definitions as the company's own (Step 3), so the
-    # "expensive vs peers" rule compares like with like.
+    # The same ROE and CAGR definitions as the company's own metrics.
     previous = table.years[-2] if len(table.years) >= 2 else None
     peer_roe = roe(latest, previous).value
     peer_growth = growth_metric(table, "revenue_cagr_3y", "Revenue CAGR 3y",
@@ -842,9 +742,7 @@ def load_peer(ticker, assumptions, data_dir=None, config_dir=None, offline=True)
 #     implied value from P/E        = median peer P/E x the company's EPS
 #     implied value from EV/EBITDA  = (median peer EV/EBITDA x EBITDA
 #                                      - net debt - minority interest) / shares
-#
-# A median of fewer than `min_peers_for_median` names is not used for anything,
-# because two numbers do not have a middle worth the name.
+# No median from fewer than `min_peers_for_median` names.
 def compare_with_peers(table, metric_set, assumptions, data_dir=None,
                        config_dir=None, offline=True):
     from src.metrics import annualise, clean_profit
@@ -866,8 +764,6 @@ def compare_with_peers(table, metric_set, assumptions, data_dir=None,
         notes.append("Peers with no usable data: "
                      + "; ".join(f"{t} ({why})" for t, why in unavailable.items()))
 
-    # Medians. Fewer than `min_peers_for_median` names have no middle worth the
-    # name, so no median is produced at all rather than a weak one.
     pes = [p.pe for p in peers if p.pe is not None]
     evs = [p.ev_ebitda for p in peers if p.ev_ebitda is not None]
     minimum = settings["min_peers_for_median"]
@@ -895,8 +791,7 @@ def compare_with_peers(table, metric_set, assumptions, data_dir=None,
                           - (latest.minority_interest or 0.0))
         implied_from_ev = implied_equity / latest.shares_outstanding
 
-    # The same FY basis point as everywhere else: a peer whose year ended six
-    # months earlier is not being compared like for like.
+    # Flag peers whose year ended months earlier.
     stale = [f"{p.ticker} ({p.period}, ended {p.period_end})" for p in peers
              if abs((latest.period_end - p.period_end).days) > 100]
     if stale:
@@ -904,9 +799,8 @@ def compare_with_peers(table, metric_set, assumptions, data_dir=None,
                      f"{latest.label} ({latest.period_end}): "
                      + ", ".join(stale))
 
-    # Every P/E comparison is on earnings excluding exceptional items (clean),
-    # with the reported multiple kept for the memo. A metric set from before
-    # the clean multiples existed falls back to the reported ones.
+    # P/E comparisons use clean earnings (excluding exceptional items); an older
+    # metric set without them falls back to reported.
     own_pe = metric_set.get("pe_clean") or metric_set.get("pe")
     own_pe_reported = metric_set.get("pe")
     own_ev_ebitda = metric_set.get("ev_ebitda")
@@ -915,8 +809,7 @@ def compare_with_peers(table, metric_set, assumptions, data_dir=None,
     historical = [m.value for m in metric_set.series(history_key)
                   if m.value is not None]
 
-    # Built last, because pydantic copies the lists it is given - appending to
-    # `notes` after construction would change nothing.
+    # Built last: pydantic copies lists, so later appends would be lost.
     return PeerComparison(
         peers=peers,
         unavailable=unavailable,
@@ -939,10 +832,7 @@ def compare_with_peers(table, metric_set, assumptions, data_dir=None,
 
 # Values one company: three DCF scenarios, the peer comparison and the
 # sensitivity grid.
-#
-# `metric_set` supplies the historical growth the projection starts from and
-# the company's own multiples, so the valuation never recomputes anything the
-# metrics engine already produced.
+# `metric_set` supplies the starting growth and the company's own multiples.
 def value_company(table, metric_set, assumptions, price=None, sector=None,
                   data_dir=None, config_dir=None, offline=True,
                   with_peers=True, computed_on=None):
@@ -951,7 +841,7 @@ def value_company(table, metric_set, assumptions, price=None, sector=None,
     window = assumptions["data"]["window_years"]
     notes = []
 
-    # Where the growth path starts: the company's own 5-year revenue CAGR.
+    # The growth path starts at the 5-year revenue CAGR...
     cagr_metric = metric_set.get(f"revenue_cagr_{window}y")
     if cagr_metric is None or cagr_metric.value is None:
         shorter = metric_set.get("revenue_cagr_3y")
@@ -964,7 +854,7 @@ def value_company(table, metric_set, assumptions, price=None, sector=None,
                      "projection starts from the 3-year figure")
     start_growth = cagr_metric.value / 100.0
 
-    # Where it fades to: the industry figure for this company's sector.
+    # ...and fades to the sector's industry growth.
     industry = settings["industry_growth"]
     sector = sector or config.company_info(table.ticker, config_dir).get("sector")
     fade_to = industry.get(sector, industry["default"])
@@ -976,7 +866,6 @@ def value_company(table, metric_set, assumptions, price=None, sector=None,
         table, settings, capex_limit, window)
     notes.extend(margin_notes)
 
-    # The drivers every scenario and every reverse calculation shares.
     ebit_margin = average_ebit_margin(table, window)
     if ebit_margin is None:
         raise DataFileError(f"{table.ticker}: no usable EBIT margin history.")
@@ -1030,9 +919,7 @@ def value_company(table, metric_set, assumptions, price=None, sector=None,
                      "the terminal value, so the answer rests mostly on the "
                      "long-run assumptions rather than the projected years")
 
-    # Investments that have not been split into treasury and strategic. Only
-    # worth raising when they are big enough against market cap to move the
-    # answer - the threshold is in config.
+    # Flag unsplit investments only when large against market cap.
     latest = table.latest()
     if price and price.market_cap_cr and latest.unclassified_investments > 0:
         share = latest.unclassified_investments / price.market_cap_cr
@@ -1058,11 +945,8 @@ def value_company(table, metric_set, assumptions, price=None, sector=None,
      implied_growth_outside) = implied_growth_rate(
         table, settings, drivers, price.close if price else None,
         with_side=True)
-    # The runway question at two paces, because the window changes the answer
-    # and the reader should see both. The recent pace is the 5-year CAGR the
-    # DCF projects from; the long-run pace is measured over the whole file, and
-    # for a company whose window starts in an abnormal year the two differ a
-    # lot - Maruti's 21% against 12%.
+    # The runway at two paces: the 5-year CAGR and the whole-file CAGR, which
+    # differ a lot after an abnormal base year (Maruti 21% vs 12%).
     runways = []
     paces = [("recent pace (5y CAGR)", metric_set.get(f"revenue_cagr_{window}y")),
              ("long-run pace (full-file CAGR)", metric_set.get("revenue_cagr_full"))]

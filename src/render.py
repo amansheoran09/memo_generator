@@ -1,4 +1,4 @@
-"""Step 7.1: the finished memo as HTML with charts, and as a PDF.
+"""The finished memo as HTML with charts, and as a PDF.
 
     python -m src.cli render INFY        (results/INFY/memo.html and memo.pdf)
     python -m src.cli render-all
@@ -126,10 +126,8 @@ def margin_chart(facts, settings):
             "caption": caption}
 
 
-# Chart 3: the DCF bear-to-bull range as a band, the base case as a marker,
-# the share price as a vertical line, and the sum-of-the-parts value when
-# the company has one (LT). Values sit in the legend, not on the band, so
-# they cannot collide when the range is narrow.
+# Chart 3: the DCF bear-to-bull band, base-case marker, price line and (LT)
+# SOTP value. Values sit in the legend so a narrow band cannot crowd them.
 def valuation_chart(facts_doc, settings):
     locked = facts_doc["locked"]
     shown = locked.get("display", {})

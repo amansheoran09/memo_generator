@@ -1,55 +1,36 @@
-# Step 6: the AI narrative. Every setting the narrative, its checkers and its
-# display strings use lives here, not in code.
-
-# The AI model. The API key is never in this file or in code: the Anthropic SDK
-# reads ANTHROPIC_API_KEY (or an `ant auth login` profile) from the
-# environment. provider "file" reads answers written to files instead (any
-# chat model, pasted by hand); see NOTES.md.
 model:
-  provider: anthropic
+  provider: api
+  api_key_env: ANTHROPIC_API_KEY
   name: claude-opus-5-5
-  effort: medium          # low | medium | high | xhigh | max
+  effort: medium
   max_tokens: 16000
-  # On a safety refusal the API re-runs the request on a fallback model
-  # (server-side fallbacks, beta). Set to false to turn it off.
   server_side_fallback: true
 
-# 6.3: on a failed check, ask again at most this many times, then fall back
-# to the template sentences below.
 max_retries: 2
 
-# 6.3 number checker. Tokens that are numbers but not financial data, so need
-# no citation (the user's decision, Step 6): FY labels, 4-digit years, dates,
-# and period lengths.
 structural_tokens:
-  - 'FY\d\d(?:\s*[-–]\s*FY\d\d)?'                  # FY26, FY21-FY26
-  - '\b\d{4}-\d{2}-\d{2}\b'                         # 2026-12-07
+  - 'FY\d\d(?:\s*[-–]\s*FY\d\d)?'
+  - '\b\d{4}-\d{2}-\d{2}\b'
   - '\b\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\b'
   - '\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},?\s+\d{4}\b'
-  - '\b(?:19|20)\d{2}\b'                            # 4-digit years
-  - '\b\d+-year\b'                                  # 5-year
-  - '\b\d+\s+years?\b'                              # 5 years
-# 6.5 verdict lock: words the AI may not write. The verdict is printed by code.
+  - '\b(?:19|20)\d{2}\b'
+  - '\b\d+-year\b'
+  - '\b\d+\s+years?\b'
 verdict_words: [buy, sell, hold, avoid, accumulate, overweight, underweight,
                 outperform, underperform, recommend, recommends, recommended,
                 recommendation, target price]
-# 6.2: neutral language. "exceptional" is not here: "exceptional items" is an
-# accounting term the memo needs.
 hype_words: [stellar, robust, phenomenal, incredible, massive, skyrocket,
              skyrocketing, soar, soaring, explosive, blockbuster, stunning,
              spectacular, amazing, outstanding, unstoppable, best-in-class,
              world-class, no-brainer, multibagger, guaranteed, must-own,
              compelling, impressive, remarkable, dramatic, dramatically, huge]
 
-# Display strings: what the memo prints for each unit. The AI is told to copy
-# them exactly; the number checker accepts any rounding that matches.
 display:
-  # unit: [decimals, prefix, suffix, indian_grouping, strip_trailing_zeros]
   Rs cr:     [0, "₹", " cr", true, false]
   Rs:        [2, "₹", "", true, false]
   "%":       [1, "", "%", false, false]
   x:         [1, "", "x", false, false]
-  x_small:   [2, "", "x", false, false]    # multiples below small_x_below
+  x_small:   [2, "", "x", false, false]
   pts:       [1, "", " pts", false, false]
   days:      [0, "", " days", false, false]
   years:     [1, "", " years", false, false]
@@ -57,30 +38,18 @@ display:
   score /10: [2, "", "/10", false, true]
   points:    [1, "", " points", false, true]
   small_x_below: 5
-  # Relative differences print as whole percentages (14%, -27%), as an
-  # analyst would write them.
   whole_percent: [upside_base, premium_to_peer_pe, pe_vs_own_history_value,
                   dcf_gap_value, sotp_upside, flag_expensive_vs_peers_premium,
                   flag_rising_debt_rise, weight_growth, weight_quality,
                   weight_balance_sheet, weight_valuation, weight_red_flags]
 
-# The verdict reason in the locked header is written by code (facts.py,
-# verdict_reason): a valuation signal scoring at least driver_at_least is
-# named as a driver, one at most drag_at_most as holding it back.
 verdict_reason:
   driver_at_least: 8
   drag_at_most: 4
 
-# Prose rules checked by code (the user's decisions, Step 6 revision).
 max_numbers_per_sentence: 2
-# Ids the prose may not cite: pillar and item scores live in the scorecard
-# table, which code renders.
 forbidden_ids: ['score_\w+', 'penalty_\w+', 'weight_\w+']
 
-# The thesis: three bullets, most important first. Code decides the order
-# from the scorecard (facts.thesis_priorities); signals with equal scores are
-# ranked by `signal_order`. The first bullet must cite one of the lead
-# signal's `lead_ids`.
 thesis:
   signal_order: [implied_growth, pe_vs_own_history, pe_vs_peers, dcf_gap]
   lead_ids:
@@ -90,23 +59,12 @@ thesis:
     dcf_gap: [upside_base, fair_value_base, dcf_gap_value, sotp_upside,
              sotp_value_base]
 
-# Lines of the Methodology & Limitations appendix that are the same for every
-# company. {id} becomes the fact's display string; a line whose facts are
-# missing is dropped. Company caveats, data warnings and DCF notes follow.
 methodology:
   - "Reverse DCF: at today's price the DCF needs starting revenue growth of {implied_growth_start}, fading to a 10-year average of {implied_growth_average}. It differs from the growth implied by the P/E ({g_implied}), which is the steady growth that justifies the P/E on the value-driver formula with ROE capped at {g_implied_roe_used}; the memo's prose uses the latter."
   - "The DCF is deliberately conservative and is one of four valuation signals, with the P/E against its own history, the P/E against peers and the growth the P/E implies."
   - "Every P/E uses earnings excluding exceptional items where they are flagged."
   - "The low-return-on-capital test compares pre-tax ROCE with a post-tax cost of equity, so it is lenient."
 
-# The memo's narrative sections, one AI call each (6.2). `facts` are regular
-# expressions over fact ids: only matching facts are sent (each section gets
-# its own subset). `text` likewise over text-fact ids. `fired_flags: true`
-# also sends the facts and text of the red-flag tests that fired. `requires`
-# names text facts of which at least one must exist (or "fired_flags"); if
-# none does, the AI is not called and the memo says what is missing.
-# `bullets` asks for that many bullets instead of prose. `fallback` sentences
-# use {id} for "display [id]"; a sentence whose facts are missing is dropped.
 sections:
   - key: thesis
     title: Thesis

@@ -1,19 +1,11 @@
 """
-Step 3: the metrics engine.
+The metrics engine: one function per ratio, each returning a Metric with the
+value, the formula in words and its inputs, so every figure can be redone by hand.
 
-One function per ratio. Each returns a Metric carrying the value, the formula
-in words, and the exact numbers that went into it, so every figure in the memo
-can be shown as a sum the reader can redo by hand.
-
-Two rules run through the whole file:
-
-  * a ratio that is not meaningful returns `value=None` with a `note` saying
-    why, and the memo prints "n/m". A CAGR out of a loss-making year, a
-    coverage ratio with no interest cost and a ROE on negative equity are all
-    real situations, and a number would be a lie in each of them;
-  * nothing is read from the spreadsheet here. The metrics engine only sees the
-    validated table from Step 2 and the price snapshot, so a figure cannot
-    sneak in without having been through the checks.
+  * a ratio that is not meaningful (CAGR from a loss, coverage with no interest,
+    ROE on negative equity) returns `value=None` with a `note`; the memo prints
+    "n/m";
+  * only the validated table and the price snapshot are read here.
 """
 
 import datetime as dt
@@ -32,8 +24,7 @@ def metric(key, name, value, unit, period, formula, inputs, source, note=None):
                   formula=formula, inputs=inputs, source=source, note=note)
 
 
-# Divides a by b, returning None when the answer would not mean anything:
-# a zero or negative denominator, or a missing input.
+# a / b, or None for a missing input or a zero or negative denominator.
 def safe_divide(a, b, require_positive_denominator=True):
     if a is None or b is None:
         return None
@@ -44,14 +35,12 @@ def safe_divide(a, b, require_positive_denominator=True):
     return a / b
 
 
-# `cagr` is imported from clean.py, where the validation checks need it too.
-# It stays available as metrics.cagr for everything that already uses it.
+# `cagr` lives in clean.py (the validation checks need it) and is re-exported.
 
 
 # Earnings per share in Rs:
 #     EPS = Net Profit / Shares Outstanding
-# Net profit is in Rs crore and the share count in crore, so the answer is
-# already in rupees per share.
+# (Rs crore / crore shares = Rs per share.)
 def eps(row):
     return row.net_profit / row.shares_outstanding
 
@@ -64,17 +53,15 @@ def row_source(row):
 # Puts a flow - revenue, profit, cash flow, dividend - on a 12-month footing
 # when the financial year was not 12 months long:
 #     annual figure = figure x 12 / months
-# Nestle India's period ending March 2024 is 15 months, so its revenue and
-# profit are a quarter too big to compare with any other year. Balance sheet
-# figures are a position on one date and need no adjustment.
+# (Nestle India's 15-month period to March 2024.) Balance sheet figures need no
+# adjustment.
 def annualise(value, row):
     if value is None or row.is_full_year:
         return value
     return value * row.annual_factor
 
 
-# The sentence that has to appear on any ratio touched by a long or short
-# period, so a reader never sees an adjusted figure without being told.
+# The note every ratio touched by a long or short period must carry.
 def period_note(row):
     if row.is_full_year:
         return None
@@ -88,10 +75,8 @@ def join_notes(*notes):
     return ". ".join(kept) if kept else None
 
 
-# The years that actually elapsed between two period ends, which is what a CAGR
-# exponent must use. Nestle's FY21 to FY26 spans 5.25 years, not 5, because its
-# year end moved from December to March; using 5 would overstate the growth
-# rate.
+# Years elapsed between two period ends, for a CAGR exponent (Nestle's FY21 to
+# FY26 is 5.25 years, after its year-end change).
 def years_between(start_row, end_row):
     return (end_row.period_end - start_row.period_end).days / 365.25
 
@@ -101,9 +86,8 @@ def years_between(start_row, end_row):
 # ---------------------------------------------------------------------------
 
 
-# Turns a daily price series into periodic returns.
-# Weekly is the default: ~156 points over three years, which is enough for a
-# regression without the noise that daily returns carry.
+# Periodic returns from daily prices. Weekly by default: ~156 points over three
+# years, without daily noise.
 def periodic_returns(prices, frequency="weekly"):
     import pandas as pd
 
@@ -121,10 +105,7 @@ def periodic_returns(prices, frequency="weekly"):
 # then the Blume adjustment, which pulls a noisy regression estimate back
 # towards 1 because betas revert over time:
 #     adjusted = weight x raw + (1 - weight)
-#
-# Returns (raw, adjusted, details) - details carries the numbers behind it so
-# the memo can show the working. Raw is None when there are too few overlapping
-# returns to regress.
+# Returns (raw, adjusted, details); raw is None with too few overlapping returns.
 def compute_beta(company_prices, index_prices, settings):
     import pandas as pd
 
@@ -164,9 +145,8 @@ def compute_beta(company_prices, index_prices, settings):
     return raw, adjusted, details
 
 
-# The two beta metrics, so they travel with the rest of the workings.
-# `clamped` is the adjusted beta held inside the band from config, which is
-# what the discount rate actually uses.
+# The two beta metrics. `clamped` (adjusted beta inside the configured band) is
+# what the discount rate uses.
 def beta_metrics(ticker, raw, adjusted, clamped, details, settings, period,
                  source):
     out = []
@@ -195,9 +175,7 @@ def beta_metrics(ticker, raw, adjusted, clamped, details, settings, period,
 # ---------------------------------------------------------------------------
 
 
-# Growth in any one field over `years` financial years, as a CAGR.
-# Used for revenue, net profit and EPS so the three share one implementation
-# and one set of edge cases.
+# CAGR of one field over `years` financial years (revenue, profit, EPS).
 def growth_metric(table, key, name, value_of, years, unit="%"):
     rows = table.years
     if len(rows) < years + 1:
@@ -210,10 +188,8 @@ def growth_metric(table, key, name, value_of, years, unit="%"):
 
     start_row, end_row = rows[-(years + 1)], rows[-1]
 
-    # Both ends go on a 12-month footing, and the exponent uses the years that
-    # actually elapsed between the two period ends rather than the difference
-    # between the FY labels. Without both of these, a company that changed its
-    # year end shows invented growth.
+    # Both ends annualised, and the exponent uses elapsed years, so a year-end
+    # change does not invent growth.
     start = annualise(value_of(start_row), start_row)
     end = annualise(value_of(end_row), end_row)
     elapsed = years_between(start_row, end_row)
@@ -263,8 +239,7 @@ def ebitda_margin(row):
     )
 
 
-# Net margin = Net Profit / Revenue x 100. Negative in a loss-making year,
-# which is a real answer rather than a broken one.
+# Net margin = Net Profit / Revenue x 100 (negative in a loss year).
 def net_margin(row):
     value = safe_divide(row.net_profit, row.revenue)
     return metric(
@@ -276,14 +251,8 @@ def net_margin(row):
 
 
 # ROE = Net Profit / Average Shareholders' Equity x 100.
-#
-# Average equity is (opening + closing) / 2, because the profit was earned
-# across the year. The oldest year in the file has no opening balance, so it
-# uses closing equity and says so.
-#
-# Screener's "Equity Share Capital + Reserves" is net worth attributable to
-# owners, and net profit is likewise attributable to owners (minority interest
-# has already been taken out), so the two match - checked against L&T FY24-FY26.
+# Average equity = (opening + closing) / 2; the oldest year uses closing.
+# Both profit and equity are attributable to owners (checked on L&T FY24-FY26).
 def roe(row, previous=None):
     if previous is not None:
         average_equity = (previous.total_equity + row.total_equity) / 2.0
@@ -295,9 +264,7 @@ def roe(row, previous=None):
         note = ("closing equity used: the file has no earlier year to average "
                 "with")
 
-    # Profit is a flow and equity a position, so a 15-month year would show a
-    # quarter more profit against the same net worth. Annualising the profit
-    # keeps ROE comparable with the other years.
+    # Annualise the profit (a flow) against equity (a position).
     annual_profit = annualise(row.net_profit, row)
     value = safe_divide(annual_profit, average_equity)
     note = join_notes(note, period_note(row))
@@ -322,16 +289,12 @@ def roe(row, previous=None):
 
 # ROCE = EBIT / Capital Employed x 100, where
 #     Capital Employed = Equity + Debt + Minority Interest
-#
-# Minority interest belongs in capital employed because EBIT includes all of a
-# partly-owned subsidiary's operating profit while equity includes none of the
-# minority's share of its net worth. Leaving it out overstates ROCE - for L&T
-# by about a sixth. It is hand-entered from the annual report, so when it is
-# missing the metric says the answer is overstated instead of pretending.
+# EBIT includes all of a partly-owned subsidiary, so capital employed needs the
+# minorities too (without them L&T's ROCE is a sixth too high). When missing,
+# the note says ROCE is overstated.
 def roce(row, minority_threshold_share=0.01):
     capital_employed = row.capital_employed
-    # EBIT is a flow against a balance sheet position, so a long period is
-    # annualised for the same reason as in ROE.
+    # Annualised, as in ROE.
     annual_ebit = annualise(row.ebit, row)
     value = safe_divide(annual_ebit, capital_employed)
 
@@ -385,9 +348,7 @@ def debt_to_equity(row):
 
 
 # Interest coverage = EBIT / Interest Expense, as a multiple.
-# A company with no interest cost has infinite coverage, which is not a number;
-# it returns "n/m" with a note rather than a very large figure that would be
-# averaged into a score later.
+# No interest cost gives "n/m", not a huge number that would skew a score.
 def interest_coverage(row):
     if row.interest == 0:
         return metric(
@@ -424,8 +385,7 @@ def net_debt(row):
 
 
 # Cash conversion = Operating Cash Flow / Net Profit, as a multiple.
-# Undefined for a loss-making year: dividing cash by a loss gives a number
-# whose sign says nothing about cash quality.
+# Undefined for a loss-making year.
 def cash_conversion(row):
     value = safe_divide(row.operating_cash_flow, row.net_profit)
     return metric(
@@ -441,13 +401,10 @@ def cash_conversion(row):
 
 
 # Free cash flow = Operating Cash Flow - Capex, in Rs crore.
-# Capex is derived from the change in fixed assets (Step 2), so a year where
-# the asset base moved for an accounting reason carries that warning here too.
+# Carries the capex warning when derived capex looks like an accounting move.
 def free_cash_flow(row):
     value = row.free_cash_flow
-    # A level figure, left as the period reports it rather than annualised: it
-    # is a statement of how much cash the period actually threw off. The note
-    # says how long that period was.
+    # Not annualised: the cash the period actually produced, with its length noted.
     note = None if row.is_full_year else \
         f"{row.label} covers {row.months} months, not 12"
     if value is None:
@@ -466,8 +423,7 @@ def free_cash_flow(row):
 
 # Debtor days = Debtors / Revenue x 365.
 def debtor_days(row):
-    # The 365 assumes revenue covers a year, so a long period's revenue is
-    # annualised first or the answer comes out a quarter too low.
+    # The 365 assumes a year of revenue, so annualise first.
     annual_revenue = annualise(row.revenue, row)
     value = safe_divide(row.debtors, annual_revenue)
     note = period_note(row)
@@ -488,17 +444,14 @@ def debtor_days(row):
 
 
 # Enterprise value = Market Cap + Debt - Cash + Minority Interest, in Rs crore.
-# Minority interest is added for the same reason as in ROCE: EBITDA includes
-# all of a partly-owned subsidiary, so the value being compared with it has to
-# include the whole of that subsidiary too.
+# Minorities are added because EBITDA includes all of partly-owned subsidiaries.
 def enterprise_value(row, market_cap):
     return (market_cap + row.total_debt - row.cash
             + (row.minority_interest or 0.0))
 
 
 # P/E = Market Cap / Net Profit, as a multiple.
-# Equivalent to Price / EPS, but market cap over profit avoids rounding the
-# per-share figures. Not meaningful on a loss.
+# Same as Price / EPS without per-share rounding. Not meaningful on a loss.
 def price_to_earnings(row, market_cap, period=None, price=None):
     annual_profit = annualise(row.net_profit, row)
     value = safe_divide(market_cap, annual_profit)
@@ -533,10 +486,8 @@ def clean_profit(row):
 
 
 # Clean P/E = Market Cap / (Net Profit - Exceptional Items), as a multiple.
-# The same as reported P/E when no exceptional item is flagged. A one-off gain
-# makes the reported multiple look cheap (HUL FY26: the ice cream demerger) and
-# a one-off charge makes it look dear, so every P/E-based signal in Step 5 reads
-# this one; reported P/E stays beside it for the memo.
+# Every P/E-based signal uses this, because a one-off gain makes reported P/E
+# look cheap (HUL FY26: the ice cream demerger); reported P/E is kept beside it.
 def price_to_earnings_clean(row, market_cap, period=None, price=None):
     profit, note = clean_profit(row)
     annual_profit = annualise(profit, row)
@@ -596,8 +547,6 @@ def price_to_book(row, market_cap, period=None):
 
 
 # Dividend yield = Dividend Amount / Market Cap x 100.
-# The dividend is the total paid for the year in Rs crore, so dividing by
-# market cap gives the yield directly.
 def dividend_yield(row, market_cap, period=None):
     annual_dividend = annualise(row.dividend_amount, row)
     value = safe_divide(annual_dividend, market_cap)
@@ -620,8 +569,7 @@ def dividend_yield(row, market_cap, period=None):
 
 # P/E at the end of a past financial year, using Screener's own year-end price:
 #     historical P/E = Year End Price x Shares Outstanding / Net Profit
-# This is what Step 4 compares today's multiple against, so "expensive" means
-# expensive relative to the company's own history rather than to a guess.
+# The valuation compares today's P/E with this own-history figure.
 def historical_pe(row):
     if row.year_end_price is None:
         return metric(
@@ -654,8 +602,7 @@ def historical_pe(row):
 
 
 # Clean historical P/E = Year End Price x Shares / (Net Profit - Exceptional
-# Items), for the own-history comparison. The same as historical_pe in any year
-# with no exceptional item flagged.
+# Items), for the own-history comparison.
 def historical_pe_clean(row):
     profit, note = clean_profit(row)
     if row.year_end_price is None:
@@ -702,9 +649,7 @@ def earnings_per_share(row):
 # Everything at once
 # ---------------------------------------------------------------------------
 
-# The per-year ratios, in the order the memo shows them. Each entry takes
-# (row, previous_row, options) so the few that need a threshold from config can
-# have it without every ratio growing an argument list.
+# The per-year ratios in memo order; each takes (row, previous_row, options).
 PER_YEAR = [
     lambda row, previous, options: ebitda_margin(row),
     lambda row, previous, options: net_margin(row),
@@ -722,12 +667,8 @@ PER_YEAR = [
 ]
 
 
-# Computes every metric for one company.
-#
-# `price` is the Step 2 price snapshot and may be None - the ratios that need a
-# market price are then skipped rather than guessed, and a note says so.
-# `window` is the number of years the memo looks at, from assumptions.yaml.
-# `cagr_years` is which CAGRs to compute, 3 and 5 by default.
+# Every metric for one company. With `price` None the market ratios are skipped
+# with a note. `window`: years the memo covers; `cagr_years`: which CAGRs.
 def compute_all(table, price=None, window=5, cagr_years=(3, 5),
                 computed_on=None, minority_threshold_share=0.01,
                 beta_inputs=None):
@@ -735,8 +676,7 @@ def compute_all(table, price=None, window=5, cagr_years=(3, 5),
     notes = []
     options = {"minority_threshold_share": minority_threshold_share}
 
-    # Beta, when the price histories needed to regress it were supplied.
-    # `beta_inputs` is {company_prices, index_prices, settings, period, source}.
+    # `beta_inputs` = {company_prices, index_prices, settings, period, source}.
     if beta_inputs:
         raw, adjusted, details = compute_beta(
             beta_inputs["company_prices"], beta_inputs["index_prices"],
@@ -752,9 +692,8 @@ def compute_all(table, price=None, window=5, cagr_years=(3, 5),
         if raw is None:
             notes.append(f"Beta could not be computed: {details.get('reason')}")
 
-    # Growth over the longest span the file allows, which matters because a
-    # 5-year window can start in an abnormal year. Maruti's 5-year revenue CAGR
-    # is 21% from a COVID-depressed FY21 base; over the full file it is 12%.
+    # Growth over the whole file, because a 5-year window can start in an
+    # abnormal year (Maruti: 21% from COVID-hit FY21, 12% over the full file).
     rows = table.years
     if len(rows) >= 4:
         full_span = len(rows) - 1
@@ -765,7 +704,6 @@ def compute_all(table, price=None, window=5, cagr_years=(3, 5),
             table, "profit_cagr_full", f"Net profit CAGR {full_span}y (full file)",
             lambda row: row.net_profit, full_span))
 
-    # Growth, over the whole window
     for years in cagr_years:
         metrics.append(growth_metric(
             table, f"revenue_cagr_{years}y", f"Revenue CAGR {years}y",
@@ -776,13 +714,11 @@ def compute_all(table, price=None, window=5, cagr_years=(3, 5),
         metrics.append(growth_metric(
             table, f"eps_cagr_{years}y", f"EPS CAGR {years}y", eps, years))
 
-    # Last-year growth, which the "growth slowing" rule needs in Step 5
+    # Last-year growth, for the "growth slowing" rule
     rows = table.years
     if len(rows) >= 2:
         last, before = rows[-1], rows[-2]
-        # Both years go on a 12-month footing first. Nestle's 15-month FY24
-        # against its 12-month FY25 otherwise shows a 17% collapse in revenue
-        # that never happened.
+        # Annualised, or Nestle's 15-month FY24 shows a false 17% fall in FY25.
         this_year = annualise(last.revenue, last)
         last_year = annualise(before.revenue, before)
         value = safe_divide(this_year - last_year, last_year)
@@ -804,7 +740,6 @@ def compute_all(table, price=None, window=5, cagr_years=(3, 5),
                 None if value is not None else "n/m: no revenue in the base year"),
         ))
 
-    # Per-year ratios, for each year of the window
     window_rows = table.last_n(window)
     for row in window_rows:
         index = table.years.index(row)
@@ -812,7 +747,7 @@ def compute_all(table, price=None, window=5, cagr_years=(3, 5),
         for compute in PER_YEAR:
             metrics.append(compute(row, previous, options))
 
-    # Valuation, at today's price, against the latest year's financials
+    # Market ratios: today's price against the latest year
     latest = table.latest()
     if price is not None and price.market_cap_cr:
         market_cap = price.market_cap_cr
@@ -827,8 +762,7 @@ def compute_all(table, price=None, window=5, cagr_years=(3, 5),
         notes.append("No price available, so P/E, EV/EBITDA, P/B and dividend "
                      "yield were not computed.")
 
-    # Carry the parser's warnings through, so the memo's workings explain any
-    # oddity in the inputs as well as in the ratios.
+    # Carry the parser's warnings through to the workings.
     notes.extend(table.notes)
 
     return MetricSet(

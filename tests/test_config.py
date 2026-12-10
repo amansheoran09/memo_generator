@@ -9,7 +9,7 @@ import pytest
 
 from src import config
 
-# The 10 test companies from Step 1.1.
+# The 10 test companies.
 EXPECTED_COMPANIES = ["INFY", "TCS", "HINDUNILVR", "NESTLEIND", "MARUTI",
                       "EICHERMOT", "SUNPHARMA", "CIPLA", "LT", "BEL"]
 

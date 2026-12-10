@@ -106,9 +106,7 @@ def default_period_ends():
 # Writes a fake Screener "Data Sheet" to `path`, laid out like the real export:
 # the COMPANY NAME label/value pair and a short summary block, then the
 # PROFIT & LOSS, Quarters, BALANCE SHEET, CASH FLOW and DERIVED sections.
-#
-# The quirks of the real file are copied on purpose, because they are what the
-# parser has to cope with:
+# The real file's quirks are copied on purpose:
 #   * the DERIVED block has no "Report Date" row of its own;
 #   * "No. of Equity Shares" is an absolute count, "Adjusted Equity Shares in
 #     Cr" is in crore;

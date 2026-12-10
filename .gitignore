@@ -18,3 +18,8 @@ Thumbs.db
 .vscode/
 .idea/
 ~$*.xlsx
+
+# Local planning notes, not published
+PLAN.md
+PROBLEMS.md
+NOTES.md

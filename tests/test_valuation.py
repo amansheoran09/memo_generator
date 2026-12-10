@@ -1,5 +1,5 @@
 """
-Tests for the valuation engine (Step 4).
+Tests for the valuation engine.
 
 The DCF is checked against a present value worked out by hand, so the test
 proves the arithmetic rather than restating it. The scenario deltas, the growth
@@ -555,7 +555,7 @@ def test_sensitivity_leaves_impossible_cells_empty():
 
 
 def test_one_point_on_the_discount_rate_moves_value_sensibly():
-    # A sense check from the plan (Step 8): the answer should move by a
+    # A sense check: the answer should move by a
     # meaningful but not absurd amount.
     table = a_flat_table()
     grid = valuation.sensitivity_grid(table, settings(), drivers())

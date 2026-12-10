@@ -1,8 +1,5 @@
 """
-The standard shape of the data (Step 2.2).
-
-Everything downstream - metrics, valuation, rules, memo - reads these models and
-nothing else, so there is one definition of "a year of financials".
+The standard data models: everything downstream reads these and nothing else.
 """
 
 from datetime import date
@@ -14,21 +11,17 @@ from pydantic import BaseModel, ConfigDict, field_validator
 class FinancialYear(BaseModel):
     """One financial year of one company, all figures in Rs crore.
 
-    `source` and `fetched_on` travel with every row so any number in the memo
-    can be traced back to the file it came from. `derived` records the formula
-    used for any field that was computed rather than read off the sheet.
+    `source` and `fetched_on` trace every row to its file; `derived` records the
+    formula for any computed field.
     """
 
     model_config = ConfigDict(extra="forbid")
 
-    # Which year this is
     label: str                      # "FY26"
     fiscal_year: int                # 2026 (the March it ends in)
     period_end: date                # 2026-03-31
-    # How long the period actually is, from the previous period end. Usually
-    # 12, but a company changing its year end reports a long or short one -
-    # Nestle India's period ending March 2024 is 15 months. None for the oldest
-    # year in the file, which has no earlier period end to measure from.
+    # Months since the previous period end (Nestle India's to March 2024: 15).
+    # None for the oldest year.
     period_months: Optional[int] = None
 
     # Profit and loss
@@ -47,15 +40,13 @@ class FinancialYear(BaseModel):
 
     # Cash flow
     operating_cash_flow: float
-    capex: Optional[float] = None   # None in the oldest year: it is derived
-                                    # from the change in fixed assets, and the
-                                    # year before it is not in the file.
+    capex: Optional[float] = None   # derived; None in the oldest year
 
     # Per-share and working capital
     shares_outstanding: float       # in crore of shares
     debtors: float
 
-    # Extras the later steps need (dividend yield, capex derivation, unit checks)
+    # Extras (dividend yield, capex derivation, unit checks)
     other_income: Optional[float] = None
     equity_share_capital: Optional[float] = None
     reserves: Optional[float] = None
@@ -64,43 +55,27 @@ class FinancialYear(BaseModel):
     inventory: Optional[float] = None
     face_value: Optional[float] = None
     dividend_amount: Optional[float] = None
-    # Screener's PRICE: row - the share price at each year end, in Rs. Lets
-    # Step 4 compare today's multiple with the company's own history, and
-    # cross-checks the yfinance price series.
+    # Screener's PRICE: row, the year-end share price in Rs (for own-history P/E).
     year_end_price: Optional[float] = None
 
-    # PBT - Tax - Net Profit: the profit that does not belong to the parent's
-    # shareholders. Positive is minority interest in partly-owned subsidiaries
-    # (L&T runs at 15-17% of after-tax profit); negative means profit was added
-    # below the tax line, usually the share of profit of associates. It is the
-    # net of those items, not minority interest alone - Screener's Data Sheet
-    # does not break them out.
+    # PBT - Tax - Net Profit: positive is mostly minority interest (L&T 15-17% of
+    # after-tax profit), negative mostly share of associates. Only the net is
+    # available.
     minority_and_associates: Optional[float] = None
 
-    # Total investments on the balance sheet, as the export gives them: one row
-    # mixing treasury holdings with strategic stakes. Never treated as cash
-    # without a manual split (see treasury_investments).
+    # Total investments (treasury and strategic mixed); never treated as cash
+    # without a manual split.
     investments: Optional[float] = None
 
     # From config/manual_figures.yaml, not from the export.
-    # Non-controlling interests on the balance sheet. EBIT includes all of a
-    # partly-owned subsidiary's profit while equity includes none of the
-    # minority's share, so ROCE and EV have to add this back. None means
-    # nobody has supplied it, which is not the same as zero.
+    # Non-controlling interests, added back in ROCE and EV. None = not supplied.
     minority_interest: Optional[float] = None
-    # The amount inside reported net profit, signed as it hits profit, so a
-    # charge is negative. Reported profit is still what ROE and EPS use.
+    # Signed as it hits profit (a charge is negative).
     exceptional_items: Optional[float] = None
-    # The part of `investments` that is treasury - liquid holdings parked in
-    # funds or bonds, which is cash in all but name and so is netted off debt.
-    # The rest is strategic and stays out of the valuation (or is valued
-    # separately). Hand-entered, because the export does not split the row.
+    # The liquid (treasury) part of `investments`, netted off debt like cash.
     treasury_investments: Optional[float] = None
 
-    # Where a hand-entered field came from, e.g.
-    #   {"minority_interest": "L&T Annual Report FY26, consolidated balance
-    #    sheet"}
-    # The memo prints this beside any number computed from it.
+    # Source of each hand-entered field, printed beside numbers that use it.
     field_sources: dict[str, str] = {}
 
     # Provenance
@@ -109,9 +84,7 @@ class FinancialYear(BaseModel):
     fetched_on: date
     derived: dict[str, str] = {}
 
-    # These cannot be negative in a real set of accounts, so a negative value
-    # means the file was parsed wrongly. Net profit, PBT and equity are left
-    # free: losses and negative net worth are real.
+    # Never negative in real accounts (unlike profit, PBT and equity).
     @field_validator("revenue", "depreciation", "interest", "cash",
                      "total_debt", "debtors")
     @classmethod
@@ -121,8 +94,6 @@ class FinancialYear(BaseModel):
                              "the file was probably parsed wrongly")
         return value
 
-    # A company always has shares outstanding; zero would break every
-    # per-share number downstream.
     @field_validator("shares_outstanding")
     @classmethod
     def must_be_positive(cls, value):
@@ -130,41 +101,33 @@ class FinancialYear(BaseModel):
             raise ValueError(f"shares_outstanding must be > 0, got {value}")
         return value
 
-    # Length of the period in months, falling back to 12 when the file gives
-    # no earlier period end to measure from.
+    # Period length in months, 12 when unknown.
     @property
     def months(self):
         return self.period_months if self.period_months else 12
 
-    # True for an ordinary 12-month year. An unknown length counts as a full
-    # year, because the file offers nothing better; the validation report says
-    # which years had no measurable length.
+    # True for a 12-month year (or an unknown length).
     @property
     def is_full_year(self):
         return self.months == 12
 
-    # Multiply a flow - revenue, profit, cash flow - by this to put a long or
-    # short period on a 12-month footing: 12 / 15 for a 15-month year.
+    # 12 / months: multiply a flow by this to annualise it.
     @property
     def annual_factor(self):
         return 12.0 / self.months
 
-    # EBIT = EBITDA - Depreciation. Used by ROCE and interest coverage later.
+    # EBIT = EBITDA - Depreciation.
     @property
     def ebit(self):
         return self.ebitda - self.depreciation
 
     # Net debt = Total Debt - Cash - Treasury Investments.
-    # Negative means the company is net cash. Treasury investments are netted
-    # off only where they have been identified by hand as liquid; the rest of
-    # the Investments row is strategic and left alone.
+    # Negative means net cash.
     @property
     def net_debt(self):
         return self.total_debt - self.cash - (self.treasury_investments or 0.0)
 
-    # Investments not yet classified as treasury or strategic. At any size this
-    # is a gap in the valuation, and the output names the companies where it is
-    # big enough to matter.
+    # Investments not yet classified as treasury or strategic.
     @property
     def unclassified_investments(self):
         if self.investments is None:
@@ -179,16 +142,12 @@ class FinancialYear(BaseModel):
         return self.operating_cash_flow - self.capex
 
     # Capital employed = Equity + Debt + Minority Interest.
-    # Minority interest is added because EBIT includes all of a partly-owned
-    # subsidiary's profit while equity includes none of the minority's share.
-    # When no minority interest has been supplied this is just Equity + Debt,
-    # and the validation report says whether that is a gap.
+    # (Equity + Debt when minority interest was not supplied.)
     @property
     def capital_employed(self):
         return self.total_equity + self.total_debt + (self.minority_interest or 0.0)
 
-    # Reported net profit with the exceptional item taken back out, when one is
-    # known. None means no figure was supplied, not that there was none.
+    # Net profit less exceptional items; None if none was supplied.
     @property
     def net_profit_excluding_exceptionals(self):
         if self.exceptional_items is None:
@@ -206,12 +165,9 @@ class CompanyFinancials(BaseModel):
     downloaded_on: date             # when the Screener file was saved
     fetched_on: date                # when we parsed it
     unit: str = "INR_crore"
-    # The month the financial year is expected to end in (3 for India). Kept on
-    # the table so the checks can spot a company that ends its year elsewhere -
-    # Nestle India in December before its change, Siemens in September.
+    # Expected year-end month (3 for India), to spot others (Siemens: September).
     fiscal_year_end_month: int = 3
-    # Anything the parser had to fix or skip, in plain English, so it shows up
-    # in the memo's sources section instead of staying hidden.
+    # What the parser fixed or skipped, shown in the memo's sources.
     notes: list[str] = []
 
     # The most recent financial year in the table.
@@ -222,7 +178,7 @@ class CompanyFinancials(BaseModel):
     def last_n(self, n):
         return self.years[-n:]
 
-    # Look up one year by its label, e.g. "FY26". Returns None if absent.
+    # One year by label ("FY26"), or None.
     def year(self, label):
         for row in self.years:
             if row.label == label:
@@ -235,7 +191,7 @@ class CompanyFinancials(BaseModel):
 
 
 class CheckResult(BaseModel):
-    """The outcome of one validation check (Step 2.3)."""
+    """The outcome of one validation check."""
 
     name: str
     passed: bool
@@ -251,17 +207,15 @@ class ValidationReport(BaseModel):
     checked_on: date
     checks: list[CheckResult]
 
-    # True only if no fatal check failed. No memo is generated unless this is True.
+    # True if no fatal check failed; no memo is generated otherwise.
     @property
     def ok(self):
         return len(self.failures()) == 0
 
-    # Fatal checks that failed: these are the reasons a memo is refused.
     def failures(self):
         return [c for c in self.checks
                 if not c.passed and c.severity == "fatal"]
 
-    # Non-fatal checks that failed: worth showing, not worth stopping for.
     def warnings(self):
         return [c for c in self.checks
                 if not c.passed and c.severity != "fatal"]
@@ -292,14 +246,8 @@ class PriceSnapshot(BaseModel):
 
 
 class Metric(BaseModel):
-    """One computed ratio, with its formula and the numbers that went into it
-    (Step 3.3).
-
-    `value` is None when the ratio is not meaningful - a CAGR from a loss, a
-    coverage ratio with no interest cost, ROE on negative equity - and `note`
-    says why. The memo prints "n/m" for those; it never prints a number that
-    does not mean what it says.
-    """
+    """One computed ratio with its formula and inputs. `value` is None (printed
+    "n/m") when not meaningful, and `note` says why."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -313,7 +261,7 @@ class Metric(BaseModel):
     source: str
     note: Optional[str] = None
 
-    # The id Step 6 cites facts by, e.g. "roe_fy26", "revenue_cagr_5y_fy21_fy26".
+    # The fact id, e.g. "roe_fy26", "revenue_cagr_5y_fy21_fy26".
     @property
     def fact_id(self):
         slug = self.period.lower().replace("-", "_").replace(" ", "")
@@ -336,7 +284,7 @@ class Metric(BaseModel):
 
 
 class MetricSet(BaseModel):
-    """Every metric computed for one company (Step 3)."""
+    """Every metric computed for one company."""
 
     ticker: str
     company_name: str
@@ -360,7 +308,7 @@ class MetricSet(BaseModel):
     def for_period(self, period):
         return [m for m in self.metrics if m.period == period]
 
-    # {fact_id: metric} for the facts file in Step 6.
+    # {fact_id: metric} for the facts file.
     def by_fact_id(self):
         return {m.fact_id: m for m in self.metrics}
 
@@ -396,10 +344,8 @@ class DcfResult(BaseModel):
     """One DCF scenario, with every input and intermediate figure kept."""
 
     scenario: str                   # "bear", "base", "bull"
-    # How the explicit stage's cash flow is built: "fcf_margin" (operating cash
-    # flow less capex, as a margin on revenue) or "nopat" (EBIT x (1 - t) less
-    # the reinvestment growth needs). The L&T core uses "nopat" so that nothing
-    # below EBIT - Other Income, subsidiary dividends - can reach it.
+    # "fcf_margin" ((OCF - capex) / revenue) or "nopat" (EBIT x (1 - t) less
+    # reinvestment); the L&T core uses "nopat" to keep Other Income out.
     explicit_basis: str = "fcf_margin"
     discount_rate: float
     terminal_growth: float
@@ -410,8 +356,7 @@ class DcfResult(BaseModel):
     fcf_margin: float
     ebit_margin: float = 0.0
     tax_rate: float = 0.0
-    # Return on newly invested capital, which decides what growth is worth in
-    # the terminal value, and the return the fade stage starts from.
+    # Return on newly invested capital (the terminal value's growth charge).
     ronic: float = 0.0
     ronic_source: str = ""
     current_roic: float = 0.0
@@ -430,8 +375,7 @@ class DcfResult(BaseModel):
     fair_value_per_share: float
     notes: list[str] = []
 
-    # How much of the value comes from the terminal value rather than the five
-    # projected years. Above about 75% the answer is mostly an assumption.
+    # Terminal value's share of total value; above ~75% it is mostly assumption.
     @property
     def terminal_share(self):
         if self.enterprise_value == 0:
@@ -449,8 +393,7 @@ class PeerMultiple(BaseModel):
     market_cap_cr: Optional[float] = None
     pe: Optional[float] = None
     ev_ebitda: Optional[float] = None
-    # What the "expensive vs peers" rule needs beside the multiple: is a premium
-    # earned by higher returns or faster growth? Both in percent.
+    # For "expensive vs peers": is a premium earned by returns or growth? (%)
     roe: Optional[float] = None                 # latest year
     revenue_cagr_3y: Optional[float] = None
     source: str
@@ -464,8 +407,7 @@ class PeerComparison(BaseModel):
     unavailable: dict[str, str] = {}     # ticker -> why it could not be used
     median_pe: Optional[float] = None
     median_ev_ebitda: Optional[float] = None
-    # Own P/E on earnings excluding exceptional items, which every comparison
-    # uses; the reported multiple is kept beside it for the memo.
+    # Own clean P/E (excluding exceptional items), used by every comparison.
     own_pe: Optional[float] = None
     own_pe_reported: Optional[float] = None
     own_ev_ebitda: Optional[float] = None
@@ -493,13 +435,8 @@ class Sensitivity(BaseModel):
 
 
 class Runway(BaseModel):
-    """How long the company must keep up a given pace to justify the price.
-
-    Reported at two paces - the recent 5-year CAGR and the long-run full-file
-    CAGR - because the window changes the answer. `years` is None when no
-    runway reaches the price, which happens whenever the pace is below the
-    discount rate: the value then converges to `ceiling` and stops.
-    """
+    """Years at a given pace needed to justify the price. `years` is None when
+    the pace is below the discount rate; the value then converges to `ceiling`."""
 
     label: str                      # "recent pace (5y CAGR)"
     growth: float
@@ -509,7 +446,7 @@ class Runway(BaseModel):
 
 
 class Valuation(BaseModel):
-    """Everything Step 4 produces for one company."""
+    """The full valuation for one company."""
 
     ticker: str
     company_name: str
@@ -518,42 +455,30 @@ class Valuation(BaseModel):
     scenarios: dict[str, DcfResult] = {}
     peers: Optional[PeerComparison] = None
     sensitivity: Optional[Sensitivity] = None
-    # Reverse DCF: the discount rate at which the base case equals today's
-    # price, and the beta that implies. None when no rate in range explains the
-    # price, which is itself worth saying.
+    # Reverse DCF: the rate (and beta) at which the base case equals the price.
     implied_discount_rate: Optional[float] = None
     implied_beta: Optional[float] = None
     implied_rate_note: Optional[str] = None
-    # The growth the price is paying for, against what the company has actually
-    # delivered. This pair is the most useful line in the valuation: "the price
-    # needs 18% and the company has managed 11%" is a statement a reader can
-    # argue with, which a fair value is not.
+    # The growth the price is paying for, against what was delivered.
     implied_start_growth: Optional[float] = None
     implied_average_growth: Optional[float] = None
     implied_growth_note: Optional[str] = None
-    # When no growth rate in range explains the price, which side it fell off:
-    # "above" (even the top of the range is worth less than the price) or
-    # "below". Step 5 scores the two opposite ways, so it must not have to read
-    # the note text to tell them apart.
+    # "above" or "below" when no growth in range explains the price; the
+    # scorecard scores the two opposite ways.
     implied_growth_outside: Optional[str] = None
-    # How many years the company would have to keep up its recent growth and
-    # current return on capital to justify the price. Almost always answerable,
-    # unlike the growth rate itself, because the rate is capped but the runway
-    # is not.
-    # The runway question answered at two paces, because the choice of window
-    # changes the answer and the reader should see both.
+    # Years of recent growth and current ROIC needed to justify the price, at
+    # two paces (the window changes the answer).
     runways: list["Runway"] = []
     historical_growth: Optional[float] = None
     historical_growth_period: Optional[str] = None
 
-    # The riskless rupee rate actually used (bond yield less default spread),
-    # and the three rates behind the discount rate with their sources and
-    # dates, so the memo can print where they came from.
+    # Riskless rate (bond yield less default spread) and the discount rate's
+    # inputs with sources and dates.
     riskless_rate: Optional[float] = None
     rate_sources: dict[str, str] = {}
     notes: list[str] = []
 
-    # The base case, which is the one the verdict uses.
+    # The base case (used by the verdict).
     def base(self):
         return self.scenarios.get("base")
 
@@ -567,7 +492,6 @@ class Valuation(BaseModel):
                 bull.fair_value_per_share if bull else None)
 
     # Upside to the base case fair value, as a fraction of today's price.
-    # This is what Step 5's verdict rule reads.
     def upside_to_base(self):
         base = self.base()
         if not base or not self.current_price:
@@ -643,7 +567,7 @@ class SumOfTheParts(BaseModel):
 
 
 class RedFlag(BaseModel):
-    """One red-flag rule's answer for one company (Step 5.1).
+    """One red-flag rule's answer for one company.
 
     `status` is "triggered", "clear" or "not_evaluated". A rule whose inputs
     are missing is not evaluated and says why; it is never quietly clear.
@@ -696,8 +620,8 @@ class Pillar(BaseModel):
 
 
 class Scorecard(BaseModel):
-    """Step 5 for one company: the flags, the pillars and the verdict, with
-    every point traceable to a band in config."""
+    """The flags, pillars and verdict for one company, each point traceable to
+    a band in config."""
 
     ticker: str
     company_name: str
@@ -734,7 +658,7 @@ class Scorecard(BaseModel):
 
 
 class CompanyData(BaseModel):
-    """Everything Step 2 produces for one company."""
+    """The parsed table, validation report and price for one company."""
 
     ticker: str
     company_name: str

@@ -1,5 +1,5 @@
 """
-Small builders for the Step 5 tests: a MetricSet and a Valuation made directly
+Small builders for the scoring tests: a MetricSet and a Valuation made directly
 from numbers, so each rule and band can be tested on exactly the input that
 should (or should not) trip it.
 """
@@ -71,7 +71,7 @@ def healthy_metrics(**overrides):
                      metrics=metrics)
 
 
-# A DCF result with only what Step 5 reads: the discount rate and fair value.
+# A DCF result with only what the scorecard reads: the discount rate and fair value.
 def a_dcf(discount_rate=0.11, fair_value=120.0):
     return DcfResult(
         scenario="base", discount_rate=discount_rate, terminal_growth=0.055,

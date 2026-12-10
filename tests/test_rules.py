@@ -1,4 +1,4 @@
-"""Step 5.1: each red-flag rule, at and either side of its threshold, and
+"""Each red-flag rule, at and either side of its threshold, and
 with its inputs missing."""
 
 import pytest
@@ -16,7 +16,7 @@ def flags_config(assumptions, rule):
 
 def test_profit_without_cash_is_pooled_and_medium(assumptions):
     # BEL's pattern: 1.17 + 0.11 + 0.25 over equal profits = 0.51x pooled.
-    # One good year no longer hides two very weak ones.
+    # One good year does not hide two very weak ones.
     ms = healthy_metrics(cash_conversion=conversion(
         [1.0, 1.0, 1.17, 0.11, 0.25]))
     flag = rules.profit_without_cash(ms, flags_config(assumptions,

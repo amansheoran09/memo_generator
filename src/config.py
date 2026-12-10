@@ -11,20 +11,14 @@ import yaml
 
 
 class DuplicateKeyError(Exception):
-    """The same mapping key appears twice in one YAML block.
-
-    Plain YAML treats this as a silent overwrite: the second entry wins and the
-    first disappears with no error. That nearly cost L&T its minority interest
-    and exceptional items when a second `LT:` block was added to
-    manual_figures.yaml, so it is an error here.
-    """
+    """A mapping key repeats in one YAML block (plain YAML would silently keep
+    only the last one)."""
 
 
 class StrictLoader(yaml.SafeLoader):
     """SafeLoader that refuses duplicate mapping keys."""
 
 
-# Builds a mapping the normal way, but raises if a key repeats.
 def _no_duplicate_keys(loader, node, deep=False):
     mapping = {}
     for key_node, value_node in node.value:
@@ -66,7 +60,7 @@ def load_assumptions(config_dir=None):
     return load_yaml("assumptions.yaml", config_dir)
 
 
-# Tells the parser which row labels in the Screener export map to our fields.
+# Narrative settings: model, checker rules, sections and display formats.
 def load_narrative(config_dir=None):
     return load_yaml("narrative.yaml", config_dir)
 
@@ -86,45 +80,39 @@ def load_screener_map(config_dir=None):
     return load_yaml("screener_map.yaml", config_dir)
 
 
-# Peer groups, keyed by company ticker (used from Step 4).
+# Peer groups, keyed by company ticker.
 def load_peers(config_dir=None):
     return load_yaml("peers.yaml", config_dir).get("peers", {}) or {}
 
 
-# The peer tickers for one company. Returns an empty list if none are listed,
-# so a company with no peer group still gets a DCF-only valuation instead of
-# crashing.
+# The peer tickers for one company; [] if none, so it still gets a DCF-only
+# valuation.
 def peers_for(ticker, config_dir=None):
     return load_peers(config_dir).get(ticker.upper(), []) or []
 
 
-# Figures typed in by hand from annual reports because the Screener export does
-# not have them (minority interest, exceptional items). Keyed by ticker, then
-# field, then FY label; every entry carries its own source.
+# Hand-entered annual-report figures the Screener export lacks (minority
+# interest, exceptional items): ticker -> field -> FY label, each with a source.
 def load_manual_figures(config_dir=None):
     return load_yaml("manual_figures.yaml", config_dir).get("manual", {}) or {}
 
 
-# The manual figures for one company, or an empty dict if none were supplied.
 def manual_figures_for(ticker, config_dir=None):
     return load_manual_figures(config_dir).get(ticker.upper(), {}) or {}
 
 
-# Known data problems per ticker, written by hand (demergers, short listing
-# history, odd peer groups) - things the validation checks cannot catch because
-# the numbers are right and only their comparability is broken.
+# Hand-written data caveats per ticker: numbers that are right but not
+# comparable (demergers, short histories, odd peer groups).
 def load_caveats(config_dir=None):
     return load_yaml("data_caveats.yaml", config_dir).get("caveats", {}) or {}
 
 
-# The caveats for one ticker, or an empty list if it has none.
 def caveats_for(ticker, config_dir=None):
     return load_caveats(config_dir).get(ticker.upper(), []) or []
 
 
-# Every caveat that belongs in one company's memo: its own, plus those of the
-# peers used in its valuation. Returns {ticker: [caveats]}, skipping tickers
-# with nothing to say.
+# The caveats for one company's memo, its own and its peers':
+# {ticker: [caveats]}, skipping tickers with none.
 def memo_caveats(ticker, config_dir=None):
     out = {}
     for name in [ticker.upper()] + list(peers_for(ticker, config_dir)):
@@ -139,17 +127,15 @@ def load_companies(config_dir=None):
     return load_yaml("companies.yaml", config_dir).get("companies", {}) or {}
 
 
-# Looks up one company's entry. Returns an empty dict if it is not listed yet,
-# because a Screener file can be parsed before the company is added to config.
+# One company's entry, or {} if it is not listed yet (a file can be parsed
+# before the company is added to config).
 def company_info(ticker, config_dir=None):
     companies = load_companies(config_dir)
     return companies.get(ticker.upper(), {}) or {}
 
 
-# Yahoo Finance symbol for a ticker: the test company's own entry in
-# companies.yaml, else an override in peers.yaml's `yahoo_symbols` (for peers
-# and subsidiaries whose symbol differs, like LTIM -> LTM.NS), else
-# <TICKER> + the suffix from assumptions.yaml (".NS" for NSE).
+# Yahoo symbol: companies.yaml entry, else a peers.yaml `yahoo_symbols`
+# override (LTIM -> LTM.NS), else <TICKER> + the configured suffix (".NS").
 def yahoo_symbol(ticker, config_dir=None):
     info = company_info(ticker, config_dir)
     if info.get("yahoo_symbol"):

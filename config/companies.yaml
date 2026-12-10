@@ -1,14 +1,4 @@
-# The 10 test companies (Step 1.1): Nifty 100, no banks / NBFCs / insurers.
-#
-# The key is the ticker used everywhere: the folder name under data/ and the
-# argument to the CLI. Drop each company's Screener.in "Export to Excel" file
-# into data/<TICKER>/raw/.
-#
-# yahoo_symbol is only needed when it is not simply <TICKER>.NS - all ten
-# below follow that pattern, so it is left out.
-
 companies:
-  # IT
   INFY:
     name: "Infosys Ltd"
     sector: it
@@ -16,7 +6,6 @@ companies:
     name: "Tata Consultancy Services Ltd"
     sector: it
 
-  # FMCG
   HINDUNILVR:
     name: "Hindustan Unilever Ltd"
     sector: fmcg
@@ -24,7 +13,6 @@ companies:
     name: "Nestle India Ltd"
     sector: fmcg
 
-  # Auto
   MARUTI:
     name: "Maruti Suzuki India Ltd"
     sector: auto
@@ -32,7 +20,6 @@ companies:
     name: "Eicher Motors Ltd"
     sector: auto
 
-  # Pharma
   SUNPHARMA:
     name: "Sun Pharmaceutical Industries Ltd"
     sector: pharma
@@ -40,7 +27,6 @@ companies:
     name: "Cipla Ltd"
     sector: pharma
 
-  # Capital goods
   LT:
     name: "Larsen & Toubro Ltd"
     sector: capital_goods

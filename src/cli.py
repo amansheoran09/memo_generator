@@ -1,5 +1,5 @@
 """
-Command line for the data layer, so Step 2 can be checked without the web app.
+Command line for the whole pipeline, usable without the web app.
 
     python -m src.cli load INFY
     python -m src.cli load INFY --offline     (use cached prices, no download)
@@ -7,18 +7,17 @@ Command line for the data layer, so Step 2 can be checked without the web app.
     python -m src.cli load-all                (every company in companies.yaml)
     python -m src.cli validate INFY           (re-run the checks, no network)
     python -m src.cli show INFY               (print the cleaned table)
-    python -m src.cli metrics INFY            (Step 3 ratios, from the cache)
+    python -m src.cli metrics INFY            (ratios, from the cache)
     python -m src.cli metrics-all
     python -m src.cli sotp LT                 (sum of the parts, from the cache)
     python -m src.cli sotp LT --live-prices --show-unreconciled
-    python -m src.cli score INFY              (Step 5 flags, scorecard, verdict)
+    python -m src.cli score INFY              (flags, scorecard, verdict)
     python -m src.cli score-all [--details]   (the verdict table for all ten)
-    python -m src.cli facts INFY              (Step 6 facts file, facts.json)
+    python -m src.cli facts INFY              (the facts file, facts.json)
 
 Add --data-dir to any of them to read from a folder other than ./data
 
-Exit code is 1 if a fatal validation check failed, so this can be used in a
-script.
+Exit code is 1 if a fatal validation check failed.
 """
 
 import argparse
@@ -31,7 +30,7 @@ from src.clean import validate_financials
 from src.schema import DataFileError, DataValidationError
 
 
-# Prints the cleaned table as a small text table: one line per financial year.
+# Prints the cleaned table, one line per financial year.
 def print_table(table):
     print(f"\n{table.company_name} ({table.ticker})  -  all figures Rs crore")
     print(f"source: {table.source_file} (downloaded {table.downloaded_on})")
@@ -51,8 +50,7 @@ def print_table(table):
         print(f"note: {note}")
 
 
-# Prints the price snapshot that goes into the memo header, and says so if the
-# newest price we have is older than the limit in assumptions.yaml.
+# Prints the price snapshot, warning if it is older than the configured limit.
 def print_price(snapshot, assumptions):
     if snapshot is None:
         return
@@ -91,10 +89,8 @@ def do_load(ticker, offline=False, with_prices=True, data_dir=None):
     return data.validation.ok
 
 
-# Gathers what the beta regression needs: the company's own price history and
-# the index's, both from the cache in offline mode. Returns None if either is
-# unavailable, and the metrics engine then reports beta as not computed rather
-# than guessing one.
+# The company and index price histories for the beta regression, or None if
+# either is unavailable (beta is then reported as not computed).
 def beta_inputs(ticker, assumptions, data_dir=None, offline=True):
     settings = assumptions["valuation"]["beta"]
     years = settings["window_years"]
@@ -124,9 +120,8 @@ PER_YEAR_KEYS = ["ebitda_margin", "net_margin", "roe", "roce", "debt_to_equity",
                  "free_cash_flow", "debtor_days", "eps", "historical_pe"]
 
 
-# Prints the metrics: growth first, then a year-by-year grid, then today's
-# valuation. "n/m" means the ratio is not meaningful, and the reason is in
-# metrics.csv.
+# Prints growth, a year-by-year grid, then today's multiples ("n/m" reasons
+# are in metrics.csv).
 def print_metrics(result):
     print(f"\n{result.company_name} ({result.ticker}) - metrics "
           f"computed {result.computed_on}")
@@ -312,8 +307,7 @@ def do_valuation(ticker, data_dir=None, offline=True, with_peers=True):
         return False
 
     print_valuation(valued)
-    # Save the metrics this valuation was built from as well, so metrics.json
-    # and valuation.json can never be out of step with each other.
+    # Saved together so metrics.json and valuation.json stay in step.
     fetch.save_metrics(ticker, result, data_dir)
     folder = fetch.save_valuation(ticker, valued, data_dir)
     print(f"\ncached in: {folder}")
@@ -431,10 +425,8 @@ def print_sotp(result):
         print(f"note: {note}")
 
 
-# Values a parent with listed subsidiaries as the sum of its parts. Needs the
-# consolidated export (for the price, beta and the reconciliation) and the
-# standalone export in data/<TICKER>/standalone/. Returns False if either fails
-# validation or the parts do not reconcile.
+# Sum of the parts from the consolidated and standalone exports. Returns False
+# if either fails validation or the parts do not reconcile.
 def do_sotp(ticker, data_dir=None, offline=True, include_unreconciled=False):
     from src import sotp
 
@@ -482,13 +474,9 @@ def do_sotp(ticker, data_dir=None, offline=True, include_unreconciled=False):
     return result.per_share is not None and result.per_share_withheld_reason is None
 
 
-# For a company valued as a sum of the parts (L&T): the headline fair value -
-# the SOTP base case at the headline holding discount, as upside to the price -
-# and the core (standalone, ex-investments) metric set the quality, balance
-# sheet and red-flag pillars are scored on.
-# Returns (upside, source, core metric set, SumOfTheParts); upside is None with
-# the reason in `source` when there is no usable SOTP, and all four are None
-# for a company with no sum of the parts.
+# For a sum-of-the-parts company (L&T): (upside of the SOTP base case at the
+# headline discount, source, core metric set, SumOfTheParts). Upside is None
+# with the reason in `source` if unusable; all None without a SOTP.
 def sotp_upside(ticker, data, metric_set, assumptions, data_dir=None,
                 offline=True):
     from src import sotp
@@ -519,8 +507,8 @@ def sotp_upside(ticker, data, metric_set, assumptions, data_dir=None,
             f"(ASSUMPTION): {value:,.0f} a share", core, result)
 
 
-# Step 7.1: renders results/<T>/memo.md into memo.html (with charts) and
-# memo.pdf. A missing PDF engine is reported, not fatal: the HTML is kept.
+# Renders results/<T>/memo.md into memo.html (with charts) and memo.pdf; a
+# missing PDF engine is reported, not fatal.
 def do_render(ticker, pdf=True):
     from src import render
 
@@ -602,12 +590,10 @@ def apply_overrides(assumptions, ticker, overrides=None):
     return result
 
 
-# Runs Steps 2 to 5 for one company from the cache and returns everything
-# they produce, as a dict: data, metrics, valuation, scorecard, sotp (or None),
-# core (the core metric set, or None), assumptions. Raises DataFileError or
-# DataValidationError when the company cannot be analysed.
-# `overrides` (the app's sliders) replaces three valuation assumptions for this
-# run only: discount_rate (this company), terminal_growth and growth_cap.
+# Runs the analysis for one company from the cache: {data, metrics, valuation,
+# scorecard, sotp, core, assumptions}. Raises DataFileError or
+# DataValidationError. `overrides` (the app's sliders) sets discount_rate,
+# terminal_growth and growth_cap for this run only.
 def analyse(ticker, data_dir=None, offline=True, overrides=None):
     from src import scorecard
 
@@ -640,7 +626,7 @@ def analyse(ticker, data_dir=None, offline=True, overrides=None):
             "assumptions": assumptions}
 
 
-# Scores one company (Step 5) from the cache and saves scorecard.json.
+# Scores one company from the cache and saves scorecard.json.
 # Returns the scorecard, or None if the company could not be valued.
 def do_score(ticker, data_dir=None, offline=True, quiet=False):
     if not quiet:
@@ -656,8 +642,7 @@ def do_score(ticker, data_dir=None, offline=True, quiet=False):
     return card
 
 
-# Builds and saves the Step 6 facts file for one company, and prints how many
-# facts it holds and where it went. Returns the path, or None.
+# Builds and saves the facts file for one company. Returns the path, or None.
 def do_facts(ticker, data_dir=None, offline=True):
     from src import facts
 
@@ -678,19 +663,18 @@ def do_facts(ticker, data_dir=None, offline=True):
     return path
 
 
-# Loads ANTHROPIC_API_KEY from the project's .env file into the environment
-# (python-dotenv; .env is git-ignored). A variable already set in the
-# environment wins. Returns True when the key is present. The key itself is
-# never read or printed here.
+# Loads the key named by model.api_key_env from .env (git-ignored) with
+# python-dotenv; an existing variable wins. True if present; never printed.
 def load_api_key():
     import os
     from dotenv import load_dotenv
     load_dotenv(config.PROJECT_ROOT / ".env", override=False)
-    return bool(os.environ.get("ANTHROPIC_API_KEY"))
+    name = config.load_narrative()["model"]["api_key_env"]
+    return bool(os.environ.get(name))
 
 
-# Step 6: builds the facts file, writes each memo section with the AI, checks
-# it, and saves memo.md, checks.json and log.jsonl in data/<TICKER>/narrative/.
+# Builds the facts file, writes and checks each section with the AI, and saves
+# memo.md, checks.json and log.jsonl in data/<TICKER>/narrative/.
 #   answers_dir  read answers from files instead of the API (FileWriter)
 #   dry_run      call no model: every section falls back to its template, and
 #                the prompts are still logged
@@ -705,11 +689,13 @@ def do_narrate(ticker, data_dir=None, offline=True, answers_dir=None,
     elif answers_dir:
         writer = narrative.FileWriter(answers_dir)
     else:
-        if settings["model"]["provider"] == "anthropic" and not load_api_key():
-            print("CANNOT WRITE THE NARRATIVE: ANTHROPIC_API_KEY not found. "
-                  "Put it in the project's .env file (ANTHROPIC_API_KEY=...), "
-                  "which git ignores; never in code or config. Or use "
-                  "--answers DIR to supply answers from files, or --dry-run.")
+        key_name = settings["model"]["api_key_env"]
+        if settings["model"]["provider"] == "api" and not load_api_key():
+            print(f"CANNOT WRITE THE NARRATIVE: the API key ({key_name}) was "
+                  f"not found. Put it in the project's .env file "
+                  f"({key_name}=...), which git ignores; never in code or "
+                  "config. Or use --answers DIR to supply answers from files, "
+                  "or --dry-run.")
             return False
         writer = narrative.make_writer(settings)
     path = do_facts(ticker, data_dir, offline)
@@ -764,7 +750,7 @@ def print_score_summary(cards):
             print(f"{ticker}: {card.verdict} - {card.verdict_reason}")
 
 
-# Re-runs the checks on the downloaded file, without touching the network.
+# Re-runs the checks on the downloaded file, offline.
 def do_validate(ticker, data_dir=None):
     print(f"\n=== {ticker.upper()} ===")
     try:
@@ -791,8 +777,6 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Investment memo data layer")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    # Every command can point at a different data folder; the default is the
-    # project's own data/ directory.
     def add_data_dir(sub_parser):
         sub_parser.add_argument("--data-dir", default=None,
                                 help="use this folder instead of ./data")

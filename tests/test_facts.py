@@ -1,4 +1,4 @@
-"""Step 6.1: the facts file - ids, units, the locked header, and nothing
+"""The facts file: ids, units, the locked header, and nothing
 private leaving the machine."""
 
 import datetime as dt

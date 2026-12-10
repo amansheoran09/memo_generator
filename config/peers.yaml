@@ -1,38 +1,18 @@
-# Peer groups, used from Step 4 (peer multiples) and by the "expensive vs
-# peers" red flag in Step 5.
-#
-# Keyed by company rather than by sector, because peers are not the same for
-# every company in a sector: Maruti is compared with mass-market car makers,
-# Eicher with two-wheelers.
-#
-# A peer is loaded by exactly the same code as a company, from
-# data/<PEER_TICKER>/raw/. Only the peer's latest financial year is used, so a
-# peer needs no 5-year history.
-
 peers:
-  # IT
   INFY: ["TCS", "HCLTECH", "WIPRO", "TECHM", "LTIM"]
   TCS: ["INFY", "HCLTECH", "WIPRO", "TECHM", "LTIM"]
 
-  # FMCG
   HINDUNILVR: ["NESTLEIND", "BRITANNIA", "DABUR", "COLPAL"]
   NESTLEIND: ["HINDUNILVR", "BRITANNIA", "TATACONSUM"]
 
-  # Auto
   MARUTI: ["M&M", "HYUNDAI", "BAJAJ-AUTO"]
   EICHERMOT: ["BAJAJ-AUTO", "HEROMOTOCO", "TVSMOTOR"]
 
-  # Pharma
   SUNPHARMA: ["CIPLA", "DRREDDY", "LUPIN", "DIVISLAB"]
   CIPLA: ["SUNPHARMA", "DRREDDY", "LUPIN"]
 
-  # Capital goods
   LT: ["SIEMENS", "ABB", "BHEL"]
   BEL: ["HAL", "BDL", "DATAPATTNS", "ASTRAMICRO"]
 
-# Yahoo Finance symbols for tickers that are not test companies (so are not in
-# companies.yaml) and whose symbol is not <TICKER>.NS. One place for each, used
-# by peers and by the sum of the parts alike.
 yahoo_symbols:
-  # LTIMindtree's NSE symbol changed to LTM; every LTIM variant fails on Yahoo.
   LTIM: "LTM.NS"

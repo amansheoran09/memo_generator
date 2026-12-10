@@ -1,14 +1,10 @@
 """
-Red-flag rules (Step 5.1).
+Red-flag rules: eight rules reading the metrics and the valuation, with
+thresholds under `red_flags` in config/assumptions.yaml. Each returns a RedFlag
+(triggered, clear or not evaluated), its severity, numbers and one sentence.
 
-Eight rules, each reading only the Step 3 metrics and the Step 4 valuation, with
-every threshold in config/assumptions.yaml under `red_flags`. Each returns a
-RedFlag: triggered, clear, or not evaluated (with the reason), its severity,
-the numbers it looked at, and one plain sentence.
-
-A rule whose inputs are missing is NOT EVALUATED. It is never counted as clear,
-because "we could not check" and "we checked and it is fine" are different
-statements and the memo has to be able to tell them apart.
+A rule with missing inputs is NOT EVALUATED, never clear: "could not check" is
+not "checked and fine".
 """
 
 import statistics
@@ -21,29 +17,25 @@ from src.schema import RedFlag
 # ---------------------------------------------------------------------------
 
 
-# The (period, value) pairs of one per-year metric, oldest first. Values that
-# are n/m stay in as None, so a gap is visible rather than closed up.
+# (period, value) pairs of one per-year metric, oldest first; n/m stays None.
 def series(metric_set, key):
     return [(m.period, m.value) for m in metric_set.series(key)]
 
 
-# A value `years` years before the latest, and the latest, from a per-year
-# series. Returns ((period, value), (period, value)) or None if the series is
-# too short.
+# ((period, value) `years` before the latest, (period, value) latest), or None
+# if the series is too short.
 def latest_and_earlier(pairs, years):
     if len(pairs) < years + 1:
         return None
     return pairs[-(years + 1)], pairs[-1]
 
 
-# The answer for a rule that could not be checked.
 def not_evaluated(rule, name, severity, why, numbers=None):
     return RedFlag(rule=rule, name=name, status="not_evaluated",
                    severity=severity, reason=f"Not evaluated: {why}.",
                    numbers=numbers or {})
 
 
-# The answer for a rule that was checked.
 def answer(rule, name, triggered, severity, reason, numbers):
     return RedFlag(rule=rule, name=name,
                    status="triggered" if triggered else "clear",
@@ -57,8 +49,8 @@ def answer(rule, name, triggered, severity, reason, numbers):
 
 # Profit without cash, pooled over the last `years` years:
 #     sum(Operating Cash Flow) / sum(Net Profit) < max_cash_conversion
-# Pooling lets a single timing blip average out, but stops one good year from
-# hiding two very weak ones. The per-year ratios are kept in the numbers.
+# Pooled, so a timing blip averages out but one good year cannot hide two weak
+# ones.
 def profit_without_cash(metric_set, settings):
     rule, name = "profit_without_cash", "Profit without cash"
     limit, years, severity = (settings["max_cash_conversion"], settings["years"],
@@ -101,8 +93,8 @@ def profit_without_cash(metric_set, settings):
 #   * level: Debt / Equity > max_debt_to_equity             -> level_severity
 #   * trend: D/E now / D/E `rise_years` ago - 1 > max_rise,
 #     with D/E now at least min_debt_to_equity_for_rise     -> rise_severity
-# The floor stops a debt-free company that took on a little lease debt from
-# "doubling its leverage" on a rounding error.
+# The floor stops a little lease debt from "doubling" a debt-free company's
+# leverage.
 def rising_debt(metric_set, settings):
     rule, name = "rising_debt", "Rising debt"
     found = metric_set.series("debt_to_equity")
@@ -155,14 +147,10 @@ def rising_debt(metric_set, settings):
                   numbers)
 
 
-# Two debt / equity figures on the same basis, for a trend. L&T's core D/E
-# nets treasury investments and assets held for sale off debt only in the year
-# the investments split is known, so a trend from an earlier year would compare
-# net-of-treasury with net-of-cash. When the two differ in `cash_like`, both are
-# recomputed net of cash only:
+# Two D/E figures on the same basis for a trend: L&T's core D/E nets cash-like
+# items only in the split year, so when `cash_like` differs both are recomputed:
 #     (Debt - Cash) / core equity
-# Returns (start, latest, note); note is None when they were already
-# comparable, and start is None when they differ and cannot be recomputed.
+# Returns (start, latest, note); start is None if they cannot be recomputed.
 def same_basis(start_metric, latest_metric):
     a, b = start_metric.inputs, latest_metric.inputs
     if (a.get("cash_like") or 0.0) == (b.get("cash_like") or 0.0):
@@ -182,7 +170,7 @@ def same_basis(start_metric, latest_metric):
 
 
 # Weak interest cover: latest EBIT / Interest < min_coverage.
-# A company with no interest cost has unbounded cover and cannot trigger it.
+# No interest cost cannot trigger it.
 def weak_interest_cover(metric_set, settings):
     rule, name, severity = ("weak_interest_cover", "Weak interest cover",
                             settings["severity"])
@@ -229,9 +217,8 @@ def shrinking_margins(metric_set, settings):
 
 
 # Growth slowing: last-year revenue growth < min_share_of_cagr x the CAGR.
-# The yardstick is the 5-year CAGR, or the 3-year one when the 5-year window
-# starts in an abnormal year (abnormal_base=True), because a rebound from a
-# depressed base makes every normal year after it look like a slowdown.
+# Against the 5-year CAGR, or the 3-year one after an abnormal base year (a
+# rebound makes every normal year look like a slowdown).
 def growth_slowing(metric_set, settings, window=5, abnormal_base=False):
     rule, name, severity = ("growth_slowing", "Growth slowing",
                             settings["severity"])
@@ -266,9 +253,8 @@ def growth_slowing(metric_set, settings, window=5, abnormal_base=False):
 # Expensive vs peers: triggered when
 #     own P/E / median peer P/E - 1 > max_premium
 # and the company does NOT beat the peer median on either ROE (latest year) or
-# 3-year revenue CAGR. A premium earned by better returns or faster growth is
-# not a red flag. A leg with fewer than `min_peers` peer figures is not used;
-# with neither leg usable the rule is not evaluated.
+# 3-year revenue CAGR. A leg with fewer than `min_peers` figures is not used;
+# with neither usable the rule is not evaluated.
 def expensive_vs_peers(metric_set, valuation, settings, min_peers=2):
     rule, name, severity = ("expensive_vs_peers", "Expensive vs peers",
                             settings["severity"])
@@ -285,15 +271,13 @@ def expensive_vs_peers(metric_set, valuation, settings, min_peers=2):
     numbers = {"own_pe": round(peers.own_pe, 2),
                "median_peer_pe": round(peers.median_pe, 2),
                "premium": round(premium, 4)}
-    # Rounded before comparing: 26 / 20 - 1 is 0.30000000000000004 in floating
-    # point, and a premium of exactly 30% is not "more than 30%".
+    # Rounded: 26 / 20 - 1 is 0.30000000000000004, and exactly 30% is not more.
     if round(premium, 9) <= limit:
         return answer(rule, name, False, severity,
                       f"P/E of {peers.own_pe:.1f}x is {premium:+.0%} against the "
                       f"peer median of {peers.median_pe:.1f}x; the limit is "
                       f"{limit:+.0%}.", numbers)
 
-    # Is the premium earned?
     legs = []
     own_roe = [m.value for m in metric_set.series("roe") if m.value is not None]
     peer_roes = [p.roe for p in peers.peers if p.roe is not None]
@@ -357,8 +341,7 @@ def receivables_piling_up(metric_set, settings):
 
 
 # Low return on capital: latest ROCE < the base-case discount rate.
-# Lenient by construction - ROCE is pre-tax and the rate is a cost of equity -
-# so a company that trips it is well short of its cost of capital.
+# Lenient (pre-tax ROCE against a cost of equity), so tripping it is serious.
 def low_return_on_capital(metric_set, valuation, settings):
     rule, name, severity = ("low_return_on_capital", "Low return on capital",
                             settings["severity"])
@@ -378,7 +361,7 @@ def low_return_on_capital(metric_set, valuation, settings):
     return answer(rule, name, latest.value < rate, severity, reason, numbers)
 
 
-# Runs all eight rules, in the order PLAN 5.1 lists them.
+# Runs all eight rules.
 # `abnormal_base` is True when the growth_base_year_is_normal check warned.
 def evaluate_all(metric_set, valuation, assumptions, abnormal_base=False):
     flags_config = assumptions["red_flags"]

@@ -1,10 +1,9 @@
-"""Summary of the narrative checks for every company, and the published results.
+"""The narrative check summary, and the published results/ folder.
 
     python -m src.summary            (prints the table, writes results/)
 
-Reads data/<T>/narrative/checks.json (written by `narrate`) and copies each
-company's memo.md, checks.json, log.jsonl and facts.json into results/<T>/, which is
-committed so the Streamlit app and readers need no API call and no data/.
+Copies each company's memo, checks, log and facts into results/<T>/, which is
+committed so the app needs no API call and no data/.
 """
 import json
 import pathlib
@@ -51,7 +50,7 @@ def totals(table):
                               if r["attempts"] == 1 and not r["fallback"])}
 
 
-# The table as Markdown: one line per company and section.
+# The table as Markdown, one line per company and section.
 def to_markdown(table):
     lines = ["| Company | Section | Attempts | Numbers checked | Unverified | Fallback |",
              "|---|---|---:|---:|---:|---:|"]

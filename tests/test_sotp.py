@@ -467,7 +467,7 @@ def test_the_combined_value_adds_the_parts(fake_table, assumptions,
     assert not any("PROVISIONAL" in gap for gap in result.known_gaps)
 
 
-# ------------------------------------------------- core figures for Step 5 (L&T)
+# ------------------------------------------- core figures for the scorecard (L&T)
 
 # core ROE = (EBIT - Interest) x (1 - t) / average (Equity - Investments)
 def test_core_roe_formula(fake_table):

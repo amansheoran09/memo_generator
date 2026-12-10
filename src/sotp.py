@@ -9,26 +9,18 @@ Sum of the parts, for a group whose parent owns listed subsidiaries (L&T).
                    and JVs
     Treasury investments enter through the core's net debt, as cash.
 
-Why each piece is built the way it is (the details are in NOTES.md):
+Why:
 
-  * The core starts from EBIT = EBITDA - Depreciation, so Other Income - which
-    in the standalone accounts is mostly dividends from the very subsidiaries
-    valued separately - never reaches its cash flows.
-  * The core's return on capital excludes the standalone Investments row from
-    capital: those stakes earn no EBIT, and counting them would make the core
-    look as if it destroyed value merely by owning its subsidiaries.
-  * The standalone Investments row is never netted off as cash wholesale. It
-    is split three ways from the annual report, and any part not yet split is
-    valued at zero, with the memo saying so.
-  * Nothing is deducted for minority interest: the parent alone has none,
-    listed subsidiaries enter as L&T's stake only, and unlisted ones at the
-    book value of L&T's own investment.
-  * The parts are checked against consolidated revenue, one-sided. Parts
-    above the group mean a double count, and the combined figure is withheld.
-    Parts below it are expected (unlisted subsidiaries, eliminations), and the
-    shortfall is printed as not separately valued, never filled with a plug.
-  * The core is taxed at the statutory rate: the parent's effective rate is
-    depressed by relief on the subsidiary dividends the core excludes.
+  * the core starts at EBIT, so Other Income (mostly subsidiary dividends)
+    never reaches its cash flows;
+  * core capital excludes the Investments row, which earns no EBIT;
+  * the Investments row is split three ways from the annual report, never
+    netted off as cash wholesale; unsplit parts are valued at zero;
+  * no minority interest is deducted: the parts are L&T's own stakes;
+  * the parts are checked against consolidated revenue one-sided: above the
+    group is a double count (withheld), below is expected and printed;
+  * the core is taxed at the statutory rate, since the effective rate is
+    depressed by relief on the dividends the core excludes.
 """
 
 import datetime as dt
@@ -43,9 +35,7 @@ from src.schema import (
     SumOfTheParts,
 )
 
-# How far the components of a split line may be from the line itself: the
-# annual report prints both to two decimals, so anything beyond rounding is a
-# typing error.
+# Max gap between a split line and its components (both printed to 2 dp).
 COMPONENT_ROUNDING_CR = 0.5
 
 # The three lines of the investments split, in the order they are printed.
@@ -63,16 +53,15 @@ SPLIT_LINES = {
 
 # Capital employed by the parent's own business:
 #     core capital employed = Equity + Debt - Investments
-# The standalone Investments row is mostly the subsidiary stakes, held at cost.
-# They earn no EBIT (their income is dividends, in Other Income, which the core
-# leaves out), and they are valued separately - so they are not core capital.
+# The Investments row (mostly subsidiary stakes at cost) earns no EBIT and is
+# valued separately.
 def core_capital_employed(row):
     return row.total_equity + row.total_debt - (row.investments or 0.0)
 
 
 # Core ROCE, in percent:
 #     core ROCE = EBIT / core capital employed x 100
-# None when core capital is zero or negative, where a return means nothing.
+# None when core capital is zero or negative.
 def core_roce(row):
     capital = core_capital_employed(row)
     if capital <= 0:
@@ -82,18 +71,14 @@ def core_roce(row):
 
 # Equity in the parent's own business, ex-investments:
 #     core equity = Equity - Investments
-# The same deduction as core capital employed, for the same reason.
 def core_equity(row):
     return row.total_equity - (row.investments or 0.0)
 
 
 # Core ROE, in percent:
 #     core ROE = (EBIT - Interest) x (1 - tax rate) / average core equity x 100
-# EBIT leaves out Other Income (dividends and treasury income), so the
-# investments are out of the numerator as well as the denominator. Taxed at
-# the statutory core rate. Averaged over opening and closing core equity when
-# the earlier year is there, as the group ROE is. None when core equity is
-# zero or negative.
+# Investments are out of both numerator and denominator. Average equity when
+# the earlier year exists; None when core equity is zero or negative.
 def core_roe(row, previous, tax_rate):
     equity = core_equity(row)
     if previous is not None:
@@ -105,11 +90,8 @@ def core_roe(row, previous, tax_rate):
 
 # Core debt / equity, a multiple, on NET debt:
 #     core D/E = (Debt - Cash - cash-like) / core equity
-# Net rather than gross because core equity has had the treasury investments
-# taken out with the rest of the Investments row; leaving the debt gross would
-# count them against the company twice. Cash-like (treasury plus assets held
-# for sale) is known only for the year the investments split was read from the
-# annual report; earlier years net off cash alone, which is conservative.
+# Net, because core equity already excludes treasury investments. Cash-like
+# items are known only for the split year; earlier years net cash alone.
 # Negative means net cash.
 def core_debt_to_equity(row, cash_like=0.0):
     equity = core_equity(row)
@@ -119,14 +101,9 @@ def core_debt_to_equity(row, cash_like=0.0):
     return net / equity, net, equity
 
 
-# The metric set that L&T's quality, balance sheet and red-flag pillars read:
-# every Step 3 ratio computed on the standalone export, with ROE, ROCE and
-# debt / equity replaced by their core (ex-investments) versions above. The
-# consolidated figures carry L&T Finance's lending book - its borrowings and
-# its low return on a large balance sheet - which the sum of the parts already
-# values at market, so scoring them would count it twice.
-#
-# `result` is the SumOfTheParts, for the cash-like items of the latest year.
+# The metric set L&T's quality, balance sheet and red-flag pillars read: the
+# standalone ratios with core ROE, ROCE and D/E, so L&T Finance's lending book
+# (already valued at market) is not scored twice. `result` is the SumOfTheParts.
 def core_metric_set(standalone, result, assumptions):
     window = assumptions["data"]["window_years"]
     tax = assumptions["valuation"]["sum_of_the_parts"]["core_tax_rate"]
@@ -197,11 +174,9 @@ def core_metric_set(standalone, result, assumptions):
 #
 #     unclassified = Investments - (listed at cost + unlisted + treasury)
 #
-# Every figure supplied must carry a source. The parts supplied may not add up
-# to more than the row (within `tolerance` of it), and when all three are
-# supplied they must add up to it - otherwise the split is wrong and nothing
-# is valued from it. Any line not supplied is valued at zero, and `gap_note`
-# says so in the words the memo prints.
+# Each figure needs a source. The parts may not exceed the row (within
+# `tolerance`), and all three must add up to it. Missing lines are valued at
+# zero and named in `gap_note`.
 def split_investments(row, split_spec, tolerance):
     total = row.investments or 0.0
     spec = (split_spec or {}).get(row.label) or {}
@@ -225,8 +200,7 @@ def split_investments(row, split_spec, tolerance):
         values[key] = float(value)
         sources[key] = source
 
-        # The items a line is made of, printed beneath it. They must add up
-        # to the line, or one of the two was typed wrongly.
+        # A line's components must add up to it.
         parts = entry.get("components") or []
         if parts:
             added = sum(float(p["value"]) for p in parts)
@@ -259,7 +233,6 @@ def split_investments(row, split_spec, tolerance):
                      "listed subsidiaries at cost excluded: they are valued at "
                      "market instead")
 
-    # What the memo has to say about the parts valued at zero.
     unvalued = [SPLIT_LINES[k] for k in ("unlisted_subsidiaries_and_jvs",
                                          "treasury") if values[k] is None]
     gap_note = None
@@ -269,7 +242,6 @@ def split_investments(row, split_spec, tolerance):
         gap_note = gap_note[0].upper() + gap_note[1:]
         if unvalued == [SPLIT_LINES["unlisted_subsidiaries_and_jvs"],
                         SPLIT_LINES["treasury"]]:
-            # The wording asked for, when nothing has been split yet.
             gap_note = ("Unlisted subsidiaries and treasury investments valued "
                         "at zero pending annual-report split")
         gap_note += (f" (Rs {unclassified:,.0f} cr of the Rs {total:,.0f} cr "
@@ -301,14 +273,9 @@ def split_investments(row, split_spec, tolerance):
 # ---------------------------------------------------------------------------
 
 
-# One listed subsidiary's revenue for the given year, for the reconciliation.
-# From its own Screener export in data/<TICKER>/raw/ when that is there and
-# covers the same 12 months, otherwise from a `revenue` entry with a source in
+# One listed subsidiary's revenue for the year: from its export if it covers
+# the same 12 months (revenue row only, as L&T Finance is a lender), else from
 # manual_figures.yaml. Returns (value, source) or (None, why not).
-#
-# Only the revenue row is read, not the full schema: L&T Finance is a lender,
-# and its export may lack rows (receivables, expense lines) that the full
-# parse requires, while its revenue is all the reconciliation needs.
 def subsidiary_revenue(entry, label, period_end, data_dir=None, config_dir=None):
     ticker = entry["ticker"]
     try:
@@ -336,12 +303,10 @@ def subsidiary_revenue(entry, label, period_end, data_dir=None, config_dir=None)
 #           / consolidated revenue
 #   * gap below -max_above (parts exceed the group by more than that): FAIL,
 #     because something is being counted twice;
-#   * gap above zero (parts fall short): WARN. The shortfall is the revenue of
-#     unlisted subsidiaries, net of intercompany eliminations - expected, and
-#     printed in the memo as not separately valued;
+#   * gap above zero (parts fall short): WARN, expected (unlisted subsidiaries,
+#     eliminations) and printed as not separately valued;
 #   * anything between: PASS.
-# Also fatal when any subsidiary's revenue is missing or the two exports end
-# in different years, because then the double count cannot be ruled out.
+# Also FAIL when a subsidiary's revenue is missing or the years differ.
 def check_revenue_reconciliation(standalone_row, consolidated_row, subsidiaries,
                                  max_above):
     name = "parts_reconcile_to_consolidated_revenue"
@@ -408,10 +373,8 @@ def check_revenue_reconciliation(standalone_row, consolidated_row, subsidiaries,
 # ---------------------------------------------------------------------------
 
 
-# Assets held for sale on the parent's balance sheet, counted as cash-like
-# (expected sale proceeds) under their own label. Returns (value, label,
-# source, open question). Value is None until it has been read from the
-# balance sheet; the open question is then printed as a known gap.
+# Assets held for sale, counted as cash-like. Returns (value, label, source,
+# open question); value is None until read from the balance sheet.
 def held_for_sale(spec, label):
     entry = (spec or {}).get(label) or {}
     value = entry.get("value")
@@ -426,14 +389,9 @@ def held_for_sale(spec, label):
             entry.get("open_question"))
 
 
-# The standalone table as the core DCF sees it: the latest year carries the
-# cash-like items netted off debt - the treasury part of the investments split
-# and any assets held for sale - and a minority interest of zero, because a
-# parent-company statement has none.
-#
-# Refuses a table that already carries `treasury_investments`: on the
-# standalone export that mechanism would net the subsidiary stakes off as cash
-# and count them twice.
+# The standalone table for the core DCF: the latest year nets the cash-like
+# items off debt, with zero minority interest. Refuses a table that already
+# carries `treasury_investments` (it would net the stakes off twice).
 def core_table(table, split, held_for_sale_cr=None, held_for_sale_source=None):
     for row in table.years:
         if row.treasury_investments is not None:
@@ -469,9 +427,8 @@ def core_table(table, split, held_for_sale_cr=None, held_for_sale_source=None):
 #                  so Other Income is left out
 #   tax rate       the statutory rate from config
 #   current ROIC   latest core ROCE; RONIC its 5-year average, capped
-# The cash-flow margin the other companies use is returned for the one-line
-# sensitivity but not used in the base: the export cannot show whether
-# operating cash flow includes dividends and interest received.
+# The FCF margin is returned for a one-line sensitivity only: the export cannot
+# show whether OCF includes dividends received.
 def core_drivers(table, assumptions, beta=None, beta_source=None, sector=None,
                  config_dir=None):
     settings = assumptions["valuation"]
@@ -496,8 +453,7 @@ def core_drivers(table, assumptions, beta=None, beta_source=None, sector=None,
     if ebit_margin is None:
         raise DataFileError(f"{table.ticker} standalone: no EBIT margin history.")
 
-    # The statutory rate, not the parent's effective rate: that is depressed
-    # by tax relief on subsidiary dividends, which the core leaves out.
+    # Statutory, not effective: see the module docstring.
     tax_rate = sotp_settings["core_tax_rate"]
     effective, _ = valuation.effective_tax_rate(table, settings, window)
     tax_note = (f"Core tax rate {tax_rate:.2%}: "
@@ -578,10 +534,8 @@ def excluded_lines(entries):
 # Values the group as the sum of its parts. `standalone` and `consolidated`
 # are the two validated tables; `price` is the consolidated price snapshot;
 # `beta`/`beta_source` come from the consolidated metrics (it is one share).
-#
-# The combined per-share figure is withheld - None, with the reason - when the
-# revenue reconciliation fails or a listed stake could not be valued, unless
-# `include_unreconciled` asks for it anyway, in which case it is labelled.
+# The combined figure is withheld (None, with the reason) if the reconciliation
+# fails or a stake cannot be valued, unless `include_unreconciled` is set.
 def value_sum_of_the_parts(standalone, consolidated, assumptions, price=None,
                            beta=None, beta_source=None, manual=None,
                            data_dir=None, config_dir=None, offline=True,
@@ -612,8 +566,7 @@ def value_sum_of_the_parts(standalone, consolidated, assumptions, price=None,
         standalone, assumptions, beta, beta_source, config_dir=config_dir)
     scenarios = {name: valuation.run_dcf(core, name, settings, drivers)
                  for name in settings["scenarios"]}
-    # The one-line sensitivity: the base case with the explicit stage on the
-    # historical OCF - capex margin instead of EBIT, everything else unchanged.
+    # Sensitivity: the base case on the historical (OCF - capex) margin.
     cash_basis = valuation.run_dcf(core, "base", settings,
                                    {**drivers, "explicit_basis": "fcf_margin"})
 
@@ -669,8 +622,7 @@ def value_sum_of_the_parts(standalone, consolidated, assumptions, price=None,
                          + " and ".join(withheld))
     if spec.get("provisional"):
         known_gaps.append("Listed stakes are PROVISIONAL")
-    # The discount is a judgement no document will confirm, so it is labelled
-    # ASSUMPTION rather than PROVISIONAL: nothing is pending.
+    # A judgement no document confirms: ASSUMPTION, not PROVISIONAL.
     if spec.get("holding_company_discount_is_assumption", True):
         shown = ", ".join(f"{d:.0%}" for d in discounts)
         known_gaps.append(

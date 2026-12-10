@@ -1,9 +1,9 @@
 """
-Tests for the metrics engine (Step 3).
+Tests for the metrics engine.
 
-Every formula is checked against a hand calculation on numbers simple enough to
-do in your head, and every edge case from the plan (3.4) has its own test: a
-CAGR out of a loss, zero interest, negative equity, unknown capex.
+Every formula is checked against a hand calculation, and every edge case has
+its own test: a CAGR out of a loss, zero interest, negative equity, unknown
+capex.
 """
 
 import datetime as dt
@@ -215,7 +215,7 @@ def test_interest_coverage():
 
 def test_interest_coverage_with_no_interest_is_not_a_number():
     # Infosys FY17-FY19 had no interest cost at all. Coverage is unbounded, and
-    # a huge number here would be averaged into a pillar score in Step 5.
+    # a huge number here would be averaged into a pillar score.
     result = metrics.interest_coverage(a_year(interest=0.0))
     assert result.value is None
     assert result.display == "n/m"

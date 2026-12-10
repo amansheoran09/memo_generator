@@ -1,8 +1,5 @@
-"""Everything the Streamlit app does that is not drawing: reading the cached
-results, re-running valuation and verdict, and storing section feedback.
-
-Kept out of app.py so it can be tested without Streamlit.
-"""
+"""The Streamlit app's logic (cached results, re-runs, feedback), kept out of
+app.py so it can be tested without Streamlit."""
 import datetime as dt
 import json
 import pathlib
@@ -70,8 +67,7 @@ def flag_rows(facts_doc):
              "reason": f["reason"]} for f in facts_doc.get("flags", [])]
 
 
-# The text of each AI-written section of a memo, by its title, without its
-# heading (what the Feedback tab rates and edits).
+# Each AI-written section's text by title, without its heading.
 def memo_sections(memo_md):
     parts = re.split(r"^## (.+)$", memo_md, flags=re.M)
     found = dict(zip(parts[1::2], (p.strip() for p in parts[2::2])))
@@ -93,8 +89,8 @@ def slider_defaults(facts_doc):
             "growth_cap": valuation["growth_cap"]}
 
 
-# Re-runs Steps 2 to 5 from the local cache with the slider values and
-# returns what the header would say. No AI call is involved.
+# Re-runs the analysis from the local cache with the slider values; returns
+# what the header would say. No AI call.
 def rerun(ticker, discount_rate, terminal_growth, growth_cap):
     from src.cli import analyse
 

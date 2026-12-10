@@ -1,5 +1,5 @@
 """
-Tests for the data schema (Step 2.2): the shape every later step relies on.
+Tests for the data schema: the shape every later step relies on.
 """
 
 import datetime as dt

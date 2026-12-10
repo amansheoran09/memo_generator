@@ -1,4 +1,4 @@
-"""Step 5.2 and 5.3: bands, each pillar, missing signals dropping out, the
+"""Bands, each pillar, missing signals dropping out, the
 weighted overall score and the verdict rules."""
 
 import pytest

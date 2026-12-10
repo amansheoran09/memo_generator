@@ -1,38 +1,3 @@
-# Figures taken by hand from annual reports and filings, because the Screener
-# export does not contain them.
-#
-# Rules for this file:
-#   * every entry needs a `source`, and that source is printed in the memo
-#     beside any number computed from it;
-#   * values are in Rs crore, keyed by financial year label (FY26 = year ended
-#     31 March 2026);
-#   * an entry not yet confirmed from a filing carries `provisional: true`.
-#     The code prefixes its source with PROVISIONAL everywhere it is shown, so
-#     an unconfirmed figure can never pass silently into a finished memo;
-#   * nothing here may be guessed. If a figure is not in a document you have
-#     read, leave it out - the code says which numbers are weaker for the lack
-#     of it rather than inventing one.
-#
-# minority_interest
-#   Non-controlling interests on the consolidated balance sheet. Needed because
-#   EBIT and EBITDA include 100% of a partly-owned subsidiary while equity does
-#   not, so:
-#       ROCE capital employed = Equity + Debt + Minority Interest
-#       EV                    = Market Cap + Debt - Cash + Minority Interest
-#   Screener's "Equity Share Capital + Reserves" is net worth attributable to
-#   owners only (verified against L&T FY24-FY26), so minority interest sits in
-#   Other Liabilities and has to be added back by hand.
-#
-# exceptional_items
-#   The amount included in reported net profit, signed as it affects profit:
-#   negative for a charge. Reported profit is still what ROE and EPS use, to
-#   match the company's own return-on-net-worth definition; this entry only
-#   lets the memo say the year was distorted and by how much.
-#
-# treasury_investments
-#   The liquid part of the single "Investments" row, which is cash in all but
-#   name and so is netted off debt. The rest is strategic and stays out.
-
 manual:
   LT:
     minority_interest:
@@ -49,30 +14,17 @@ manual:
       FY26:
         value: -1154.0
         source: "L&T Annual Report FY26: PAT attributable to owners of Rs 16,084 cr reported, against Rs 17,238 cr excluding exceptional items"
-    # Figures that belong to the STANDALONE export, not the consolidated one.
-    # The standalone FY26 exceptional items are different numbers from the
-    # consolidated -1,154 cr above, so they are kept separately and read only
-    # when the core business is being valued.
     standalone:
       exceptional_items:
         FY26:
           value: -7121.73
           source: "L&T Annual Report FY26, standalone statement of profit and loss (p.498): exceptional items of -Rs 7,121.73 cr pre-tax, shown as a separate line below 'Profit before exceptional items and tax' = Hyderabad Metro impairment -Rs 6,013.00 cr plus Labour Codes -Rs 1,108.73 cr. EBITDA is therefore clean of both. Note the consolidated figure of -Rs 1,155 cr is net of tax and non-controlling interests and is a different measure"
-      # Added back when setting the core base year, because a write-down of an
-      # investment is not a cost of running the engineering business and does
-      # not repeat. It carries no tax effect: no deferred tax asset was
-      # recognised on the impairment, so the add-back is the same before and
-      # after tax. (The core starts from EBIT, which the impairment never
-      # touched, so this entry serves the reported-profit comparison only.)
       add_back_to_core_base_year:
         FY26:
           value: 6013.00
           at_level: "pbt"
           tax_effect: 0.0
           source: "L&T Annual Report FY26, standalone: Hyderabad Metro impairment of Rs 6,013.00 cr (p.498). Tax effect nil: the tax reconciliation in Note 44 (p.555) shows 'DTA not recognised on impairment provision' of Rs 1,513.35 cr, i.e. the full 25.17% on 6,013 was not recognised"
-      # Businesses held for sale, so their cash flows do not belong in a going
-      # concern projection of the core. `basis` says HOW each is kept out; an
-      # entry without one is reported as unconfirmed.
       exclude_from_core:
         - name: "Nabha Power"
           reason: "held for sale"
@@ -83,43 +35,15 @@ manual:
           basis: "separate subsidiary (L&T Metro Rail (Hyderabad) Ltd), so its results are not in the standalone P&L the core is built from. L&T's remaining Rs 1,400.00 cr investment is in assets held for sale, counted as cash-like; its NCDs (Rs 443.63 cr) are valued at book in the unlisted line of the investments split"
           source: "L&T Annual Report FY26, consolidated Note 45 (pp.678-679): classified as held for sale"
 
-      # Assets classified as held for sale on the standalone balance sheet,
-      # counted as cash-like (expected sale proceeds) under their own label.
-      # L&T's Hyderabad Metro equity went from Rs 7,412.99 cr (FY25) to nil
-      # in Note 5: the Rs 6,013.00 cr impairment plus Rs 1,400.00 cr moved to
-      # held for sale. Only the Metro investment is taken from Note 39: the
-      # SuFin carve-out in the same note (assets Rs 72.12 cr, liabilities
-      # Rs 31.42 cr) moved to a wholly owned L&T subsidiary on 1 April 2026,
-      # so it stays inside the group and is not a sale.
       assets_held_for_sale:
         FY26:
           label: "Hyderabad Metro, expected sale proceeds (assets held for sale)"
           value: 1400.00
           source: "L&T Annual Report FY26, standalone balance sheet (p.496): 'Group(s) of assets classified as held for sale' Rs 1,599.11 cr (Note 39); Note 39 (p.547): includes the investment in L&T Metro Rail (Hyderabad) of Rs 1,400.00 cr, net of the Rs 6,013 cr impairment. The rest of Note 39 (the SuFin carve-out) is excluded: it moved to a wholly owned L&T subsidiary on 1 April 2026"
 
-      # The standalone Investments row (Rs 56,606 cr in FY26) split three
-      # ways, from the investment note of the standalone annual report. Each
-      # line needs its own value and source:
-      #   listed_subsidiaries_at_cost   EXCLUDED - LTIM, LTTS and L&T Finance
-      #                                 are valued at market in
-      #                                 sum_of_the_parts below; counting their
-      #                                 cost as well would count them twice
-      #   unlisted_subsidiaries_and_jvs a sum-of-the-parts line at BOOK value,
-      #                                 with no holding discount (book value is
-      #                                 already conservative)
-      #   treasury                      CASH - netted off the core's debt
-      # A null line is valued at zero, which understates the answer, and the
-      # memo says so. Do NOT use `treasury_investments` for the standalone
-      # export: the code refuses it, because pointing it at this row would
-      # net the subsidiary stakes off as cash.
-      #
-      # A line may list `components`; they must add up to its value (within
-      # Rs 0.5 cr of rounding) and are printed beneath it.
       investments_split:
         FY26:
           provisional: false
-          # Balance sheet p.496: Note 5 non-current 26,993.91 + Note 10
-          # current 29,612.56 = 56,606.47, which is Screener's figure exactly.
           listed_subsidiaries_at_cost:
             value: 16627.65
             source: "L&T Annual Report FY26, standalone Note 5 (p.525): investments in listed subsidiaries at cost"
@@ -145,29 +69,13 @@ manual:
               - {name: "Mutual funds", value: 2202.55}
               - {name: "Commercial paper", value: 587.79}
               - {name: "Certificates of deposit", value: 2602.57}
-              # Units in infrastructure investment trusts: market-priced and
-              # less liquid than the lines above, so shown separately.
               - {name: "InvITs (units in infrastructure investment trusts)", value: 6577.43}
 
-    # Sum-of-the-parts. The plan and its three traps are in NOTES.md.
-    # Each stake is the exact number of shares L&T holds, valued at the
-    # subsidiary's current share price:  value = shares x price.
     sum_of_the_parts:
       provisional: false
       source: "L&T Annual Report FY26, standalone Note 5 (p.525): number of shares held in each listed subsidiary at 31 March 2026"
-      # A judgement, not a pending fact: no document will confirm it. Labelled
-      # ASSUMPTION wherever it prints, and the output always shows the answer
-      # at 0%, 20% and 30% so its effect is visible.
       holding_company_discount: 0.20
       holding_company_discount_is_assumption: true
-      # No minority interest is deducted anywhere in the sum of the parts:
-      # the core is the parent alone (it has none), listed subsidiaries enter
-      # as L&T's stake only, and unlisted ones at the book value of L&T's own
-      # investment. The consolidated Rs 19,241 cr above must NOT be deducted.
-      #
-      # Each subsidiary may carry `revenue: {FY26: {value, source}}` for the
-      # revenue reconciliation, used only when its Screener export is not in
-      # data/<TICKER>/raw/. The export is preferred, because it can be checked.
       listed_subsidiaries:
         - ticker: "LTTS"
           name: "L&T Technology Services"
@@ -181,10 +89,6 @@ manual:
           name: "LTIMindtree"
           shares: 203169279
           as_of: "2026-03-31"
-          # Priced as LTM.NS, set once in peers.yaml's yahoo_symbols. If that
-          # stops resolving, enter a current price by hand with its source:
-          #   price: 4546.8
-          #   price_source: "..."
 
   HINDUNILVR:
     exceptional_items:
@@ -199,13 +103,6 @@ manual:
         provisional: true
         source: "Cash and investments of Rs 59,001 cr in ICICI Direct's Q4 FY26 results report (FY26 provisional), against Screener's total Investments of Rs 76,838 cr; the remaining ~Rs 17,837 cr treated as strategic and excluded. To be confirmed against the FY26 annual report investment note"
 
-  # Sun Pharma's non-controlling interests, from the Q4 FY26 consolidated
-  # results (Rs million in the filing, converted at 10 mn = 1 cr).
-  # IMMATERIAL: Rs 309.65 cr is 0.4% of owners' equity of Rs 83,570 cr, and
-  # FY26 profit to NCI of Rs 29.2 cr is 0.25% of owners' Rs 11,479 cr. Entered
-  # so ROCE and EV are complete, not because it moves either.
-  # FY22-FY24 are not in this filing and are left out rather than guessed, so
-  # the minority-interest check still warns for those years.
   SUNPHARMA:
     minority_interest:
       FY25:

@@ -1,4 +1,4 @@
-"""Step 6.2-6.6: display strings, the number and citation checkers, the
+"""Display strings, the number and citation checkers, the
 verdict lock, retries and the fallback, footnotes, the verdict reason."""
 
 import pytest
@@ -204,7 +204,7 @@ def test_the_header_is_printed_by_code():
     assert "14% on our conservative DCF (one of four valuation signals)" in header
 
 
-# --- retries, fallback, log (6.3, 6.6) -------------------------------------
+# --- retries, fallback, log --------------------------------------------------
 
 def test_a_failed_draft_is_retried_with_its_problems():
     writer = narrative.ScriptedWriter(["ROE was 32% [roe_fy26].",
@@ -321,7 +321,7 @@ def test_the_upside_label():
 
 
 
-# --- Step 6 revision: prose rules, thesis, fired flags, tables, notes -------
+# --- prose rules, thesis, fired flags, tables, notes -------------------------
 
 def test_at_most_two_cited_numbers_per_sentence():
     two = "ROE was 29.0% [roe_fy25] and then 31.2% [roe_fy26]."
@@ -485,13 +485,14 @@ def test_methodology_lines_fill_from_facts_and_drop_when_missing():
 
 def test_the_api_key_is_loaded_from_dotenv(tmp_path, monkeypatch):
     from src import cli
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    name = config.load_narrative()["model"]["api_key_env"]
+    monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(config, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(config, "load_narrative", lambda: {"model": {"api_key_env": name}})
     assert cli.load_api_key() is False
-    (tmp_path / ".env").write_text("ANTHROPIC_API_KEY=test-not-a-key\n",
-                                   encoding="utf-8")
+    (tmp_path / ".env").write_text(f"{name}=test-not-a-key\n", encoding="utf-8")
     assert cli.load_api_key() is True
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv(name, raising=False)
 
 
 def test_dotenv_is_git_ignored():
@@ -510,7 +511,7 @@ def test_which_api_errors_stop_the_run(status, fatal):
 
 def an_api_error(cls, status, message):
     import httpx2
-    request = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
+    request = httpx2.Request("POST", "https://api.example.com/v1/messages")
     return cls(message, response=httpx2.Response(status, request=request),
                body=None)
 
@@ -525,9 +526,9 @@ def test_a_billing_error_from_the_sdk_becomes_fatal():
                 raise an_api_error(anthropic.BadRequestError, 400,
                                    "Your credit balance is too low")
 
-    writer = narrative.AnthropicWriter.__new__(narrative.AnthropicWriter)
+    writer = narrative.LlmWriter.__new__(narrative.LlmWriter)
     writer.settings = dict(SETTINGS["model"], server_side_fallback=False)
-    writer.client, writer.name = Client(), "anthropic:test"
+    writer.client, writer.name = Client(), "llm:test"
     with pytest.raises(narrative.FatalWriterError, match="400.*credit"):
         writer.write("system", "user")
 
@@ -604,7 +605,7 @@ def test_add_sotp_does_nothing_for_a_dcf_company():
     assert "sotp_upside" not in sheet.facts
 
 
-# ---- Step 7.2: the app's slider overrides ----------------------------------
+# ---- the app's slider overrides --------------------------------------------
 
 def test_discount_rate_override_wins_and_reports_implied_beta():
     from src import valuation

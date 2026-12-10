@@ -1,15 +1,13 @@
 """
-Five-pillar scorecard and verdict (Step 5.2 and 5.3).
+Five-pillar scorecard and verdict.
 
-Every metric is scored 0-10 on fixed bands from config/assumptions.yaml, the
-scores are averaged within each pillar, and the pillars are weighted into one
-overall score. Every ScoredItem keeps the value, the band that scored it and
-the reason, so each point of the result can be traced.
+Each metric is scored 0-10 on bands from config/assumptions.yaml, averaged
+within its pillar, and the pillars are weighted into one score. Every
+ScoredItem keeps its value, band and reason.
 
-Missing data DROPS OUT. A metric or signal that cannot be computed is left out
-of its pillar's average rather than scored zero, because missing data is not
-evidence of a bad company. A pillar left with nothing drops out of the overall
-score and the other weights are scaled back up to 100%.
+Missing data drops out of the average rather than scoring zero (it is not
+evidence of a bad company); an empty pillar drops out and the other weights are
+rescaled to 100%.
 """
 
 import datetime as dt
@@ -33,8 +31,7 @@ from src.schema import Pillar, Scorecard, ScoredItem
 def score_band(value, spec, fmt="{:.1f}"):
     higher = spec["higher_is_better"]
     shown = fmt.format(value)
-    # Rounded so a computed ratio that lands exactly on a threshold (a premium
-    # of 1.3 / 1.0 - 1) is not pushed across it by floating point error.
+    # Rounded so floating point error cannot push a value across a threshold.
     exact = round(value, 9)
     for threshold, score in spec["bands"]:
         if (exact >= threshold) if higher else (exact <= threshold):
@@ -63,9 +60,7 @@ def mean_score(items):
     return statistics.fmean(scores) if scores else None
 
 
-# The trailing P/E every P/E-based signal uses: excluding exceptional items
-# (pe_clean), falling back to reported P/E for a metric set computed before
-# the clean multiple existed. Returns the Metric or None.
+# The clean trailing P/E (excluding exceptional items), else reported P/E.
 def clean_pe(metric_set):
     return metric_set.get("pe_clean") or metric_set.get("pe")
 
@@ -97,9 +92,7 @@ PCT = "{:.1f}%"
 
 
 # Growth: revenue and net profit CAGR over the window (percent).
-# When the window starts in an abnormal year the full-file CAGRs are used,
-# because a 5-year CAGR from a COVID trough flatters every company that had one
-# and the full file is the longest record that does not start there.
+# After an abnormal base year (a COVID trough) the full-file CAGRs are used.
 def growth_pillar(metric_set, settings, weight, window=5, abnormal_base=False):
     if abnormal_base:
         keys = (("revenue_cagr_full", "Revenue CAGR, full file"),
@@ -203,10 +196,8 @@ def balance_sheet_pillar(metric_set, settings, weight):
 #     P/E = (1 - g / ROE) / (r - g)
 # solved for g:
 #     g = (P/E x r - 1) / (P/E - 1 / ROE)
-# All three inputs as fractions or multiples. It needs no cash-flow margin, so
-# it does not inherit the DCF's assumptions. None when P/E is not above 1/ROE:
-# at or below that multiple no growth rate explains the price (the company
-# would have to retain more than all of its profit).
+# Inputs as fractions or multiples; independent of the DCF's cash-flow margin.
+# None when P/E <= 1/ROE, where no growth rate explains the price.
 def value_driver_growth(pe, r, roe):
     if pe is None or r is None or not roe or roe <= 0:
         return None
@@ -266,8 +257,7 @@ def implied_growth_signal(metric_set, valuation, settings, roe_cap):
     return item
 
 
-# Valuation: the four signals agreed in NOTES.md, each scored and shown with
-# its share of the pillar. A missing signal drops out of the average.
+# Valuation: four signals; a missing one drops out.
 #   1. DCF gap = fair value / price - 1 (for L&T, the sum of the parts)
 #   2. implied growth from the value driver formula vs achieved (above)
 #   3. P/E / own window-average P/E - 1
@@ -353,8 +343,7 @@ def red_flag_pillar(flags, settings, weight):
 
 
 # Overall = sum(weight_i x pillar_i) / sum(weight_i) over the pillars that have
-# a score. With every pillar present the denominator is 1 and this is PLAN's
-# formula exactly; with one missing the others are scaled back up to 100%.
+# a score, so missing pillars rescale the rest to 100%.
 # Returns (overall, weights_used).
 def overall_score(pillars):
     present = [p for p in pillars if p.score is not None]
@@ -365,8 +354,7 @@ def overall_score(pillars):
     return sum(weights[p.key] * p.score for p in present), weights
 
 
-# The verdict. Replaces PLAN 5.3 (revised 9 Dec after the first run; see
-# NOTES.md). Checked in this order, first match wins:
+# The verdict. First match wins:
 #   Avoid / Sell  overall < avoid_below
 #                 or any high-severity flag
 #                 or (valuation <= avoid_valuation_at_most
@@ -374,10 +362,9 @@ def overall_score(pillars):
 #   Buy           overall >= buy_overall_at_least
 #                 and valuation >= buy_valuation_at_least
 #   Hold          everything else
-# `valuation` and `quality` are the two pillar scores (None if unscored, which
-# can satisfy neither the Buy test nor the combined Avoid test). There is no
-# DCF-upside gate: the DCF gap reaches the verdict only through the valuation
-# pillar. Returns (verdict, rule that fired, reason).
+# An unscored (None) pillar satisfies neither the Buy nor the combined Avoid
+# test. The DCF gap reaches the verdict only through the valuation pillar.
+# Returns (verdict, rule that fired, reason).
 def decide_verdict(overall, valuation, quality, flags, settings):
     if overall is None:
         return ("Hold", "no score",
@@ -426,19 +413,11 @@ def decide_verdict(overall, valuation, quality, flags, settings):
             f"because {' and '.join(missed)}")
 
 
-# Builds the whole scorecard for one company.
-#
-# `upside` overrides the valuation's own upside_to_base() - used for L&T, whose
-# headline fair value is the sum of the parts - and `upside_source` says where
-# it came from. `abnormal_base` is True when the growth_base_year_is_normal
-# check warned.
-#
-# `fundamentals` is the metric set the quality, balance sheet and red-flag
-# pillars read, when it is not the consolidated one: for L&T, the core
-# (standalone, ex-investments) figures, because the consolidated debt and ROCE
-# carry L&T Finance's lending book, which the sum of the parts already values
-# at market. Growth and valuation always read the consolidated `metric_set`,
-# since the share price is a price for the whole group.
+# The scorecard for one company. `upside` overrides upside_to_base() (L&T's sum
+# of the parts), `upside_source` says where it came from; `abnormal_base` is
+# True when the base-year check warned. `fundamentals` (L&T's core figures)
+# feeds quality, balance sheet and red flags; growth and valuation read the
+# consolidated `metric_set`, since the price is for the whole group.
 def build_scorecard(metric_set, valuation, assumptions, abnormal_base=False,
                     upside=None, upside_source=None, computed_on=None,
                     fundamentals=None, fundamentals_label=None):

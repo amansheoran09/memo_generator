@@ -1,24 +1,23 @@
 """
-Step 6.2-6.6: the AI narrative, and the checks that keep it honest.
+The AI narrative, and the checks that keep it honest.
 
 The AI writes one memo section per call from a subset of the facts file. Every
-answer goes through four checks before it is used:
+answer goes through four checks:
 
-  numbers    (6.3) every number carries a [fact_id] citation and matches the
-             cited fact at the precision written; FY labels, years, dates and
-             period lengths are the only numbers that need no citation
-  citations  (6.4) every cited id exists and was given to this section
-  lock       (6.5) no verdict words; the header, verdict and fair value are
-             printed by code from the facts file's `locked` block
-  style      (6.2) word limit, no hype words, every high-severity flag named
+  numbers    every number carries a [fact_id] citation and matches the cited
+             fact at the precision written (FY labels, years, dates and period
+             lengths need no citation)
+  citations  every cited id exists and was given to this section
+  lock       no verdict words; header, verdict and fair value are printed by
+             code from the facts file's `locked` block
+  style      word limit, no hype words, every high-severity flag named
 
-A failed answer is sent back with the problems listed, at most `max_retries`
-times; after that the section is replaced by template sentences built from
-the facts (which pass the same checks by construction). Every prompt, raw
-answer and check result is logged (6.6). Citations become numbered footnotes.
+A failed answer is retried with the problems listed, at most `max_retries`
+times, then replaced by template sentences built from the facts. Every prompt,
+answer and check result is logged. Citations become numbered footnotes.
 
-Settings: config/narrative.yaml. The API key is never in code: the Anthropic
-SDK reads it from the environment.
+Settings: config/narrative.yaml. The API key is read from the environment
+variable named by model.api_key_env.
 """
 
 import datetime as dt
@@ -30,7 +29,7 @@ from src import config
 from src.facts import round_half_up
 
 # ---------------------------------------------------------------------------
-# Fact subsets (6.2)
+# Fact subsets
 # ---------------------------------------------------------------------------
 
 
@@ -80,7 +79,7 @@ def must_mention_names(facts_doc):
     return [m.split(":")[0].strip() for m in facts_doc.get("must_mention", [])]
 
 
-# The thesis order (the user's decision: most important first, by code).
+# The thesis order, most important first, set by code.
 # Buy: the valuation signals that drove it, highest score first, then those
 # that held it back. Hold or Avoid: the signals that held it back, lowest
 # first, then those in its favour. A high-severity flag always leads. Equal
@@ -112,7 +111,7 @@ def thesis_priorities(facts_doc, settings):
 
 
 # ---------------------------------------------------------------------------
-# The prompt (6.2)
+# The prompt
 # ---------------------------------------------------------------------------
 
 
@@ -190,7 +189,7 @@ def build_prompt(facts_doc, section, settings, feedback=None, previous=None):
 
 
 # ---------------------------------------------------------------------------
-# The checks (6.3, 6.4, 6.5)
+# The checks
 # ---------------------------------------------------------------------------
 
 
@@ -277,8 +276,8 @@ def number_matches(number, fact):
     return rounded == round_half_up(number["value"], number["decimals"])
 
 
-# 6.3 + 6.4: every number cited and matching; every cited id real and given
-# to this section. Returns (problems, records), one record per number.
+# Every number cited and matching; every cited id real and given to this
+# section. Returns (problems, records), one record per number.
 def check_numbers_and_citations(text, numeric, text_facts, all_ids, settings):
     problems, records = [], []
     for number in find_numbers(text, settings):
@@ -298,7 +297,7 @@ def check_numbers_and_citations(text, numeric, text_facts, all_ids, settings):
                                 f"citation [{', '.join(number['ids'])}]"
                                 + (f" ({shown})" if shown else ""))
         records.append(record)
-    # at most N cited numbers in one sentence (the user's prose rule)
+    # at most N cited numbers in one sentence
     limit = settings.get("max_numbers_per_sentence")
     if limit:
         per_sentence = {}
@@ -321,7 +320,7 @@ def check_numbers_and_citations(text, numeric, text_facts, all_ids, settings):
     return problems, records
 
 
-# 6.5: the narrative never states a verdict.
+# The narrative never states a verdict.
 def check_lock(text, settings):
     found = []
     for word in settings["verdict_words"]:
@@ -339,7 +338,7 @@ def word_count(text):
     return len(without_citations(text).split())
 
 
-# 6.2: word limit, no hype, every high-severity flag named, prose only.
+# Word limit, no hype, every high-severity flag named, prose only.
 def check_style(text, section, settings, must_mention=()):
     problems = []
     words = word_count(text)
@@ -404,7 +403,7 @@ def check_thesis_lead(text, facts_doc, settings):
 
 
 # ---------------------------------------------------------------------------
-# The fallback (6.3): template sentences built from the facts
+# The fallback: template sentences built from the facts
 # ---------------------------------------------------------------------------
 
 
@@ -459,27 +458,26 @@ class FatalWriterError(Exception):
     The run stops at the first one and nothing is overwritten."""
 
 
-# Whether an API error is worth retrying. The SDK has already retried rate
-# limits (429) and server errors (5xx) itself; any other 4xx (400 billing or
-# bad request, 401 auth, 403 permission, 404 model) would fail the same way
-# again, so it stops the run.
+# True for a 4xx other than 429 (billing, auth, permission, model): it would
+# fail again. The SDK already retries 429 and 5xx.
 def is_fatal(status_code):
     return (status_code is not None and 400 <= status_code < 500
             and status_code not in (408, 409, 429))
 
 
-class AnthropicWriter:
-    """Calls Claude through the official SDK. The key comes from the
-    environment variable ANTHROPIC_API_KEY, which the CLI loads from .env."""
+class LlmWriter:
+    """Calls the language model through its provider's official SDK. The key
+    comes from the environment variable named in config (model.api_key_env),
+    which the CLI loads from .env."""
 
     def __init__(self, model_settings):
+        import os
         import anthropic
         self.settings = model_settings
-        self.client = anthropic.Anthropic()
-        self.name = f"anthropic:{model_settings['name']}"
-        self.provenance = (f"Narrative written by {model_settings['name']} "
-                           "through the Anthropic API and verified by the "
-                           "number, citation and verdict checkers.")
+        self.client = anthropic.Anthropic(
+            api_key=os.environ.get(model_settings["api_key_env"]))
+        self.name = f"llm:{model_settings['name']}"
+        self.provenance = PROVENANCE
 
     # One call: returns the text of the answer, or "" if the model declined.
     def write(self, system, user):
@@ -507,12 +505,9 @@ class AnthropicWriter:
         return "".join(b.text for b in response.content if b.type == "text")
 
 
-# The provenance line for memos written through the answers interface (the
-# user's wording).
-PROVENANCE_ANSWERS = ("Narrative drafted by Claude via the answers interface "
-                      "and verified by the same checkers; the direct API path "
-                      "is implemented and tested, and needs an API key with "
-                      "credit.")
+# The provenance line printed in every memo's appendix.
+PROVENANCE = ("Narrative text is generated by a language model and passes"
+              " automated checks; every number is computed by code.")
 
 DISCLAIMER = ("Educational project. Not investment advice. The author is not "
               "a SEBI-registered research analyst.")
@@ -527,7 +522,7 @@ class FileWriter:
     def __init__(self, folder):
         self.folder = pathlib.Path(folder)
         self.name = f"file:{self.folder.name}"
-        self.provenance = PROVENANCE_ANSWERS
+        self.provenance = PROVENANCE
         self.calls = {}
 
     def write(self, system, user):
@@ -553,13 +548,13 @@ def make_writer(settings, answers_dir=None):
     if answers_dir:
         return FileWriter(answers_dir)
     provider = settings["model"]["provider"]
-    if provider == "anthropic":
-        return AnthropicWriter(settings["model"])
+    if provider == "api":
+        return LlmWriter(settings["model"])
     raise ValueError(f"unknown narrative provider: {provider}")
 
 
 # ---------------------------------------------------------------------------
-# One section, with retries and the fallback (6.3, 6.6)
+# One section, with retries and the fallback
 # ---------------------------------------------------------------------------
 
 
@@ -608,7 +603,7 @@ def write_section(writer, facts_doc, section, settings):
 
 
 # ---------------------------------------------------------------------------
-# The memo: locked header (6.5), sections, footnotes (6.4)
+# The memo: locked header, sections, footnotes
 # ---------------------------------------------------------------------------
 
 
@@ -767,13 +762,9 @@ def render_memo(facts_doc, sections, settings=None, provenance=None):
 # ---------------------------------------------------------------------------
 
 
-# Writes every section for one company and saves memo.md, checks.json and
-# the full log (prompt, raw answer, check result per attempt) under
-# data/<TICKER>/narrative/.
-#
-# A FatalWriterError stops the run at the first failure: the failed call is
-# appended to log.jsonl, memo.md and checks.json are left as they were, and
-# the error is raised for the caller to report.
+# Writes every section and saves memo.md, checks.json and the full log under
+# data/<TICKER>/narrative/. A FatalWriterError stops the run: the failed call
+# is logged, memo.md and checks.json are left as they were, and it is raised.
 def run(facts_doc, writer, out_dir, settings=None):
     settings = settings or config.load_narrative()
     out = pathlib.Path(out_dir)

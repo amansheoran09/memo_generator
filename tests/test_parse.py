@@ -1,5 +1,5 @@
 """
-Tests for reading the Screener export into our standard table (Step 2.2).
+Tests for reading the Screener export into our standard table.
 
 Every number the parser produces is checked against the number the fake file
 was built from, and every derived field is checked against its formula.
